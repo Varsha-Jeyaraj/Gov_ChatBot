@@ -1,0 +1,19 @@
+fastapi>=0.115.0
+uvicorn[standard]>=0.32.0
+pydantic>=2.9.0
+pydantic-settings>=2.6.0
+sqlalchemy>=2.0.36
+qdrant-client>=1.12.0
+google-genai>=1.0.0
+google-cloud-documentai>=3.0.0
+pymupdf>=1.24.0
+beautifulsoup4>=4.12.3
+httpx>=0.27.2
+apscheduler>=3.10.4
+pyjwt>=2.9.0
+bcrypt>=4.2.0
+python-multipart>=0.0.12
+pytest>=8.3.0
+# Optional heavy ML dependencies (uncomment on backend machine with sufficient RAM/GPU):
+# FlagEmbedding>=1.2.11
+# sentence-transformers>=3.3.0

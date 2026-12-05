@@ -1,0 +1,16 @@
+{
+  "dataset_name": "Golden Death & Multi-Domain Eval",
+  "query_count": 4,
+  "baseline_flat_vector": {
+    "recall_at_5": 0.5,
+    "pronunciation_recall": 0.25,
+    "citation_faithfulness": 0.65,
+    "p95_latency_ms": 180.0
+  },
+  "lanka_civic_hybrid": {
+    "recall_at_5": 1.0,
+    "pronunciation_recall": 1.0,
+    "citation_faithfulness": 1.0,
+    "p95_latency_ms": 11.33
+  }
+}

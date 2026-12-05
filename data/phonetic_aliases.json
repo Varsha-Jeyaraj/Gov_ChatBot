@@ -1,0 +1,114 @@
+{
+  "meta": {
+    "generated_by": "pipeline/glossary_builder.py",
+    "note": "Seed entries; automatically enriched whenever new URLs or documents are ingested."
+  },
+  "aliases": [
+    {
+      "canonical_en": "Grama Niladhari",
+      "canonical_si": "ග්‍රාම නිලධාරී",
+      "canonical_ta": "கிராம சேவகர்",
+      "variants": [
+        "grama sevaka",
+        "grama niladari",
+        "gs",
+        "gn",
+        "gramasewaka",
+        "grama",
+        "ග්‍රාම සේවක"
+      ]
+    },
+    {
+      "canonical_en": "Death Certificate",
+      "canonical_si": "මරණ සහතිකය",
+      "canonical_ta": "இறப்புச் சான்றிதழ்",
+      "variants": [
+        "marana sahathike",
+        "marana sahathikaya",
+        "marana sahathika",
+        "irappu sanridhal",
+        "death cert"
+      ]
+    },
+    {
+      "canonical_en": "Form B33 Medical Certificate of Cause of Death",
+      "canonical_si": "මරණයට හේතුව පිළිබඳ වෛද්‍ය සහතිකය (B33)",
+      "canonical_ta": "மரண காரண மருத்துவச் சான்றிதழ் (B33)",
+      "variants": [
+        "b33",
+        "b 33",
+        "bee 33",
+        "b thirty three",
+        "cause of death form",
+        "form b33"
+      ]
+    },
+    {
+      "canonical_en": "Form CR2 Declaration of Death",
+      "canonical_si": "මරණ ප්‍රකාශය (CR2)",
+      "canonical_ta": "இறப்பு அறிவிப்பு படிவம் (CR2)",
+      "variants": [
+        "cr2",
+        "cr 2",
+        "cr two",
+        "see r two",
+        "declaration of death"
+      ]
+    },
+    {
+      "canonical_en": "Form B18 Inquirer Certificate",
+      "canonical_si": "හදිසි මරණ පරීක්ෂක සහතිකය (B18)",
+      "canonical_ta": "திடீர் மரண விசாரணை அதிகாரி சான்றிதழ் (B18)",
+      "variants": [
+        "b18",
+        "b 18",
+        "b eighteen",
+        "inquest form",
+        "coroner certificate",
+        "jmo report"
+      ]
+    },
+    {
+      "canonical_en": "Divisional Secretariat",
+      "canonical_si": "ප්‍රාදේශීය ලේකම් කාර්යාලය",
+      "canonical_ta": "பிரதேச செயலகம்",
+      "variants": [
+        "ds office",
+        "divisional secretariat",
+        "pradeshiya lekam",
+        "ag office",
+        "kachecheri"
+      ]
+    },
+    {
+      "canonical_en": "Form B33",
+      "canonical_si": "පෝරමය B33",
+      "canonical_ta": "படிவம் B33",
+      "variants": [
+        "b33",
+        "form b33",
+        "b 33"
+      ]
+    },
+    {
+      "canonical_en": "Form CR2",
+      "canonical_si": "පෝරමය CR2",
+      "canonical_ta": "படிவம் CR2",
+      "variants": [
+        "cr2",
+        "form cr2",
+        "c r2"
+      ]
+    },
+    {
+      "canonical_en": "Form B18",
+      "canonical_si": "පෝරමය B18",
+      "canonical_ta": "படிவம் B18",
+      "variants": [
+        "b18",
+        "form b18",
+        "b 18"
+      ]
+    }
+  ]
+}

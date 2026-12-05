@@ -1,0 +1,47 @@
+[
+  {
+    "id": "q01",
+    "language": "en",
+    "emotion": "calm_administrative",
+    "query": "What form does a hospital issue for the cause of death in Sri Lanka?",
+    "expected_terms": ["Form B33", "Medical Certificate of Cause of Death"],
+    "expected_domain": "death_process",
+    "trap_type": null
+  },
+  {
+    "id": "q02",
+    "language": "si",
+    "emotion": "grieving_distressed",
+    "query": "mage thaththa gedara nathi una, grama sevaka lagata yanna onada?",
+    "expected_terms": ["Grama Niladhari", "7 days", "CR2"],
+    "expected_domain": "death_process",
+    "trap_type": "pronunciation_singlish"
+  },
+  {
+    "id": "q03",
+    "language": "si",
+    "emotion": "confused_overwhelmed",
+    "query": "මරණ සහතිකය නොමිලේ ලියාපදිංචි කළ හැකි කාල සීමාව කොපමණද?",
+    "expected_terms": ["3 months", "free"],
+    "expected_domain": "death_process",
+    "trap_type": null
+  },
+  {
+    "id": "q04",
+    "language": "ta",
+    "emotion": "urgent_panicked",
+    "query": "திடீர் மரணம் ஏற்பட்டால் முதலில் என்ன செய்ய வேண்டும்?",
+    "expected_terms": ["Police", "Form B18", "Inquirer"],
+    "expected_domain": "death_process",
+    "trap_type": null
+  },
+  {
+    "id": "q05",
+    "language": "en",
+    "emotion": "calm_administrative",
+    "query": "How do I renew my Sri Lankan passport?",
+    "expected_terms": [],
+    "expected_domain": "general",
+    "trap_type": "out_of_scope_until_url_added"
+  }
+]

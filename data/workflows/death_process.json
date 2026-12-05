@@ -1,0 +1,167 @@
+{
+  "workflow_id": "death_process",
+  "workflow_title": "Sri Lanka Death Registration Process",
+  "domain": "death_process",
+  "trigger_keywords": [
+    "death",
+    "died",
+    "pass away",
+    "passed away",
+    "death certificate",
+    "funeral",
+    "marana",
+    "maruna",
+    "nathi una",
+    "sahathike",
+    "මරණ",
+    "මිය",
+    "නැති",
+    "இறப்பு",
+    "மரண",
+    "b33",
+    "cr2",
+    "b18",
+    "grama niladhari"
+  ],
+  "triage_question": {
+    "en": "To give you the exact steps, did the death occur at **home (natural causes)**, in a **hospital**, or was it a **sudden / accidental / unattended** death?",
+    "si": "නිවැරදි පියවර ලබා දීමට, මරණය සිදු වූයේ **නිවසේදීද (ස්වාභාවික)**, **රෝහලේදීද**, නැතහොත් **හදිසි / අනතුරුදායක** මරණයක්ද?",
+    "ta": "சரியான படிகளை வழங்க, மரணம் **வீட்டில் (இயற்கையானதா)**, **மருத்துவமனையில்** நிகழ்ந்ததா, அல்லது **திடீர் / விபத்து** மரணமா?"
+  },
+  "quick_replies": [
+    "At Home (Natural)",
+    "At Hospital",
+    "Sudden / Accident"
+  ],
+  "pathways": {
+    "home_natural": {
+      "pathway_id": "home_natural",
+      "pathway_label": "Death at Home (Natural Causes)",
+      "detect_keywords": ["home", "gedara", "house", "residence", "නිවස", "ගෙදර", "வீடு", "வீட்டில்"],
+      "steps": [
+        {
+          "step_id": "home_notify_gn",
+          "title": "Notify Grama Niladhari within 7 days",
+          "description": "Inform your area Grama Niladhari (GN) so they can inspect and issue the residential verification report for the Registrar.",
+          "deadline_badge": "Within 7 days",
+          "required_docs": ["Deceased NIC / Birth Certificate", "Informant NIC"],
+          "strike_doc_types": ["GN_REPORT"],
+          "strike_keywords": ["informed gn", "informed the gn", "informed grama", "informed the grama", "notified gn", "notified grama", "notified the grama", "told grama", "gn came", "gn report", "grama niladhari report", "ග්‍රාම නිලධාරී", "gnට කිව්වා"]
+        },
+        {
+          "step_id": "home_medical_cert",
+          "title": "Obtain Doctor's Cause-of-Death Statement (or GN Verification)",
+          "description": "If the deceased was under a registered doctor's care for the final illness, obtain their Cause of Death certificate; otherwise the GN coordinates verification with the local Registrar.",
+          "deadline_badge": "Before registration",
+          "required_docs": ["Medical Practitioner Statement / Clinic Book"],
+          "strike_doc_types": ["FORM_B33", "MEDICAL_STATEMENT"],
+          "strike_keywords": ["got doctor letter", "doctor certificate", "cause of death", "medical certificate", "වෛද්‍ය සහතිකය"]
+        },
+        {
+          "step_id": "home_submit_cr2",
+          "title": "Submit CR2 Declaration of Death to Local Registrar",
+          "description": "A qualified informant (relative or house occupier) files the CR2 declaration with the Divisional Registrar of Births and Deaths. Registration within 3 months is free of charge.",
+          "deadline_badge": "Free within 3 months",
+          "required_docs": ["Form CR2", "GN Report", "Deceased NIC", "Informant NIC"],
+          "strike_doc_types": ["CR2"],
+          "strike_keywords": ["submitted cr2", "cr2 submitted", "registered death", "filed declaration", "registrar office"]
+        },
+        {
+          "step_id": "home_collect_cert",
+          "title": "Collect Certified Death Certificate Copies",
+          "description": "Collect certified copies at the Divisional Secretariat / Registrar office (or request extra copies online via RGD e-BMD).",
+          "deadline_badge": "After registration",
+          "required_docs": ["Form B63a (for extra copies)", "Informant NIC"],
+          "strike_doc_types": ["DEATH_CERTIFICATE", "FORM_B63A"],
+          "strike_keywords": ["got death certificate", "collected certificate", "received death certificate", "මරණ සහතිකය ගත්තා"]
+        }
+      ]
+    },
+    "hospital": {
+      "pathway_id": "hospital",
+      "pathway_label": "Death at Hospital (Govt or Private)",
+      "detect_keywords": ["hospital", "ward", "rohal", "ispiritale", "රෝහල", "ඉස්පිරිතාල", "மருத்துவமனை", "b33"],
+      "steps": [
+        {
+          "step_id": "hosp_form_b33",
+          "title": "Obtain Medical Certificate of Cause of Death (Form B33)",
+          "description": "The attending hospital medical officer completes and issues Form B33 once clinical verification is finalized.",
+          "deadline_badge": "Issued at hospital",
+          "required_docs": ["Hospital Discharge / Bed Head Ticket Ref"],
+          "strike_doc_types": ["FORM_B33"],
+          "strike_keywords": ["got b33", "have b33", "form b33", "b33 issued", "cause of death form", "b33 ගත්තා"]
+        },
+        {
+          "step_id": "hosp_submit_id",
+          "title": "Submit Deceased NIC & Informant Details to Hospital Registrar",
+          "description": "Provide the deceased's National Identity Card (and birth certificate if available) plus informant details to the hospital office / designated Medical Registrar.",
+          "deadline_badge": "Before leaving hospital / ASAP",
+          "required_docs": ["Deceased NIC", "Informant NIC", "Form B33"],
+          "strike_doc_types": ["NIC"],
+          "strike_keywords": ["submitted nic", "gave nic", "gave id", "submitted details", "hospital office"]
+        },
+        {
+          "step_id": "hosp_register",
+          "title": "Confirm Formal Entry by Medical / Divisional Registrar",
+          "description": "Hospital authorities forward records to the designated Medical Registrar or local Divisional Secretariat Registrar to finalize the civil register entry.",
+          "deadline_badge": "Free initial registration",
+          "required_docs": ["Form B33", "CR2 (if requested by local division)"],
+          "strike_doc_types": ["CR2"],
+          "strike_keywords": ["registrar registered", "registration complete", "entry finalized"]
+        },
+        {
+          "step_id": "hosp_collect_cert",
+          "title": "Collect Initial Death Certificate Copies",
+          "description": "Collect the official Death Certificate copies from the hospital registrar or Divisional Secretariat (extra copies via Form B63a / e-BMD).",
+          "deadline_badge": "Final step",
+          "required_docs": ["Receipt / Informant NIC"],
+          "strike_doc_types": ["DEATH_CERTIFICATE", "FORM_B63A"],
+          "strike_keywords": ["got death certificate", "collected certificate", "received certificate"]
+        }
+      ]
+    },
+    "sudden_inquest": {
+      "pathway_id": "sudden_inquest",
+      "pathway_label": "Sudden, Accidental, or Unattended Death",
+      "detect_keywords": ["sudden", "accident", "police", "jmo", "inquest", "coroner", "hadisi", "හදිසි", "පොලිස්", "திடீர்", "விபத்து", "b18"],
+      "steps": [
+        {
+          "step_id": "sudden_police",
+          "title": "Notify the Nearest Police Station Immediately",
+          "description": "Do not proceed with standard home burial/cremation or GN-only registration. Sudden, accidental, or unattended deaths require immediate Police notification.",
+          "deadline_badge": "Immediate",
+          "required_docs": ["Informant NIC"],
+          "strike_doc_types": ["POLICE_REPORT"],
+          "strike_keywords": ["informed police", "police came", "police report", "called police", "පොලිසියට කිව්වා"]
+        },
+        {
+          "step_id": "sudden_inquest_jmo",
+          "title": "Complete Inquirer into Sudden Deaths / JMO Post-Mortem",
+          "description": "Cooperate with the Inquirer into Sudden Deaths or Magistrate and Judicial Medical Officer (JMO) investigation.",
+          "deadline_badge": "Mandatory legal step",
+          "required_docs": ["Police Statement", "Medical History if any"],
+          "strike_doc_types": ["JMO_REPORT"],
+          "strike_keywords": ["post mortem done", "jmo done", "inquest finished", "coroner cleared"]
+        },
+        {
+          "step_id": "sudden_form_b18",
+          "title": "Obtain Form B18 (Inquirer's Certificate)",
+          "description": "Obtain Form B18 issued by the Inquirer into Deaths / Magistrate authorizing formal death registration and burial/cremation.",
+          "deadline_badge": "Required for registration",
+          "required_docs": ["Inquest Clearance"],
+          "strike_doc_types": ["FORM_B18"],
+          "strike_keywords": ["got b18", "form b18", "inquirer certificate", "coroner report"]
+        },
+        {
+          "step_id": "sudden_register",
+          "title": "Register Death with Divisional Registrar Using Form B18",
+          "description": "Submit Form B18 and identification documents to the local Registrar of Births and Deaths to obtain the Death Certificate.",
+          "deadline_badge": "Final step",
+          "required_docs": ["Form B18", "Deceased NIC", "Informant NIC"],
+          "strike_doc_types": ["CR2", "DEATH_CERTIFICATE"],
+          "strike_keywords": ["registered with b18", "got death certificate", "collected certificate"]
+        }
+      ]
+    }
+  }
+}
