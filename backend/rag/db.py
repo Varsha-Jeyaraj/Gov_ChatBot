@@ -74,6 +74,29 @@ class SessionChecklistModel(Base):
     updated_at = Column(DateTime(timezone=True), nullable=False, default=utc_now, onupdate=utc_now)
 
 
+class ChatSessionModel(Base):
+    __tablename__ = "chat_sessions"
+
+    session_id = Column(String(64), primary_key=True)
+    user_id = Column(String(128), nullable=True, index=True)
+    title = Column(String(256), nullable=False, default="New Conversation")
+    created_at = Column(DateTime(timezone=True), nullable=False, default=utc_now)
+    updated_at = Column(DateTime(timezone=True), nullable=False, default=utc_now, onupdate=utc_now)
+
+
+class ChatMessageModel(Base):
+    __tablename__ = "chat_messages"
+
+    id = Column(String(64), primary_key=True)
+    session_id = Column(String(64), nullable=False, index=True)
+    role = Column(String(16), nullable=False)  # "user" | "assistant"
+    content = Column(Text, nullable=False)
+    language = Column(String(8), nullable=False, default="en")
+    emotion = Column(String(32), nullable=True)
+    citations_json = Column(Text, nullable=False, default="[]")
+    created_at = Column(DateTime(timezone=True), nullable=False, default=utc_now)
+
+
 class AdminUserModel(Base):
     __tablename__ = "admin_users"
 

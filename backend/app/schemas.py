@@ -51,10 +51,41 @@ class NormalizedQueries(BaseModel):
     ta: str
 
 
+class SessionCreateRequest(BaseModel):
+    user_id: Optional[str] = None
+    title: Optional[str] = None
+
+
 class SessionCreateResponse(BaseModel):
     session_id: str
+    title: str = "New Conversation"
     greeting_markdown: str
     quick_replies: List[str] = Field(default_factory=list)
+
+
+class ChatHistoryMessage(BaseModel):
+    id: str
+    role: Literal["user", "assistant"]
+    content: str
+    language: Literal["en", "si", "ta"] = "en"
+    emotion: Optional[EmotionType] = None
+    citations: List[Citation] = Field(default_factory=list)
+    created_at: str
+
+
+class ChatSessionSummary(BaseModel):
+    session_id: str
+    title: str
+    updated_at: str
+    message_count: int = 0
+    pathway_label: Optional[str] = None
+
+
+class ChatSessionDetailResponse(BaseModel):
+    session_id: str
+    title: str
+    messages: List[ChatHistoryMessage] = Field(default_factory=list)
+    checklist_state: Optional[ChecklistState] = None
 
 
 class ChatRequest(BaseModel):

@@ -2,10 +2,12 @@
 
 import asyncio
 from contextlib import asynccontextmanager
+import json
 import os
+from typing import List, Optional
 import uuid
 
-from fastapi import Depends, FastAPI, File, Form, HTTPException, UploadFile, WebSocket, WebSocketDisconnect
+from fastapi import Body, Depends, FastAPI, File, Form, HTTPException, Query, UploadFile, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm import Session
 
@@ -15,17 +17,29 @@ from backend.app.agents.output_agent import synthesize_empathetic_answer
 from backend.app.checklist_engine import ChecklistEngine
 from backend.app.doc_analyzer import classify_and_extract_attachment
 from backend.app.schemas import (
+    ChatHistoryMessage,
     ChatRequest,
     ChatResponse,
+    ChatSessionDetailResponse,
+    ChatSessionSummary,
     ChecklistState,
     ChecklistToggleRequest,
+    Citation,
     DocumentAnalyzeResponse,
     EvalMetricsBucket,
     EvalMetricsResponse,
+    SessionCreateRequest,
     SessionCreateResponse,
 )
 from backend.app.voice_live import emotion_voice_style_hint, transcribe_audio_turn
-from backend.rag.db import SessionLocal, get_db, init_db
+from backend.rag.db import (
+    ChatMessageModel,
+    ChatSessionModel,
+    SessionLocal,
+    get_db,
+    init_db,
+    utc_now,
+)
 from backend.rag.guardrails import get_canonical_url_allowlist
 from backend.rag.indexer import QdrantCloudIndexer
 from backend.rag.retriever import HybridRetrieverAgent
@@ -142,6 +156,39 @@ def create_app(
             newly_struck_items=newly_struck,
         )
 
+        # Persist conversation thread & message history for multi-chat support
+        sess = db.query(ChatSessionModel).filter(ChatSessionModel.session_id == req.session_id).first()
+        if not sess:
+            sess = ChatSessionModel(session_id=req.session_id, title=req.message.strip()[:60] or "New Conversation")
+            db.add(sess)
+        elif sess.title == "New Conversation" and req.message.strip():
+            sess.title = req.message.strip()[:60]
+        sess.updated_at = utc_now()
+
+        db.add(
+            ChatMessageModel(
+                id=f"msg_{uuid.uuid4().hex[:12]}",
+                session_id=req.session_id,
+                role="user",
+                content=req.message,
+                language=intake.detected_language,
+                emotion=intake.detected_emotion,
+                citations_json="[]",
+            )
+        )
+        db.add(
+            ChatMessageModel(
+                id=f"msg_{uuid.uuid4().hex[:12]}",
+                session_id=req.session_id,
+                role="assistant",
+                content=answer_md,
+                language=intake.detected_language,
+                emotion=intake.detected_emotion,
+                citations_json=json.dumps([c.model_dump() for c in citations]),
+            )
+        )
+        db.commit()
+
         return ChatResponse(
             session_id=req.session_id,
             answer_markdown=answer_md,
@@ -161,9 +208,18 @@ def create_app(
         return {"status": "ok", "vector_store": "qdrant_cloud_or_memory"}
 
     @app.post("/api/v1/plugin/sessions", response_model=SessionCreateResponse)
-    def create_session():
+    def create_session(
+        req: Optional[SessionCreateRequest] = Body(default=None),
+        db: Session = Depends(get_db),
+    ):
+        sid = f"sess_{uuid.uuid4().hex[:12]}"
+        title = (req.title if req and req.title else None) or "New Conversation"
+        user_id = req.user_id if req else None
+        db.add(ChatSessionModel(session_id=sid, user_id=user_id, title=title))
+        db.commit()
         return SessionCreateResponse(
-            session_id=f"sess_{uuid.uuid4().hex[:12]}",
+            session_id=sid,
+            title=title,
             greeting_markdown=(
                 "Ayubowan / Vanakkam / Welcome. Ask any Sri Lankan government service question in English, "
                 "Sinhala, Tamil, or SinGlish/TanGlish—or upload a document or voice note."
@@ -174,6 +230,70 @@ def create_app(
                 "Died at Hospital",
             ],
         )
+
+    @app.get("/api/v1/plugin/sessions", response_model=List[ChatSessionSummary])
+    def list_sessions(
+        user_id: Optional[str] = Query(default=None),
+        db: Session = Depends(get_db),
+    ):
+        q = db.query(ChatSessionModel)
+        if user_id:
+            q = q.filter(ChatSessionModel.user_id == user_id)
+        rows = q.order_by(ChatSessionModel.updated_at.desc()).limit(50).all()
+        summaries: List[ChatSessionSummary] = []
+        for s in rows:
+            msg_count = db.query(ChatMessageModel).filter(ChatMessageModel.session_id == s.session_id).count()
+            cl = checklist_engine.load_session_state(db, s.session_id)
+            summaries.append(
+                ChatSessionSummary(
+                    session_id=s.session_id,
+                    title=s.title,
+                    updated_at=s.updated_at.isoformat(),
+                    message_count=msg_count,
+                    pathway_label=cl.pathway_label if cl else None,
+                )
+            )
+        return summaries
+
+    @app.get("/api/v1/plugin/sessions/{session_id}", response_model=ChatSessionDetailResponse)
+    def get_session_history(session_id: str, db: Session = Depends(get_db)):
+        sess = db.query(ChatSessionModel).filter(ChatSessionModel.session_id == session_id).first()
+        if not sess:
+            raise HTTPException(status_code=404, detail="Session not found")
+        msgs = (
+            db.query(ChatMessageModel)
+            .filter(ChatMessageModel.session_id == session_id)
+            .order_by(ChatMessageModel.created_at.asc())
+            .all()
+        )
+        history = [
+            ChatHistoryMessage(
+                id=m.id,
+                role=m.role,  # type: ignore[arg-type]
+                content=m.content,
+                language=m.language,  # type: ignore[arg-type]
+                emotion=m.emotion,  # type: ignore[arg-type]
+                citations=[Citation.model_validate(c) for c in json.loads(m.citations_json or "[]")],
+                created_at=m.created_at.isoformat(),
+            )
+            for m in msgs
+        ]
+        return ChatSessionDetailResponse(
+            session_id=sess.session_id,
+            title=sess.title,
+            messages=history,
+            checklist_state=checklist_engine.load_session_state(db, session_id),
+        )
+
+    @app.delete("/api/v1/plugin/sessions/{session_id}")
+    def delete_session(session_id: str, db: Session = Depends(get_db)):
+        sess = db.query(ChatSessionModel).filter(ChatSessionModel.session_id == session_id).first()
+        if not sess:
+            raise HTTPException(status_code=404, detail="Session not found")
+        db.query(ChatMessageModel).filter(ChatMessageModel.session_id == session_id).delete()
+        db.delete(sess)
+        db.commit()
+        return {"deleted": session_id}
 
     @app.post("/api/v1/plugin/chat", response_model=ChatResponse)
     def chat(req: ChatRequest, db: Session = Depends(get_db)):

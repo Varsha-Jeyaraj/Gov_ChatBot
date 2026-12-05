@@ -282,6 +282,19 @@ class TestLankaCivicRAG(unittest.TestCase):
         self.assertEqual(passport_chat.status_code, 200)
         self.assertIn("K-35A", passport_chat.json()["answer_markdown"])
 
+        # 5. Multi-chat conversation history: list both chats and load full history for sid
+        sessions_list = client.get("/api/v1/plugin/sessions")
+        self.assertEqual(sessions_list.status_code, 200)
+        ids = [s["session_id"] for s in sessions_list.json()]
+        self.assertIn(sid, ids)
+        self.assertIn(sid2, ids)
+
+        hist = client.get(f"/api/v1/plugin/sessions/{sid}")
+        self.assertEqual(hist.status_code, 200)
+        hist_json = hist.json()
+        self.assertEqual(len(hist_json["messages"]), 4)  # 2 user + 2 assistant messages
+        self.assertEqual(hist_json["checklist_state"]["completed_count"], 1)
+
 
 if __name__ == "__main__":
     unittest.main()
