@@ -1,12 +1,15 @@
 """FastAPI entry point for Lanka Civic AI Superapp Plugin & Admin Gateway."""
 
 import asyncio
-from contextlib import asynccontextmanager
+import base64
+from contextlib import asynccontextmanager, contextmanager
+from datetime import timedelta
 import json
 import os
-from typing import List, Optional
+from typing import Dict, List, Optional
 import uuid
 
+from dotenv import load_dotenv
 from fastapi import Body, Depends, FastAPI, File, Form, HTTPException, Query, UploadFile, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm import Session
@@ -31,7 +34,11 @@ from backend.app.schemas import (
     SessionCreateRequest,
     SessionCreateResponse,
 )
-from backend.app.voice_live import emotion_voice_style_hint, transcribe_audio_turn
+from backend.app.voice_live import (
+    emotion_voice_style_hint,
+    synthesize_speech_audio_async,
+    transcribe_audio_turn,
+)
 from backend.rag.db import (
     ChatMessageModel,
     ChatSessionModel,
@@ -51,6 +58,7 @@ def create_app(
     indexer: QdrantCloudIndexer | None = None,
     enable_scheduler: bool = True,
 ) -> FastAPI:
+    load_dotenv(override=False)
     shared_indexer = indexer or QdrantCloudIndexer()
     checklist_engine = ChecklistEngine()
 
@@ -87,10 +95,12 @@ def create_app(
         lifespan=lifespan,
     )
 
+    raw_origins = os.getenv("CORS_ALLOW_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000")
+    allow_origins = [o.strip() for o in raw_origins.split(",") if o.strip()] or ["http://localhost:3000"]
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=["*"],
-        allow_credentials=True,
+        allow_origins=allow_origins,
+        allow_credentials="*" not in allow_origins,
         allow_methods=["*"],
         allow_headers=["*"],
     )
@@ -98,9 +108,42 @@ def create_app(
     app.dependency_overrides[admin_routes.get_indexer_dep] = lambda: shared_indexer
     app.include_router(admin_routes.router)
 
+    @contextmanager
+    def _resolve_db():
+        provider = app.dependency_overrides.get(get_db, get_db)
+        gen = provider()
+        db = next(gen)
+        try:
+            yield db
+        finally:
+            try:
+                next(gen)
+            except StopIteration:
+                pass
+
+    def _load_recent_history(db: Session, session_id: str, limit: int = 10) -> List[Dict[str, str]]:
+        rows = (
+            db.query(ChatMessageModel)
+            .filter(ChatMessageModel.session_id == session_id)
+            .order_by(ChatMessageModel.created_at.desc())
+            .limit(limit)
+            .all()
+        )
+        return [
+            {"role": m.role, "content": m.content, "language": m.language}
+            for m in reversed(rows)
+        ]
+
     def _run_chat_pipeline(db: Session, req: ChatRequest, channel: str = "chat") -> ChatResponse:
-        # Sub-Agent 1: PII Gate + Pronunciation/SinGlish Normalization + Emotion
-        intake = analyze_user_input(req.message, preferred_language=req.language)
+        # Load last 6-10 turns of session conversation memory
+        conversation_history = _load_recent_history(db, req.session_id, limit=10)
+
+        # Sub-Agent 1: PII Gate + Pronunciation/SinGlish Normalization + Emotion + Context Resolution
+        intake = analyze_user_input(
+            req.message,
+            preferred_language=req.language,
+            conversation_history=conversation_history,
+        )
         if intake.pii_blocked:
             return ChatResponse(
                 session_id=req.session_id,
@@ -119,11 +162,11 @@ def create_app(
                 pii_blocked=True,
             )
 
-        # Workflow / To-Do Checklist Triage & Chat Auto-Strike
+        # Workflow / To-Do Checklist Triage & Chat Auto-Strike (scoped to current turn text)
         checklist_state, newly_struck, triage_prompt, quick_replies = checklist_engine.process_turn(
             db,
             session_id=req.session_id,
-            user_text=intake.normalized_queries.en,
+            user_text=intake.current_turn_en or intake.normalized_queries.en,
             language=intake.detected_language,
             domain_hint=intake.domain_hint,
             source_channel="voice" if channel == "voice" else "chat",
@@ -143,7 +186,7 @@ def create_app(
             status_filter="active",
         )
 
-        # Sub-Agent 3: Emotion-Aware Empathetic Output + Canonical URL Allowlist
+        # Sub-Agent 3: Emotion-Aware Empathetic Output + Canonical URL Allowlist + Multi-turn Context
         allowlist = get_canonical_url_allowlist(db)
         answer_md, citations = synthesize_empathetic_answer(
             user_query=req.message,
@@ -154,6 +197,7 @@ def create_app(
             url_allowlist=allowlist,
             triage_prompt=triage_prompt,
             newly_struck_items=newly_struck,
+            conversation_history=conversation_history,
         )
 
         # Persist conversation thread & message history for multi-chat support
@@ -163,7 +207,9 @@ def create_app(
             db.add(sess)
         elif sess.title == "New Conversation" and req.message.strip():
             sess.title = req.message.strip()[:60]
-        sess.updated_at = utc_now()
+        now_user = utc_now()
+        now_assistant = now_user + timedelta(microseconds=1)
+        sess.updated_at = now_assistant
 
         db.add(
             ChatMessageModel(
@@ -174,6 +220,7 @@ def create_app(
                 language=intake.detected_language,
                 emotion=intake.detected_emotion,
                 citations_json="[]",
+                created_at=now_user,
             )
         )
         db.add(
@@ -185,6 +232,7 @@ def create_app(
                 language=intake.detected_language,
                 emotion=intake.detected_emotion,
                 citations_json=json.dumps([c.model_dump() for c in citations]),
+                created_at=now_assistant,
             )
         )
         db.commit()
@@ -296,8 +344,19 @@ def create_app(
         return {"deleted": session_id}
 
     @app.post("/api/v1/plugin/chat", response_model=ChatResponse)
-    def chat(req: ChatRequest, db: Session = Depends(get_db)):
-        return _run_chat_pipeline(db, req, channel="chat")
+    async def chat(
+        req: ChatRequest,
+        tts: bool = Query(default=False),
+        db: Session = Depends(get_db),
+    ):
+        resp = _run_chat_pipeline(db, req, channel="chat")
+        if tts or req.tts:
+            resp.audio_base64 = await synthesize_speech_audio_async(
+                resp.answer_markdown,
+                language=resp.detected_language,
+                emotion=resp.detected_emotion,
+            )
+        return resp
 
     @app.post("/api/v1/plugin/documents/analyze", response_model=DocumentAnalyzeResponse)
     async def analyze_document(
@@ -318,6 +377,8 @@ def create_app(
             if newly_struck
             else f"Reviewed `{filename}` ({doc_type}). {summary}"
         )
+        if missing_fields:
+            msg += f" Note: Please verify missing/incomplete items: {'; '.join(missing_fields)}."
         return DocumentAnalyzeResponse(
             session_id=session_id,
             filename=filename,
@@ -351,6 +412,11 @@ def create_app(
         )
         req = ChatRequest(session_id=session_id, message=transcript, language=lang_hint)  # type: ignore[arg-type]
         chat_resp = _run_chat_pipeline(db, req, channel="voice")
+        chat_resp.audio_base64 = await synthesize_speech_audio_async(
+            chat_resp.answer_markdown,
+            language=chat_resp.detected_language,
+            emotion=chat_resp.detected_emotion,
+        )
         return {
             "transcript": transcript,
             "voice_style_hint": emotion_voice_style_hint(chat_resp.detected_emotion),
@@ -360,29 +426,142 @@ def create_app(
     @app.websocket("/api/v1/plugin/voice")
     async def voice_websocket(ws: WebSocket):
         await ws.accept()
+        session_id = f"sess_{uuid.uuid4().hex[:8]}"
+        language = "auto"
+        mime_type = "audio/webm"
+        audio_buffer = bytearray()
+        streaming_mode = False
+
+        async def _handle_transcript_turn(transcript_text: str, lang_code: str, active_sid: str) -> None:
+            with _resolve_db() as db:
+                resp = _run_chat_pipeline(
+                    db,
+                    ChatRequest(session_id=active_sid, message=transcript_text, language=lang_code),  # type: ignore[arg-type]
+                    channel="voice",
+                )
+            audio_b64 = await synthesize_speech_audio_async(
+                resp.answer_markdown,
+                language=resp.detected_language,
+                emotion=resp.detected_emotion,
+            )
+            resp.audio_base64 = audio_b64
+            style_hint = emotion_voice_style_hint(resp.detected_emotion)
+            if audio_b64:
+                await ws.send_json(
+                    {
+                        "type": "audio",
+                        "payload": {
+                            "session_id": active_sid,
+                            "audio_base64": audio_b64,
+                            "mime_type": "audio/wav",
+                            "voice_style_hint": style_hint,
+                        },
+                    }
+                )
+            await ws.send_json(
+                {
+                    "type": "response",
+                    "voice_style_hint": style_hint,
+                    "payload": resp.model_dump(),
+                }
+            )
+
+        async def _handle_audio_turn(raw_audio: bytes, active_mime: str, lang_code: str, active_sid: str) -> None:
+            transcript_text, resolved_lang = transcribe_audio_turn(
+                raw_audio, mime_type=active_mime, language_hint=lang_code
+            )
+            await ws.send_json(
+                {
+                    "type": "transcript",
+                    "payload": {
+                        "session_id": active_sid,
+                        "transcript": transcript_text,
+                        "language": resolved_lang,
+                    },
+                }
+            )
+            await _handle_transcript_turn(transcript_text, resolved_lang, active_sid)
+
         try:
             while True:
-                msg = await ws.receive_json()
-                session_id = msg.get("session_id", f"sess_{uuid.uuid4().hex[:8]}")
-                transcript = msg.get("transcript", "")
-                lang = msg.get("language", "auto")
+                frame = await ws.receive()
+                if frame.get("type") == "websocket.disconnect":
+                    break
+
+                raw_bytes = frame.get("bytes")
+                if raw_bytes is not None:
+                    if streaming_mode:
+                        audio_buffer.extend(raw_bytes)
+                        continue
+                    await _handle_audio_turn(raw_bytes, mime_type, language, session_id)
+                    continue
+
+                text_data = frame.get("text")
+                if text_data is None:
+                    continue
+
+                try:
+                    msg = json.loads(text_data)
+                except json.JSONDecodeError:
+                    await ws.send_json({"type": "error", "payload": "Invalid JSON message"})
+                    continue
+
+                session_id = msg.get("session_id") or session_id
+                language = msg.get("language") or language
+                mime_type = msg.get("mime_type") or mime_type
+                msg_type = (msg.get("type") or "").lower()
+
+                if msg_type == "start":
+                    audio_buffer.clear()
+                    streaming_mode = True
+                    await ws.send_json({"type": "ready", "payload": {"session_id": session_id}})
+                    continue
+
+                if msg_type in ("audio_chunk", "audio") or "audio_base64" in msg:
+                    b64_payload = msg.get("audio_base64") or msg.get("payload") or ""
+                    try:
+                        chunk_bytes = base64.b64decode(b64_payload)
+                    except Exception:
+                        await ws.send_json({"type": "error", "payload": "Invalid base64 audio payload"})
+                        continue
+                    audio_buffer.extend(chunk_bytes)
+                    is_final = msg.get("is_final", msg_type != "audio_chunk")
+                    if not is_final:
+                        continue
+                    buffered = bytes(audio_buffer)
+                    audio_buffer.clear()
+                    streaming_mode = False
+                    if not buffered:
+                        await ws.send_json({"type": "error", "payload": "Empty audio payload"})
+                        continue
+                    await _handle_audio_turn(buffered, mime_type, language, session_id)
+                    continue
+
+                if msg_type in ("end", "commit", "stop"):
+                    streaming_mode = False
+                    buffered = bytes(audio_buffer)
+                    audio_buffer.clear()
+                    if not buffered:
+                        await ws.send_json({"type": "error", "payload": "No audio buffered before end"})
+                        continue
+                    await _handle_audio_turn(buffered, mime_type, language, session_id)
+                    continue
+
+                transcript = (msg.get("transcript") or "").strip()
                 if not transcript:
                     await ws.send_json({"type": "error", "payload": "Provide transcript or audio turn"})
                     continue
-                db = SessionLocal()
-                try:
-                    resp = _run_chat_pipeline(
-                        db, ChatRequest(session_id=session_id, message=transcript, language=lang), channel="voice"
-                    )
-                    await ws.send_json(
-                        {
-                            "type": "response",
-                            "voice_style_hint": emotion_voice_style_hint(resp.detected_emotion),
-                            "payload": resp.model_dump(),
-                        }
-                    )
-                finally:
-                    db.close()
+                await ws.send_json(
+                    {
+                        "type": "transcript",
+                        "payload": {
+                            "session_id": session_id,
+                            "transcript": transcript,
+                            "language": language,
+                        },
+                    }
+                )
+                await _handle_transcript_turn(transcript, language, session_id)
         except WebSocketDisconnect:
             return
 

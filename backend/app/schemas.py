@@ -93,6 +93,7 @@ class ChatRequest(BaseModel):
     message: str
     language: LanguageCode = "auto"
     as_of_date: Optional[str] = None
+    tts: bool = False
 
 
 class ChatResponse(BaseModel):
