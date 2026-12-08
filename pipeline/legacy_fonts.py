@@ -1,11 +1,14 @@
 """Three-branch PDF triage router: Born-Digital UTF-8, Legacy Font Transcoding, and OCR."""
 
 from dataclasses import dataclass
+import logging
 import os
 import re
 from typing import List, Optional
 
 from pipeline.normalizer_text import normalize_unicode_nfc
+
+logger = logging.getLogger(__name__)
 
 LEGACY_FONT_SIGNATURES = (
     "fmabhaya",
@@ -75,6 +78,62 @@ def _ocr_with_document_ai(pdf_bytes: bytes) -> Optional[str]:
     return normalize_unicode_nfc(result.document.text or "")
 
 
+_GEMINI_OCR_PROMPT = (
+    "Transcribe these pages of an official Sri Lankan government document into clean Markdown.\n"
+    "- Output the text exactly as written, in its original script (Sinhala, Tamil, English) as "
+    "proper Unicode. Do not translate, summarise or add commentary.\n"
+    "- Use #/##/### for headings, '-' for bullets and Markdown tables for tables or forms "
+    "(keep every fee, date, form code such as B33 / CR2, and cell value).\n"
+    "- Skip page numbers, repeated headers/footers and stamps. Output only the Markdown."
+)
+
+
+def _ocr_with_gemini(pdf_bytes: bytes) -> Optional[str]:
+    """OCR rendered PDF pages with Gemini vision (handles scans and legacy-font glyph soup)."""
+    from backend.rag.gemini_client import generate_text, is_gemini_configured
+
+    if not is_gemini_configured():
+        return None
+
+    import fitz  # PyMuPDF
+    from google.genai import types
+
+    doc = fitz.open(stream=pdf_bytes, filetype="pdf")
+    max_pages = int(os.getenv("OCR_MAX_PAGES", "40"))
+    pages_per_call = 6
+    model = os.getenv("GEMINI_OCR_MODEL", "gemini-3.5-flash")
+    parts_out: List[str] = []
+    for start in range(0, min(len(doc), max_pages), pages_per_call):
+        stop = min(start + pages_per_call, len(doc), max_pages)
+        contents: list = [
+            types.Part.from_bytes(data=doc[i].get_pixmap(dpi=150).tobytes("png"), mime_type="image/png")
+            for i in range(start, stop)
+        ]
+        contents.append(_GEMINI_OCR_PROMPT)
+        text = generate_text(contents, model=model).strip()
+        if text.startswith("```"):
+            text = text.strip("`").removeprefix("markdown").strip()
+        parts_out.append(text)
+    merged = "\n\n".join(p for p in parts_out if p)
+    return normalize_unicode_nfc(merged) if merged else None
+
+
+def _ocr_pdf(pdf_bytes: bytes) -> Optional[str]:
+    """OCR router: OCR_BACKEND=gemini (default) tries Gemini then Document AI; 'docai' the reverse."""
+    order = ["gemini", "docai"]
+    if os.getenv("OCR_BACKEND", "gemini").lower() == "docai":
+        order.reverse()
+    for backend in order:
+        try:
+            text = _ocr_with_gemini(pdf_bytes) if backend == "gemini" else _ocr_with_document_ai(pdf_bytes)
+        except Exception as exc:
+            logger.warning("OCR backend %s failed: %s", backend, exc)
+            continue
+        if text and text.strip():
+            return text
+    return None
+
+
 def extract_pdf_three_branch(pdf_bytes: bytes) -> ExtractedDocument:
     """Extract Markdown text from PDF using the 3-branch Sri Lankan triage router."""
     import fitz  # PyMuPDF
@@ -98,7 +157,7 @@ def extract_pdf_three_branch(pdf_bytes: bytes) -> ExtractedDocument:
 
     # Branch 3: Scanned / image-only PDF (or mojibake)
     if len(joined) < 40 or _MOJIBAKE_HINT_RE.search(joined):
-        ocr_text = _ocr_with_document_ai(pdf_bytes)
+        ocr_text = _ocr_pdf(pdf_bytes)
         return ExtractedDocument(
             markdown_text=ocr_text or normalize_unicode_nfc(joined),
             branch_used="scanned_ocr",
@@ -110,8 +169,8 @@ def extract_pdf_three_branch(pdf_bytes: bytes) -> ExtractedDocument:
     if detect_legacy_font_names(font_names) and not _SINHALA_TAMIL_RANGE_RE.search(joined):
         transcoded = transcode_legacy_text(joined, font_names)
         if not _SINHALA_TAMIL_RANGE_RE.search(transcoded):
-            # Fallback to Document AI OCR on rendered PDF when glyph table cannot cleanly decode
-            ocr_text = _ocr_with_document_ai(pdf_bytes)
+            # Fallback to Gemini / Document AI OCR on rendered pages when glyph table cannot cleanly decode
+            ocr_text = _ocr_pdf(pdf_bytes)
             if ocr_text:
                 return ExtractedDocument(
                     markdown_text=ocr_text,

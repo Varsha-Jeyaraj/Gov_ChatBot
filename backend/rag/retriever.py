@@ -1,6 +1,7 @@
 """Sub-Agent 2: Language-routed Hybrid Search, Convex Combination, Rerank & Proxy-Pointer."""
 
 from dataclasses import dataclass
+import logging
 import os
 from typing import Dict, List, Optional
 
@@ -9,6 +10,8 @@ from sqlalchemy.orm import Session
 
 from backend.rag.db import ParentSectionModel
 from backend.rag.indexer import build_sparse_vector, collection_for_language, embed_dense
+
+logger = logging.getLogger(__name__)
 
 
 @dataclass
@@ -39,34 +42,123 @@ def _min_max_normalize(scores: Dict[str, float]) -> Dict[str, float]:
     return {k: (v - lo) / (hi - lo) for k, v in scores.items()}
 
 
-def _rerank_candidates(query: str, docs: List[str], top_k: int = 8) -> List[tuple[int, float]]:
-    """Cross-encoder reranking (FlagEmbedding BGE-reranker-v2-m3 or lexical-overlap fallback)."""
-    if not docs:
-        return []
+_BGE_RERANKER = None
 
-    if os.getenv("EMBEDDING_BACKEND", "bge-m3").lower() == "bge-m3":
-        try:
-            from FlagEmbedding import FlagReranker
 
-            reranker = FlagReranker("BAAI/bge-reranker-v2-m3", use_fp16=False)
-            pairs = [[query, d] for d in docs]
-            scores = reranker.compute_score(pairs, normalize=True)
-            if isinstance(scores, float):
-                scores = [scores]
-            ranked = sorted(enumerate(scores), key=lambda x: x[1], reverse=True)
-            return ranked[:top_k]
-        except Exception:
-            pass
+def reranker_backend() -> str:
+    """RERANKER_BACKEND: 'gemini' (default), 'bge', 'cohere' or 'none' (lexical fallback)."""
+    if os.getenv("EMBEDDING_BACKEND", "gemini").lower() == "hash-fallback":
+        default = "none"  # offline tests / CI never call external rerankers
+    else:
+        default = "gemini"
+    return os.getenv("RERANKER_BACKEND", default).strip().lower()
 
-    # Deterministic fallback preserves input order with slight token-overlap boost
+
+def _rerank_gemini(query: str, docs: List[str]) -> List[float]:
+    """Pointwise relevance scores (0-1) for every passage from one Gemini Flash-Lite call."""
+    from pydantic import BaseModel
+
+    from backend.rag.gemini_client import generate_json
+
+    class PassageScore(BaseModel):
+        index: int
+        score: float
+
+    passages = "\n\n".join(f"[{i}] {d[:900]}" for i, d in enumerate(docs))
+    prompt = (
+        "You are the relevance judge for a Sri Lankan government-services assistant.\n"
+        "Score how directly each passage helps answer the citizen's query, from 0.0 (irrelevant) "
+        "to 1.0 (directly answers it). Passages and queries may be English, Sinhala, Tamil, "
+        "SinGlish or TanGlish; judge meaning across languages. Exact matches on form codes "
+        "(e.g. B33, CR2), fees, deadlines, offices and procedural steps matter most. "
+        "Navigation menus, link lists and boilerplate score below 0.1.\n"
+        "Return a JSON array with one {index, score} object for EVERY passage.\n\n"
+        f"QUERY: {query}\n\nPASSAGES:\n{passages}"
+    )
+    parsed = generate_json(
+        prompt,
+        model=os.getenv("GEMINI_RERANK_MODEL", "gemini-3.5-flash-lite"),
+        schema=list[PassageScore],
+        thinking_budget=0,
+    )
+    scores = [0.0] * len(docs)
+    for item in parsed or []:
+        idx = int(item.get("index", -1))
+        if 0 <= idx < len(docs):
+            scores[idx] = max(0.0, min(1.0, float(item.get("score", 0.0))))
+    return scores
+
+
+def _rerank_bge(query: str, docs: List[str]) -> List[float]:
+    global _BGE_RERANKER
+    if _BGE_RERANKER is None:
+        from FlagEmbedding import FlagReranker
+
+        _BGE_RERANKER = FlagReranker("BAAI/bge-reranker-v2-m3", use_fp16=False)
+    scores = _BGE_RERANKER.compute_score([[query, d] for d in docs], normalize=True)
+    return [scores] if isinstance(scores, float) else list(scores)
+
+
+def _rerank_cohere(query: str, docs: List[str]) -> List[float]:
+    import httpx
+
+    resp = httpx.post(
+        "https://api.cohere.com/v2/rerank",
+        headers={"Authorization": f"Bearer {os.environ['COHERE_API_KEY']}"},
+        json={
+            "model": os.getenv("COHERE_RERANK_MODEL", "rerank-v3.5"),
+            "query": query,
+            "documents": docs,
+        },
+        timeout=30.0,
+    )
+    resp.raise_for_status()
+    scores = [0.0] * len(docs)
+    for r in resp.json()["results"]:
+        scores[r["index"]] = float(r["relevance_score"])
+    return scores
+
+
+def _rerank_lexical(query: str, docs: List[str]) -> List[float]:
+    """Deterministic fallback: token overlap with a slight boost preserving fused order."""
     q_tokens = set(query.lower().split())
-    scored = []
+    out = []
     for idx, doc in enumerate(docs):
         d_tokens = set(doc.lower().split())
         overlap = len(q_tokens & d_tokens) / max(len(q_tokens), 1)
-        scored.append((idx, overlap + 0.01 * (len(docs) - idx)))
-    scored.sort(key=lambda x: x[1], reverse=True)
-    return scored[:top_k]
+        out.append(overlap + 0.01 * (len(docs) - idx))
+    return out
+
+
+def _rerank_candidates(query: str, docs: List[str], top_k: int = 8) -> List[tuple[int, float]]:
+    """Rerank fused candidates (docs arrive in fused-score order). Returns (index, score) pairs."""
+    if not docs:
+        return []
+
+    backend = reranker_backend()
+    pool = int(os.getenv("RERANK_POOL", "30"))
+    head = docs[:pool]
+    scores: Optional[List[float]] = None
+    try:
+        if backend == "gemini":
+            scores = _rerank_gemini(query, head)
+        elif backend == "bge":
+            scores = _rerank_bge(query, head)
+        elif backend == "cohere" and os.getenv("COHERE_API_KEY"):
+            scores = _rerank_cohere(query, head)
+    except Exception as exc:  # never fail a citizen query because the reranker is down
+        logger.warning("Reranker %s failed, using lexical fallback: %s", backend, exc)
+        scores = None
+    if scores is None:
+        scores = _rerank_lexical(query, head)
+
+    # Tiny fused-rank tie-breaker keeps hybrid order among equally-scored passages.
+    ranked = sorted(
+        ((i, s + 1e-4 * (len(head) - i) / len(head)) for i, s in enumerate(scores)),
+        key=lambda x: x[1],
+        reverse=True,
+    )
+    return ranked[:top_k]
 
 
 class HybridRetrieverAgent:
@@ -114,7 +206,7 @@ class HybridRetrieverAgent:
             if not query_text.strip():
                 continue
 
-            d_vec = embed_dense([query_text])[0]
+            d_vec = embed_dense([query_text], task="query")[0]
             s_vec = build_sparse_vector(query_text)
 
             dense_hits = self.client.query_points(

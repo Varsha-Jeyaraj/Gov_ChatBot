@@ -14,6 +14,8 @@ pyjwt>=2.9.0
 bcrypt>=4.2.0
 python-multipart>=0.0.12
 pytest>=8.3.0
-# Optional heavy ML dependencies (uncomment on backend machine with sufficient RAM/GPU):
+python-dotenv>=1.0.1
+psycopg[binary]>=3.2.0
+# Optional: only for EMBEDDING_BACKEND=bge-m3 / RERANKER_BACKEND=bge (local CPU/GPU models, ~4.5 GB):
 # FlagEmbedding>=1.2.11
 # sentence-transformers>=3.3.0

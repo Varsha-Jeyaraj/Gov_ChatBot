@@ -16,9 +16,28 @@ COLLECTION_MAP: Dict[str, str] = {
     "si": "civic_si",  # Isolated Sinhala store
     "ta": "civic_ta",  # Isolated Tamil store
 }
-DENSE_DIM = 1024  # BAAI/bge-m3 output dimensionality
+DENSE_DIM = 1024  # bge-m3 native size; gemini-embedding-001 is MRL-truncated to match
 
 _BGE_MODEL = None
+_VALID_BACKENDS = ("gemini", "bge-m3", "hash-fallback")
+
+
+def embedding_backend() -> str:
+    """Selected embedding backend: 'gemini' (default), 'bge-m3' or 'hash-fallback' (offline tests)."""
+    backend = os.getenv("EMBEDDING_BACKEND", "gemini").strip().lower()
+    if backend not in _VALID_BACKENDS:
+        raise RuntimeError(f"EMBEDDING_BACKEND={backend!r} must be one of {_VALID_BACKENDS}")
+    return backend
+
+
+def embedding_model_id() -> str:
+    """Stable identifier stamped on every point so mixed-model collections are detected."""
+    backend = embedding_backend()
+    if backend == "gemini":
+        return f"gemini:{os.getenv('GEMINI_EMBED_MODEL', 'gemini-embedding-2')}:{DENSE_DIM}"
+    if backend == "bge-m3":
+        return f"bge-m3:BAAI/bge-m3:{DENSE_DIM}"
+    return f"hash-fallback:{DENSE_DIM}"
 
 
 def collection_for_language(language: str) -> str:
@@ -31,34 +50,73 @@ def create_qdrant_client() -> QdrantClient:
     url = os.getenv("QDRANT_URL")
     api_key = os.getenv("QDRANT_API_KEY")
     if url and "your-cluster-id" not in url:
-        return QdrantClient(url=url, api_key=api_key, timeout=30.0)
+        from urllib.parse import urlparse
+
+        parsed = urlparse(url)
+        # qdrant-client defaults to :6333 when the URL has no port; many campus/office networks
+        # block it. Qdrant Cloud also serves HTTPS on 443, so use that unless a port is explicit.
+        port = parsed.port or (443 if parsed.scheme == "https" else 6333)
+        return QdrantClient(url=url, port=port, api_key=api_key, timeout=60.0)
     return QdrantClient(":memory:")
 
 
 def _get_bge_m3_model():
-    """Lazily load BAAI/bge-m3 when EMBEDDING_BACKEND=bge-m3 and FlagEmbedding is available."""
+    """Lazily load BAAI/bge-m3 (requires `pip install FlagEmbedding`)."""
     global _BGE_MODEL
-    if _BGE_MODEL is not None:
-        return _BGE_MODEL
-    if os.getenv("EMBEDDING_BACKEND", "bge-m3").lower() != "bge-m3":
-        return None
-    try:
-        from FlagEmbedding import BGEM3FlagModel
-
+    if _BGE_MODEL is None:
+        try:
+            from FlagEmbedding import BGEM3FlagModel
+        except ImportError as exc:
+            raise RuntimeError(
+                "EMBEDDING_BACKEND=bge-m3 but FlagEmbedding is not installed (pip install FlagEmbedding)."
+            ) from exc
         _BGE_MODEL = BGEM3FlagModel("BAAI/bge-m3", use_fp16=False)
-        return _BGE_MODEL
-    except Exception:
-        return None
+    return _BGE_MODEL
 
 
-def embed_dense(texts: List[str]) -> List[List[float]]:
-    """Generate 1024-dim dense vectors using BGE-M3 or deterministic projection fallback."""
-    model = _get_bge_m3_model()
-    if model is not None:
-        out = model.encode(texts, batch_size=16, max_length=2048)
-        return [vec.tolist() for vec in out["dense_vecs"]]
+def _l2_normalize(vec: List[float]) -> List[float]:
+    norm = math.sqrt(sum(v * v for v in vec)) or 1.0
+    return [v / norm for v in vec]
 
-    # Deterministic 1024-dim feature-hashed projection over char n-grams for offline tests
+
+def _embed_gemini(texts: List[str], task: str) -> List[List[float]]:
+    """Embed with gemini-embedding-001 truncated (MRL) to DENSE_DIM and re-normalized."""
+    from google.genai import types
+
+    from backend.rag.gemini_client import gemini_backend, get_genai_client, with_retry
+
+    client = get_genai_client()
+    model = os.getenv("GEMINI_EMBED_MODEL", "gemini-embedding-2")
+    config = types.EmbedContentConfig(
+        task_type="RETRIEVAL_QUERY" if task == "query" else "RETRIEVAL_DOCUMENT",
+        output_dimensionality=DENSE_DIM,
+    )
+    # Keep inputs under the 2048-token limit (Sinhala/Tamil are token-dense).
+    clipped = [t[:6000] if t.strip() else " " for t in texts]
+
+    def _call(batch: List[str]) -> List[List[float]]:
+        resp = with_retry(
+            lambda: client.models.embed_content(model=model, contents=batch, config=config)
+        )
+        return [_l2_normalize(list(e.values)) for e in resp.embeddings]
+
+    # Only gemini-embedding-001 on AI Studio returns one vector per input in a batch. On Vertex it
+    # takes one input per call, and multimodal models (gemini-embedding-2) MERGE a list of contents
+    # into a single vector - so everything else is embedded one text per request, in parallel.
+    if gemini_backend() == "vertex" or model != "gemini-embedding-001":
+        from concurrent.futures import ThreadPoolExecutor
+
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            return [vecs[0] for vecs in pool.map(lambda t: _call([t]), clipped)]
+
+    out: List[List[float]] = []
+    for i in range(0, len(clipped), 100):
+        out.extend(_call(clipped[i : i + 100]))
+    return out
+
+
+def _embed_hash_fallback(texts: List[str]) -> List[List[float]]:
+    """Deterministic 1024-dim feature-hashed projection over char n-grams (offline tests only)."""
     vectors: List[List[float]] = []
     for text in texts:
         vec = [0.0] * DENSE_DIM
@@ -67,9 +125,25 @@ def embed_dense(texts: List[str]) -> List[List[float]]:
             idx = bucket % DENSE_DIM
             sign = 1.0 if ((bucket >> 12) & 1) == 0 else -1.0
             vec[idx] += sign * weight
-        norm = math.sqrt(sum(v * v for v in vec)) or 1.0
-        vectors.append([v / norm for v in vec])
+        vectors.append(_l2_normalize(vec))
     return vectors
+
+
+def embed_dense(texts: List[str], task: str = "document") -> List[List[float]]:
+    """Generate DENSE_DIM vectors. task='query' for search queries, 'document' for chunks.
+
+    Raises if the configured backend is unavailable rather than silently writing
+    incompatible fallback vectors into the shared Qdrant Cloud collections.
+    """
+    if not texts:
+        return []
+    backend = embedding_backend()
+    if backend == "gemini":
+        return _embed_gemini(texts, task)
+    if backend == "bge-m3":
+        out = _get_bge_m3_model().encode(texts, batch_size=16, max_length=2048)
+        return [vec.tolist() for vec in out["dense_vecs"]]
+    return _embed_hash_fallback(texts)
 
 
 def build_sparse_vector(text: str) -> models.SparseVector:
@@ -85,9 +159,39 @@ def build_sparse_vector(text: str) -> models.SparseVector:
 class QdrantCloudIndexer:
     """Manages language-isolated collections and dual dense+sparse upserts in Qdrant Cloud."""
 
-    def __init__(self, client: Optional[QdrantClient] = None):
+    def __init__(self, client: Optional[QdrantClient] = None, *, check_embedding_model: bool = True):
         self.client = client or create_qdrant_client()
         self.ensure_collections()
+        if check_embedding_model:
+            self.assert_embedding_model_matches()
+
+    def assert_embedding_model_matches(self) -> None:
+        """Refuse to mix embedding models in one collection (vectors would be meaningless)."""
+        expected = embedding_model_id()
+        for name in COLLECTION_MAP.values():
+            points, _ = self.client.scroll(collection_name=name, limit=1, with_payload=["embedding_model"])
+            if not points:
+                continue
+            found = (points[0].payload or {}).get("embedding_model", "unknown (pre-stamp)")
+            if found != expected:
+                raise RuntimeError(
+                    f"Collection {name!r} holds vectors from {found!r} but EMBEDDING_BACKEND gives "
+                    f"{expected!r}. Align EMBEDDING_BACKEND with your team, or rebuild with "
+                    "`python -m pipeline.smoke_check --recreate-collections` then re-seed."
+                )
+
+    def recreate_collections(self) -> None:
+        """DESTRUCTIVE: drop and recreate all language collections (e.g. after switching models)."""
+        for name in COLLECTION_MAP.values():
+            if self.client.collection_exists(name):
+                self.client.delete_collection(name)
+        self.ensure_collections()
+
+    def collection_counts(self) -> Dict[str, int]:
+        return {
+            name: self.client.count(collection_name=name, exact=True).count
+            for name in COLLECTION_MAP.values()
+        }
 
     def ensure_collections(self) -> None:
         existing = {c.name for c in self.client.get_collections().collections}
@@ -103,7 +207,7 @@ class QdrantCloudIndexer:
                     },
                 )
             # Ensure payload indexes exist for fast temporal & domain filtering
-            for field_name in ("status", "domain", "source_id", "language"):
+            for field_name in ("status", "domain", "source_id", "language", "embedding_model"):
                 try:
                     self.client.create_payload_index(
                         collection_name=name,
@@ -124,8 +228,9 @@ class QdrantCloudIndexer:
             by_collection.setdefault(col, []).append(chunk)
 
         total = 0
+        model_id = embedding_model_id()
         for col_name, col_chunks in by_collection.items():
-            dense_vecs = embed_dense([c.contextual_text for c in col_chunks])
+            dense_vecs = embed_dense([c.contextual_text for c in col_chunks], task="document")
             points: List[models.PointStruct] = []
             for chunk, d_vec in zip(col_chunks, dense_vecs):
                 point_uuid = str(uuid.uuid5(uuid.NAMESPACE_URL, chunk.chunk_id))
@@ -148,10 +253,12 @@ class QdrantCloudIndexer:
                             "superseded_by": None,
                             "status": chunk.status,
                             "page_no": chunk.page_no,
+                            "embedding_model": model_id,
                         },
                     )
                 )
-            self.client.upsert(collection_name=col_name, points=points)
+            for i in range(0, len(points), 64):  # keep request bodies small for Qdrant Cloud
+                self.client.upsert(collection_name=col_name, points=points[i : i + 64])
             total += len(points)
         return total
 

@@ -1,5 +1,7 @@
 """CLI script to crawl and ingest all active sources from data/sources.csv into Qdrant Cloud."""
 
+import pipeline.env  # noqa: F401  (load .env before backend.rag.db builds the engine)
+
 import asyncio
 import csv
 from pathlib import Path

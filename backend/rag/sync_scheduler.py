@@ -1,7 +1,7 @@
 """Weekday-only (Mon-Fri, skipping weekends) dynamic RAG watcher & Gemini Fact-Diff Judge."""
 
 from dataclasses import dataclass
-import json
+import logging
 import os
 from typing import Callable, List, Optional
 import uuid
@@ -16,6 +16,8 @@ from backend.rag.ingestion_service import ingest_markdown_source
 from pipeline.ingest import fetch_url_content
 from pipeline.normalizer_text import compute_sha256
 
+logger = logging.getLogger(__name__)
+
 
 @dataclass
 class FactDiffOutcome:
@@ -28,33 +30,38 @@ def judge_fact_change(old_markdown: str, new_markdown: str) -> FactDiffOutcome:
     if compute_sha256(old_markdown) == compute_sha256(new_markdown):
         return FactDiffOutcome(fact_changed=False, summary="No text change")
 
-    api_key = os.getenv("GEMINI_API_KEY")
-    if api_key and api_key != "your-gemini-api-key":
-        try:
-            from google import genai
+    from backend.rag.gemini_client import generate_json, is_gemini_configured
 
-            client = genai.Client(api_key=api_key)
+    if is_gemini_configured():
+        try:
             prompt = (
-                "Compare OLD vs NEW Sri Lankan government guidance text. "
-                "Did any factual rule change (fees, fines, deadlines, required forms, steps, eligibility, effective dates), "
-                "or was it only formatting/typos/navigation noise? "
-                'Return strict JSON: {"fact_changed": true|false, "summary": "concise 1-sentence diff"}.\n\n'
-                f"OLD:\n{old_markdown[:3000]}\n\nNEW:\n{new_markdown[:3000]}"
+                "You audit official Sri Lankan government guidance pages for a citizen assistant.\n"
+                "Compare OLD vs NEW text. Set fact_changed=true ONLY if a citizen-relevant fact changed: "
+                "fees/fines, deadlines/processing times, required forms or documents, procedural steps, "
+                "eligibility, offices/contacts, or effective dates. Banners, news tickers, menus, "
+                "visitor counters, dates of 'last updated', reordering, formatting and typo fixes are NOT "
+                "fact changes. The text may be English, Sinhala or Tamil.\n"
+                "summary: one concise English sentence naming the changed fact(s) with old -> new values, "
+                "or why it is noise.\n\n"
+                f"OLD:\n{old_markdown[:12000]}\n\nNEW:\n{new_markdown[:12000]}"
             )
-            resp = client.models.generate_content(
-                model=os.getenv("GEMINI_MODEL", "gemini-2.5-flash"),
-                contents=prompt,
+            parsed = generate_json(
+                prompt,
+                schema={
+                    "type": "OBJECT",
+                    "properties": {
+                        "fact_changed": {"type": "BOOLEAN"},
+                        "summary": {"type": "STRING"},
+                    },
+                    "required": ["fact_changed", "summary"],
+                },
             )
-            raw = (resp.text or "").strip().strip("`")
-            if raw.startswith("json"):
-                raw = raw[4:].strip()
-            parsed = json.loads(raw)
             return FactDiffOutcome(
                 fact_changed=bool(parsed.get("fact_changed", False)),
                 summary=str(parsed.get("summary", "Content updated")),
             )
-        except Exception:
-            pass
+        except Exception as exc:
+            logger.warning("Gemini fact-diff judge failed, using regex fallback: %s", exc)
 
     # Deterministic fallback: detect numeric/fee/deadline/form diffs
     import re

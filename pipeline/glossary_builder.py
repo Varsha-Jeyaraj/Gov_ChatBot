@@ -1,10 +1,13 @@
 """AI-automated phonetic glossary extraction from newly ingested documents."""
 
 import json
+import logging
 import os
 from pathlib import Path
 import re
 from typing import Dict, List
+
+logger = logging.getLogger(__name__)
 
 _FORM_CODE_RE = re.compile(r"\b(?:Form\s+)?([A-Z]{1,3}\s?-?\d{1,3}[a-z]?)\b")
 
@@ -14,31 +17,39 @@ def extract_glossary_entries_from_text(text: str, domain: str) -> List[Dict]:
 
     Falls back to deterministic form-code extraction when offline/testing without API keys.
     """
-    api_key = os.getenv("GEMINI_API_KEY")
-    if api_key and api_key != "your-gemini-api-key":
-        try:
-            from google import genai
+    from backend.rag.gemini_client import generate_json, is_gemini_configured
 
-            client = genai.Client(api_key=api_key)
+    if is_gemini_configured():
+        try:
             prompt = (
-                "Extract key Sri Lankan government form codes, official titles, and services from the "
-                "text below. Return ONLY valid JSON list of objects with keys: "
-                "canonical_en, canonical_si, canonical_ta, variants (list of likely SinGlish, TanGlish, "
-                "and speech-to-text pronunciation spellings).\n\n"
-                f"Domain: {domain}\nText:\n{text[:4000]}"
+                "Extract the key Sri Lankan government form codes, official titles, offices and services "
+                "from the text below, for a trilingual citizen assistant's phonetic glossary. For each, give "
+                "canonical_en, canonical_si (Sinhala Unicode), canonical_ta (Tamil Unicode) and variants: "
+                "likely SinGlish/TanGlish romanisations, common misspellings and speech-to-text spellings "
+                "(lowercase). Only include terms actually present in the text; at most 15 entries.\n\n"
+                f"Domain: {domain}\nText:\n{text[:8000]}"
             )
-            resp = client.models.generate_content(
-                model=os.getenv("GEMINI_MODEL", "gemini-2.5-flash"),
-                contents=prompt,
+            parsed = generate_json(
+                prompt,
+                model=os.getenv("GEMINI_RERANK_MODEL", "gemini-3.5-flash-lite"),
+                schema={
+                    "type": "ARRAY",
+                    "items": {
+                        "type": "OBJECT",
+                        "properties": {
+                            "canonical_en": {"type": "STRING"},
+                            "canonical_si": {"type": "STRING"},
+                            "canonical_ta": {"type": "STRING"},
+                            "variants": {"type": "ARRAY", "items": {"type": "STRING"}},
+                        },
+                        "required": ["canonical_en", "canonical_si", "canonical_ta", "variants"],
+                    },
+                },
             )
-            raw = (resp.text or "").strip().strip("`")
-            if raw.startswith("json"):
-                raw = raw[4:].strip()
-            parsed = json.loads(raw)
             if isinstance(parsed, list):
                 return [item for item in parsed if isinstance(item, dict) and item.get("canonical_en")]
-        except Exception:
-            pass
+        except Exception as exc:
+            logger.warning("Gemini glossary extraction failed, using regex fallback: %s", exc)
 
     # Deterministic fallback: extract form codes and generate spoken variants
     entries: List[Dict] = []
