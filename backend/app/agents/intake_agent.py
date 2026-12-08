@@ -5,7 +5,7 @@ import json
 import os
 from pathlib import Path
 import re
-from typing import Dict, List, Literal, Optional
+from typing import Dict, List, Literal, Optional, Sequence
 
 from backend.app.schemas import EmotionType, NormalizedQueries
 from backend.rag.guardrails import check_pre_gen_pii
@@ -13,15 +13,62 @@ from pipeline.normalizer_text import normalize_unicode_nfc
 
 _SINHALA_CHAR_RE = re.compile(r"[\u0D80-\u0DFF]")
 _TAMIL_CHAR_RE = re.compile(r"[\u0B80-\u0BFF]")
-_SINGLISH_HINTS = ("gedara", "nathi", "una", "thaththa", "amma", "mokakda", "onada", "sahathik", "sevaka", "lagata", "ganna")
-_TANGLISH_HINTS = ("irappu", "maranam", "veedu", "hospital la", "epdi", "pannanum", "vaanga")
+_SINGLISH_HINTS = (
+    "gedara", "nathi", "una", "wuna", "thaththa", "taththa", "mokakda", "mokada",
+    "monawada", "onada", "sahathik", "sevaka", "sewaka", "lagata", "ganna", "yanna",
+    "denna", "karanna", "koheda", "kohetada", "keeyada", "eekata", "ekata", "maruna", "marana",
+)
+_TANGLISH_HINTS = (
+    "irappu", "maranam", "veedu", "veetla", "hospital la", "epdi", "eppadi", "pannanum",
+    "vaanga", "iranthu", "iranthutanga", "irandhutanga", "seththutanga", "enna", "venum",
+    "athukku", "enga", "evvalavu", "evlo", "appa",
+)
 
 _GRIEF_CUES = (
-    "passed away", "died", "father died", "mother died", "lost my", "nathi una", "maruna",
-    "මිය ගියා", "නැති වුණා", "இறந்து", "மரணம்", "sorry", "funeral", "burial", "cremation",
+    "passed away", "passed on", "died", "father died", "mother died", "lost my",
+    "nathi una", "nathi wuna", "maruna", "miya giya", "මිය ගියා", "මියගියා",
+    "නැති වුණා", "නැතිවුණා", "இறந்து", "மரணம்", "iranthutanga", "irandhutanga",
+    "iranthuvittar", "irandhu", "seththutanga", "sorry", "funeral", "burial", "cremation",
 )
-_URGENT_CUES = ("urgent", "immediately", "today", "tomorrow", "accident", "sudden", "police", "hadisi", "හදිසි", "திடீர்")
-_CONFUSED_CUES = ("don't know", "confused", "which form", "how do i", "mokakda", "theriyala", "තේරෙන්නේ", "புரியவில்லை")
+_URGENT_CUES = (
+    "urgent", "immediately", "today", "tomorrow", "accident", "sudden", "police",
+    "hadisi", "හදිසි", "திடீர்", "avasaram", "அவசரம்",
+)
+_CONFUSED_CUES = (
+    "don't know", "do not know", "don't understand", "confused", "which form", "what form",
+    "which office", "how do i", "mokakda", "theriyala", "enna form", "mona form",
+    "kohetada", "enga poganum", "තේරෙන්නේ", "புரியவில்லை",
+)
+
+_STT_CANONICAL_PATTERNS: List[tuple[re.Pattern, str, Optional[str], Optional[str]]] = [
+    (re.compile(r"\b(?:bee|b)[\s-]*(?:thirty\s*three|33)\b", re.I), "Form B33", "පෝරමය B33", "படிவம் B33"),
+    (re.compile(r"\b(?:see|c)[\s-]*(?:are|r)[\s-]*(?:two|2)\b", re.I), "Form CR2", "පෝරමය CR2", "படிவம் CR2"),
+    (re.compile(r"\b(?:bee|b)[\s-]*(?:eighteen|18)\b", re.I), "Form B18", "පෝරමය B18", "படிவம் B18"),
+    (re.compile(r"\b(?:bee|b)[\s-]*(?:sixty\s*three\s*a|63\s*a)\b", re.I), "Form B63a", "පෝරමය B63a", "படிவம் B63a"),
+    (re.compile(r"\bgrama\s*se[vw]aka\b", re.I), "Grama Niladhari", "ග්‍රාම නිලධාරී", "கிராம சேவகர்"),
+]
+
+_FOLLOWUP_CUE_RE = re.compile(
+    r"\b(?:that|it|this|those|they|there|same|fee\s+for|cost\s+of|how\s+much|"
+    r"which\s+office|where\s+do\s+i|where\s+to|take\s+it|submit\s+it|next\s+step|"
+    r"what\s+next|deadline\s+for|eekata|ekata|kohetada|keeyada|athukku|enga|evvalavu)\b",
+    re.I,
+)
+
+_DEATH_MARKERS = (
+    "death", "died", "pass away", "passed away", "funeral", "burial", "cremation",
+    "b33", "cr2", "b18", "b63a", "grama niladhari", "grama sevaka",
+    "marana", "maranam", "nathi una", "nathi wuna", "miya", "iranthu", "irappu",
+    "මරණ", "මිය", "නැති", "இறப்பு", "மரண",
+)
+
+# Safe domain/topic anchors to carry across follow-up turns without triggering action strike phrases
+_SAFE_CONTEXT_KEYWORDS = (
+    "death registration", "death certificate", "home death", "hospital death",
+    "sudden death", "grama niladhari", "divisional secretariat", "registrar",
+    "form cr2", "cr2", "form b18", "b18", "form b63a", "b63a",
+    "passport", "passport renewal", "k-35a", "pension", "nic", "national identity card",
+)
 
 
 @dataclass
@@ -32,6 +79,7 @@ class IntakeAnalysis:
     detected_emotion: EmotionType
     domain_hint: Optional[str]
     normalized_queries: NormalizedQueries
+    current_turn_en: Optional[str] = None
 
 
 def load_phonetic_aliases(glossary_path: Path = Path("data/phonetic_aliases.json")) -> List[dict]:
@@ -49,9 +97,11 @@ def detect_script_language(text: str, preferred: str = "auto") -> Literal["en", 
     if _TAMIL_CHAR_RE.search(text):
         return "ta"
     lowered = text.lower()
-    if any(tok in lowered for tok in _SINGLISH_HINTS):
+    si_score = sum(1 for tok in _SINGLISH_HINTS if tok in lowered)
+    ta_score = sum(1 for tok in _TANGLISH_HINTS if tok in lowered)
+    if si_score > ta_score:
         return "si"
-    if any(tok in lowered for tok in _TANGLISH_HINTS):
+    if ta_score > si_score:
         return "ta"
     return "en"
 
@@ -69,23 +119,103 @@ def classify_emotion(text: str) -> EmotionType:
 
 def _apply_glossary_normalization(text: str, aliases: List[dict]) -> tuple[str, List[str], List[str], List[str]]:
     """Replace phonetic/SinGlish/STT variants with canonical EN/SI/TA terms."""
-    lowered = text.lower()
+    normalized_text = text
     canonical_terms: List[str] = []
     en_extras: List[str] = []
     si_extras: List[str] = []
     ta_extras: List[str] = []
 
+    for pat, en_term, si_term, ta_term in _STT_CANONICAL_PATTERNS:
+        if pat.search(normalized_text):
+            normalized_text = pat.sub(en_term, normalized_text)
+            canonical_terms.append(en_term)
+            en_extras.append(en_term)
+            if si_term:
+                si_extras.append(si_term)
+            if ta_term:
+                ta_extras.append(ta_term)
+
+    lowered = normalized_text.lower()
     for item in aliases:
         variants = item.get("variants", [])
         if any(v.lower() in lowered for v in variants) or item["canonical_en"].lower() in lowered:
-            canonical_terms.append(item["canonical_en"])
-            en_extras.append(item["canonical_en"])
-            if item.get("canonical_si"):
+            if item["canonical_en"] not in canonical_terms:
+                canonical_terms.append(item["canonical_en"])
+            if item["canonical_en"] not in en_extras:
+                en_extras.append(item["canonical_en"])
+            if item.get("canonical_si") and item["canonical_si"] not in si_extras:
                 si_extras.append(item["canonical_si"])
-            if item.get("canonical_ta"):
+            if item.get("canonical_ta") and item["canonical_ta"] not in ta_extras:
                 ta_extras.append(item["canonical_ta"])
 
-    return text, canonical_terms, en_extras, (si_extras + ta_extras)
+    return normalized_text, canonical_terms, en_extras, (si_extras + ta_extras)
+
+
+def _is_followup_query(text: str) -> bool:
+    """Detect whether a user message relies on prior turns (pronouns or short ellipsis)."""
+    if _FOLLOWUP_CUE_RE.search(text):
+        return True
+    words = [w for w in re.split(r"\s+", text.strip()) if w]
+    lowered = text.lower()
+    has_explicit_topic = any(m in lowered for m in _DEATH_MARKERS) or any(
+        kw in lowered for kw in _SAFE_CONTEXT_KEYWORDS
+    )
+    return len(words) <= 6 and not has_explicit_topic
+
+
+def _extract_history_context(
+    conversation_history: Optional[Sequence[Dict[str, str]]],
+    aliases: List[dict],
+) -> tuple[List[str], Optional[str], List[str]]:
+    """Extract safe topic anchors and domain hint from recent conversation turns."""
+    if not conversation_history:
+        return [], None, []
+
+    recent = list(conversation_history)[-10:]
+    topic_terms: List[str] = []
+    history_canonical: List[str] = []
+    domain_hint: Optional[str] = None
+
+    for msg in reversed(recent):
+        content = normalize_unicode_nfc(msg.get("content", ""))
+        if not content:
+            continue
+        lowered = content.lower()
+        if domain_hint is None and any(m in lowered for m in _DEATH_MARKERS):
+            domain_hint = "death_process"
+
+        _, msg_canon, _, _ = _apply_glossary_normalization(content, aliases)
+        for c in msg_canon:
+            if c not in history_canonical:
+                history_canonical.append(c)
+
+        for kw in _SAFE_CONTEXT_KEYWORDS:
+            if kw in lowered and kw not in topic_terms:
+                topic_terms.append(kw)
+
+        # Also extract title/noun tokens from recent user turns if no structured keyword matched
+        if msg.get("role") == "user" and not topic_terms:
+            for tok in re.findall(r"[A-Za-z0-9-]{4,}", content):
+                tl = tok.lower()
+                if tl not in {"what", "when", "where", "which", "that", "this", "with", "from", "have", "about", "please"}:
+                    if tl not in topic_terms:
+                        topic_terms.append(tok)
+                    if len(topic_terms) >= 4:
+                        break
+
+    return topic_terms[:6], domain_hint, history_canonical[:6]
+
+
+def _format_history_for_prompt(conversation_history: Optional[Sequence[Dict[str, str]]]) -> str:
+    if not conversation_history:
+        return "None"
+    lines: List[str] = []
+    for msg in list(conversation_history)[-10:]:
+        role = "User" if msg.get("role") == "user" else "Assistant"
+        content = normalize_unicode_nfc(msg.get("content", ""))[:400]
+        if content:
+            lines.append(f"{role}: {content}")
+    return "\n".join(lines) if lines else "None"
 
 
 def analyze_user_input(
@@ -93,6 +223,7 @@ def analyze_user_input(
     *,
     preferred_language: str = "auto",
     glossary_path: Path = Path("data/phonetic_aliases.json"),
+    conversation_history: Optional[Sequence[Dict[str, str]]] = None,
 ) -> IntakeAnalysis:
     """Run Sub-Agent 1: PII gate, phonetic normalization, 3-lang query expansion, and emotion detection."""
     cleaned = normalize_unicode_nfc(raw_text)
@@ -108,36 +239,64 @@ def analyze_user_input(
             detected_emotion=emotion,
             domain_hint=None,
             normalized_queries=NormalizedQueries(canonical_terms=[], en=cleaned, si=cleaned, ta=cleaned),
+            current_turn_en=cleaned,
         )
 
     aliases = load_phonetic_aliases(glossary_path)
-    _, canonical_terms, en_extras, native_extras = _apply_glossary_normalization(cleaned, aliases)
+    normalized_cleaned, canonical_terms, en_extras, native_extras = _apply_glossary_normalization(cleaned, aliases)
 
-    en_query = f"{cleaned} {' '.join(en_extras)}".strip()
-    si_query = f"{cleaned} {' '.join(t for t in native_extras if _SINHALA_CHAR_RE.search(t))}".strip()
-    ta_query = f"{cleaned} {' '.join(t for t in native_extras if _TAMIL_CHAR_RE.search(t))}".strip()
+    current_turn_en = normalized_cleaned
+    en_query = f"{normalized_cleaned} {' '.join(en_extras)}".strip()
+    si_query = f"{normalized_cleaned} {' '.join(t for t in native_extras if _SINHALA_CHAR_RE.search(t))}".strip()
+    ta_query = f"{normalized_cleaned} {' '.join(t for t in native_extras if _TAMIL_CHAR_RE.search(t))}".strip()
 
-    # Optional Gemini Flash enhancement for complex SinGlish/TanGlish translation + emotion
+    is_followup = _is_followup_query(cleaned)
+    hist_topics, hist_domain, hist_canonical = _extract_history_context(conversation_history, aliases)
+    if is_followup and hist_topics:
+        en_query = f"{en_query} {' '.join(hist_topics)}".strip()
+        for c in hist_canonical:
+            if c not in canonical_terms:
+                canonical_terms.append(c)
+
+    # Optional Gemini Flash enhancement for complex SinGlish/TanGlish translation, follow-up resolution & emotion
     api_key = os.getenv("GEMINI_API_KEY")
+    gemini_domain_hint: Optional[str] = None
     if api_key and api_key != "your-gemini-api-key":
         try:
             from google import genai
+            from google.genai import types
 
             client = genai.Client(api_key=api_key)
             glossary_hint = ", ".join(a["canonical_en"] for a in aliases[:20])
+            history_block = _format_history_for_prompt(conversation_history)
             prompt = (
-                "Normalize this Sri Lankan citizen query (handle SinGlish, TanGlish, and speech "
-                "mispronunciations using canonical terms like: "
-                f"{glossary_hint}). Translate/expand into en, si, ta search queries WITHOUT "
-                "inventing fees or form numbers. Also classify emotion as one of: "
-                "grieving_distressed, urgent_panicked, confused_overwhelmed, calm_administrative.\n"
-                'Return strict JSON: {"en": "...", "si": "...", "ta": "...", '
-                '"canonical_terms": ["..."], "emotion": "..."}\n'
-                f"Query: {cleaned}"
+                "You are Sub-Agent 1 (Intake & Query Normalizer) for a Sri Lankan Government Civic AI.\n"
+                "Tasks:\n"
+                "1. Normalize SinGlish, TanGlish, and voice STT mispronunciations "
+                "(e.g., 'bee thirty three' -> 'Form B33', 'see r two' -> 'Form CR2', 'grama sevaka' -> 'Grama Niladhari') "
+                f"using canonical terms such as: {glossary_hint}.\n"
+                "2. If Conversation History is provided and Latest Query is a follow-up (e.g. 'What is the fee for that?', "
+                "'Which office do I take it to?'), resolve the referent from history in en/si/ta search queries. "
+                "If Latest Query introduces a brand-new topic, do NOT mix in the old topic.\n"
+                "3. STRICT NO-HYDE RULE: NEVER invent, guess, or add fees, Rs. amounts, deadlines, or form numbers "
+                "not present in Latest Query or Conversation History.\n"
+                "4. Translate/normalize ONLY Latest Query into English in 'current_turn_en' (without appending old turn claims).\n"
+                "5. Detect language ('en', 'si', or 'ta') and emotion ('grieving_distressed', 'urgent_panicked', "
+                "'confused_overwhelmed', 'calm_administrative').\n"
+                "6. Set 'domain_hint' to 'death_process' if the query (or resolved follow-up) concerns death registration, "
+                "otherwise null.\n\n"
+                "Return strict JSON with keys: en, si, ta, current_turn_en, canonical_terms, detected_language, emotion, domain_hint.\n\n"
+                f"Conversation History:\n{history_block}\n\n"
+                f"Preferred Language: {preferred_language}\n"
+                f"Latest Query: {cleaned}"
             )
             resp = client.models.generate_content(
                 model=os.getenv("GEMINI_MODEL", "gemini-2.5-flash"),
                 contents=prompt,
+                config=types.GenerateContentConfig(
+                    response_mime_type="application/json",
+                    temperature=0.1,
+                ),
             )
             raw = (resp.text or "").strip().strip("`")
             if raw.startswith("json"):
@@ -146,7 +305,10 @@ def analyze_user_input(
             en_query = parsed.get("en") or en_query
             si_query = parsed.get("si") or si_query
             ta_query = parsed.get("ta") or ta_query
+            current_turn_en = parsed.get("current_turn_en") or current_turn_en
             canonical_terms = sorted(set(canonical_terms) | set(parsed.get("canonical_terms", [])))
+            if preferred_language == "auto" and parsed.get("detected_language") in ("en", "si", "ta"):
+                detected_lang = parsed["detected_language"]
             if parsed.get("emotion") in (
                 "grieving_distressed",
                 "urgent_panicked",
@@ -154,12 +316,18 @@ def analyze_user_input(
                 "calm_administrative",
             ):
                 emotion = parsed["emotion"]
+            if parsed.get("domain_hint") in ("death_process", None):
+                gemini_domain_hint = parsed.get("domain_hint")
         except Exception:
             pass
 
     lowered = en_query.lower()
-    death_markers = ("death", "died", "b33", "cr2", "b18", "grama niladhari", "marana", "irappu")
-    domain_hint = "death_process" if any(m in lowered for m in death_markers) else None
+    domain_hint: Optional[str] = gemini_domain_hint
+    if domain_hint is None:
+        if any(m in lowered for m in _DEATH_MARKERS):
+            domain_hint = "death_process"
+        elif is_followup and hist_domain:
+            domain_hint = hist_domain
 
     return IntakeAnalysis(
         pii_blocked=False,
@@ -173,4 +341,5 @@ def analyze_user_input(
             si=si_query,
             ta=ta_query,
         ),
+        current_turn_en=current_turn_en,
     )

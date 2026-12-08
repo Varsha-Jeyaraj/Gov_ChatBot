@@ -155,8 +155,10 @@ class ChecklistEngine:
         state = self.load_session_state(db, session_id)
         doc_upper = detected_doc_type.upper()
 
-        # Infer pathway automatically if user uploads Form B33 / B18 before answering triage
+        # Infer pathway automatically if user uploads Form B33 / B18 / GN Report / CR2 before answering triage
         if state is None:
+            if doc_upper == "UNKNOWN":
+                return None, []
             wf = self.registry.get("death_process")
             if not wf:
                 return None, []

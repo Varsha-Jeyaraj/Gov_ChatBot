@@ -1,6 +1,7 @@
 """JWT-protected Admin API routes for managing URLs, documents, weekday sync, and changelog."""
 
 from datetime import datetime, timedelta
+import logging
 import os
 from typing import List, Optional
 from zoneinfo import ZoneInfo
@@ -24,6 +25,7 @@ from backend.rag.ingestion_service import ingest_pdf_bytes_source, ingest_url_so
 from backend.rag.sync_scheduler import run_incremental_sync
 
 router = APIRouter(prefix="/api/v1/admin", tags=["admin"])
+_LOGGER = logging.getLogger(__name__)
 
 _LAST_SYNC_METRICS = {
     "last_run_at": None,
@@ -42,6 +44,8 @@ def ensure_default_admin(db: Session) -> None:
     email = os.getenv("ADMIN_EMAIL", "admin@lankacivic.lk")
     if not db.query(AdminUserModel).filter(AdminUserModel.email == email).first():
         pw = os.getenv("ADMIN_PASSWORD", "admin123")
+        if pw in ("admin123", "change-me-strong-password"):
+            _LOGGER.warning("Default ADMIN_PASSWORD in use; update ADMIN_PASSWORD in .env before deployment.")
         db.add(AdminUserModel(email=email, password_hash=hash_password(pw)))
         db.commit()
 

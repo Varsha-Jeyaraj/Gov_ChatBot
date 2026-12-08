@@ -3,6 +3,7 @@
 from datetime import datetime, timedelta, timezone
 import hashlib
 import hmac
+import logging
 import os
 from typing import Optional
 
@@ -11,10 +12,17 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 import jwt
 
 _BEARER = HTTPBearer(auto_error=False)
+_LOGGER = logging.getLogger(__name__)
+_DEFAULT_DEV_SECRET = "dev-insecure-change-me-in-production-32b"
 
 
 def _jwt_secret() -> str:
-    return os.getenv("JWT_SECRET_KEY", "dev-insecure-change-me-in-production-32b")
+    secret = os.getenv("JWT_SECRET_KEY", _DEFAULT_DEV_SECRET)
+    if secret in (_DEFAULT_DEV_SECRET, "replace-with-32-byte-random-secret") or len(secret) < 32:
+        if os.getenv("APP_ENV", "development").lower() == "production":
+            raise RuntimeError("JWT_SECRET_KEY must be set to a strong >=32-byte secret in production.")
+        _LOGGER.warning("Using weak/default JWT_SECRET_KEY; set a strong >=32-byte secret in .env before deployment.")
+    return secret
 
 
 def hash_password(password: str) -> str:
