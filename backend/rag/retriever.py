@@ -130,10 +130,16 @@ def _rerank_lexical(query: str, docs: List[str]) -> List[float]:
     return out
 
 
-def _rerank_candidates(query: str, docs: List[str], top_k: int = 8) -> List[tuple[int, float]]:
-    """Rerank fused candidates (docs arrive in fused-score order). Returns (index, score) pairs."""
+def _rerank_candidates(
+    query: str, docs: List[str], top_k: int = 8
+) -> tuple[List[tuple[int, float]], bool]:
+    """Rerank fused candidates (docs arrive in fused-score order).
+
+    Returns ((index, score) pairs, used_model) - used_model is False when the lexical fallback
+    produced the scores, whose scale is not a calibrated 0-1 relevance probability.
+    """
     if not docs:
-        return []
+        return [], False
 
     backend = reranker_backend()
     pool = int(os.getenv("RERANK_POOL", "30"))
@@ -149,6 +155,7 @@ def _rerank_candidates(query: str, docs: List[str], top_k: int = 8) -> List[tupl
     except Exception as exc:  # never fail a citizen query because the reranker is down
         logger.warning("Reranker %s failed, using lexical fallback: %s", backend, exc)
         scores = None
+    used_model = scores is not None
     if scores is None:
         scores = _rerank_lexical(query, head)
 
@@ -158,7 +165,7 @@ def _rerank_candidates(query: str, docs: List[str], top_k: int = 8) -> List[tupl
         key=lambda x: x[1],
         reverse=True,
     )
-    return ranked[:top_k]
+    return ranked[:top_k], used_model
 
 
 class HybridRetrieverAgent:
@@ -265,7 +272,7 @@ class HybridRetrieverAgent:
         )[:candidate_limit]
 
         primary_query = queries_by_lang.get(primary_language) or queries_by_lang.get("en", "")
-        reranked = _rerank_candidates(
+        reranked, used_model = _rerank_candidates(
             primary_query,
             [item["payload"].get("raw_text", "") for item in sorted_pool],
             top_k=top_k * 2,
@@ -274,14 +281,26 @@ class HybridRetrieverAgent:
         # Dereference Proxy-Pointer node_id -> full unbroken parent section
         seen_nodes = set()
         results: List[RetrievedSection] = []
+        # Calibrated model rerankers (0-1 relevance) let us drop off-topic passages outright, so an
+        # out-of-scope question ("renew my passport") yields insufficient_evidence, not noise.
+        min_score = float(os.getenv("RERANK_MIN_SCORE", "0.2")) if used_model else float("-inf")
+        # One round-trip for all parent sections (Neon may be far away; N+1 queries add seconds).
+        wanted = {sorted_pool[i]["payload"].get("node_id") for i, sc in reranked if sc >= min_score}
+        wanted.discard(None)
+        parents_by_node = {
+            p.node_id: p
+            for p in db.query(ParentSectionModel).filter(ParentSectionModel.node_id.in_(wanted)).all()
+        } if wanted else {}
         for idx, rerank_score in reranked:
+            if rerank_score < min_score:
+                continue
             payload = sorted_pool[idx]["payload"]
             node_id = payload.get("node_id")
             if not node_id or node_id in seen_nodes:
                 continue
             seen_nodes.add(node_id)
 
-            parent = db.query(ParentSectionModel).filter(ParentSectionModel.node_id == node_id).first()
+            parent = parents_by_node.get(node_id)
             full_md = parent.full_markdown if parent else payload.get("raw_text", "")
             dept = payload.get("breadcrumb", "Government of Sri Lanka").split(" > ")[0]
 
@@ -307,5 +326,10 @@ class HybridRetrieverAgent:
                 break
 
         top_score = results[0].score if results else 0.0
-        confidence = "high" if top_score >= 0.35 else ("medium" if results else "insufficient_evidence")
+        if not results:
+            confidence = "insufficient_evidence"
+        elif used_model:
+            confidence = "high" if top_score >= 0.6 else "medium"
+        else:
+            confidence = "high" if top_score >= 0.35 else "medium"
         return results, confidence

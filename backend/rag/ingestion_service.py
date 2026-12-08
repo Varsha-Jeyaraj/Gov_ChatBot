@@ -3,7 +3,9 @@
 from dataclasses import dataclass
 from datetime import date
 import hashlib
+import os
 from pathlib import Path
+import re
 from typing import Optional
 
 from sqlalchemy.orm import Session
@@ -17,6 +19,19 @@ from pipeline.legacy_fonts import extract_pdf_three_branch
 from pipeline.normalizer_text import compute_sha256
 
 DEFAULT_GLOSSARY_PATH = Path("data/phonetic_aliases.json")
+# Crawled pages with less visible text than this (splash screens, JS shells, "Loading") are
+# registered but not chunked or embedded: they only add retrieval noise. Opt-in per call
+# (the CSV seeder uses it); deliberate admin uploads are always indexed.
+MIN_CONTENT_CHARS = int(os.getenv("MIN_CONTENT_CHARS", "200"))
+
+
+def source_id_for(url: Optional[str] = None, filename: Optional[str] = None, title: str = "") -> str:
+    """Deterministic source id shared by seeding, admin uploads and the weekday sync."""
+    return f"src_{hashlib.sha1((url or filename or title).encode('utf-8')).hexdigest()[:12]}"
+
+
+def visible_text_chars(markdown_text: str) -> int:
+    return len(re.sub(r"[\s#*|>\-_`]+", "", markdown_text))
 
 
 @dataclass
@@ -46,11 +61,12 @@ def ingest_markdown_source(
     last_modified: Optional[str] = None,
     glossary_path: Path = DEFAULT_GLOSSARY_PATH,
     mark_prior_superseded: bool = True,
+    min_content_chars: int = 0,
 ) -> IngestionResult:
     """Chunk Markdown, store parent sections, index into Qdrant Cloud, and enrich glossary."""
     today_iso = date.today().isoformat()
     eff_date = effective_from or today_iso
-    sid = source_id or f"src_{hashlib.sha1((url or filename or title).encode('utf-8')).hexdigest()[:12]}"
+    sid = source_id or source_id_for(url, filename, title)
     canonical_url = url or f"uploaded://{filename or sid}"
     clean_hash = compute_sha256(markdown_text)
 
@@ -67,7 +83,8 @@ def ingest_markdown_source(
             ParentSectionModel.status == "active",
         ).update({"status": "superseded", "effective_to": today_iso})
 
-    parents, children = build_proxy_pointer_chunks(
+    is_thin = visible_text_chars(markdown_text) < min_content_chars
+    parents, children = ([], []) if is_thin else build_proxy_pointer_chunks(
         markdown_text,
         source_id=sid,
         title=title,
@@ -103,7 +120,7 @@ def ingest_markdown_source(
             )
         )
 
-    chunks_indexed = indexer.upsert_chunks(children)
+    chunks_indexed = indexer.upsert_chunks(children) if children else 0
 
     src_row = existing or SourceRecord(id=sid)
     src_row.url = url
@@ -124,7 +141,7 @@ def ingest_markdown_source(
     db.merge(src_row)
     db.commit()
 
-    entries = extract_glossary_entries_from_text(markdown_text, domain=domain)
+    entries = [] if is_thin else extract_glossary_entries_from_text(markdown_text, domain=domain)
     glossary_added = merge_glossary_file(entries, glossary_path=glossary_path)
 
     from backend.rag.indexer import collection_for_language
@@ -198,3 +215,38 @@ def ingest_pdf_bytes_source(
         effective_from=effective_from,
         glossary_path=glossary_path,
     )
+
+
+def register_reference_source(
+    db: Session,
+    indexer: QdrantCloudIndexer,
+    *,
+    url: str,
+    title: str,
+    department: str = "Government of Sri Lanka",
+    domain: str = "general",
+    language: str = "en",
+    doc_type: str = "html",
+    effective_from: Optional[str] = None,
+) -> str:
+    """Register a portal URL for the citation allowlist only (status='reference'): never indexed.
+
+    Used for homepages / JS apps (e.g. online.ebmd.rgd.gov.lk) that answers may link citizens to
+    but whose pages carry no retrievable guidance. Removes any vectors indexed for it earlier.
+    """
+    sid = source_id_for(url)
+    indexer.delete_source_vectors(sid, language)
+    db.query(ParentSectionModel).filter(ParentSectionModel.source_id == sid).delete()
+    row = db.query(SourceRecord).filter(SourceRecord.id == sid).first() or SourceRecord(id=sid)
+    row.url = url
+    row.title = title
+    row.department = department
+    row.domain = domain
+    row.language = language
+    row.doc_type = doc_type
+    row.status = "reference"
+    row.effective_from = effective_from or date.today().isoformat()
+    row.chunk_count = 0
+    db.merge(row)
+    db.commit()
+    return sid

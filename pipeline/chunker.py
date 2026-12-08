@@ -42,27 +42,47 @@ class ChildChunkRecord:
     metadata: dict = field(default_factory=dict)
 
 
-def _split_long_section(text: str, max_chars: int = 1400) -> List[str]:
-    """Split oversized sections along paragraph/table boundaries without breaking lines."""
+# Progressively finer split points: paragraphs, lines, sentences (Latin, Sinhala kundaliya,
+# Tamil/Latin full stops), then words. Pages whose text lives in <div>s arrive with only single
+# newlines, so paragraph splitting alone would leave a 12k-char page as one oversized chunk.
+_SPLIT_LEVELS = [
+    re.compile(r"\n\s*\n"),
+    re.compile(r"\n"),
+    re.compile(r"(?<=[.!?।෴])\s+"),
+    re.compile(r"\s+"),
+]
+
+
+def _split_long_section(text: str, max_chars: int = 1400, _level: int = 0) -> List[str]:
+    """Split oversized sections at the coarsest boundary that fits, never mid-word if avoidable."""
+    text = text.strip()
     if len(text) <= max_chars:
-        return [text]
+        return [text] if text else []
+    if _level >= len(_SPLIT_LEVELS):
+        return [text[i : i + max_chars] for i in range(0, len(text), max_chars)]
 
-    paragraphs = [p.strip() for p in text.split("\n\n") if p.strip()]
-    chunks: List[str] = []
-    buf: List[str] = []
-    cur_len = 0
-
-    for para in paragraphs:
-        if cur_len + len(para) + 2 > max_chars and buf:
-            chunks.append("\n\n".join(buf))
-            buf = [para]
-            cur_len = len(para)
+    joiner = "\n\n" if _level == 0 else ("\n" if _level == 1 else " ")
+    pieces: List[str] = []
+    for part in _SPLIT_LEVELS[_level].split(text):
+        part = part.strip()
+        if not part:
+            continue
+        if len(part) > max_chars:
+            pieces.extend(_split_long_section(part, max_chars, _level + 1))
         else:
-            buf.append(para)
-            cur_len += len(para) + 2
+            pieces.append(part)
 
+    chunks: List[str] = []
+    buf = ""
+    for piece in pieces:
+        candidate = f"{buf}{joiner}{piece}" if buf else piece
+        if len(candidate) > max_chars and buf:
+            chunks.append(buf)
+            buf = piece
+        else:
+            buf = candidate
     if buf:
-        chunks.append("\n\n".join(buf))
+        chunks.append(buf)
     return chunks or [text]
 
 

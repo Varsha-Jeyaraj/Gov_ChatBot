@@ -105,10 +105,25 @@ class AdminUserModel(Base):
     created_at = Column(DateTime(timezone=True), nullable=False, default=utc_now)
 
 
+def normalize_database_url(url: str) -> str:
+    """Accept URLs as Neon/Supabase consoles print them (postgres:// or postgresql://).
+
+    SQLAlchemy maps a bare postgresql:// to psycopg2, which we don't install; route to psycopg 3.
+    """
+    url = url.strip().strip('"').strip("'")
+    for prefix in ("postgres://", "postgresql://"):
+        if url.startswith(prefix):
+            return "postgresql+psycopg://" + url[len(prefix):]
+    return url
+
+
 def build_engine(database_url: str | None = None):
-    url = database_url or os.getenv("DATABASE_URL", "sqlite:///./lanka_civic.db")
-    connect_args = {"check_same_thread": False} if url.startswith("sqlite") else {}
-    return create_engine(url, connect_args=connect_args, future=True)
+    url = normalize_database_url(database_url or os.getenv("DATABASE_URL", "sqlite:///./lanka_civic.db"))
+    if url.startswith("sqlite"):
+        return create_engine(url, connect_args={"check_same_thread": False}, future=True)
+    # Neon's free tier suspends idle compute: ping pooled connections before use and recycle
+    # them before the server-side idle timeout so the first request after a quiet spell works.
+    return create_engine(url, future=True, pool_pre_ping=True, pool_recycle=300, pool_size=5, max_overflow=5)
 
 
 engine = build_engine()

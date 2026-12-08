@@ -9,6 +9,7 @@ google-cloud-documentai>=3.0.0
 pymupdf>=1.24.0
 beautifulsoup4>=4.12.3
 httpx>=0.27.2
+truststore>=0.10.0
 apscheduler>=3.10.4
 pyjwt>=2.9.0
 bcrypt>=4.2.0

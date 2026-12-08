@@ -35,8 +35,12 @@ def redact_pii(text: str) -> str:
 
 
 def get_canonical_url_allowlist(db: Session) -> set[str]:
-    """Build dynamic URL allowlist from all active registered sources."""
-    rows = db.query(SourceRecord.url).filter(SourceRecord.status == "active", SourceRecord.url.isnot(None)).all()
+    """Build dynamic URL allowlist from active (indexed) and reference (link-only) sources."""
+    rows = (
+        db.query(SourceRecord.url)
+        .filter(SourceRecord.status.in_(("active", "reference")), SourceRecord.url.isnot(None))
+        .all()
+    )
     urls = set()
     for (url,) in rows:
         if url:
