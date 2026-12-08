@@ -12,3 +12,6 @@ data/processed/
 frontend/node_modules/
 frontend/.next/
 frontend/.env.local
+
+# VS Code Local History extension (contains .env snapshots with secrets)
+.history/
