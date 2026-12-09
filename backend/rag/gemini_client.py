@@ -40,31 +40,44 @@ def is_gemini_configured() -> bool:
     return bool(_env("GEMINI_API_KEY"))
 
 
-@lru_cache(maxsize=1)
-def get_genai_client():
-    """Build (once) a google-genai Client for Vertex AI or AI Studio."""
+def get_genai_client(location: Optional[str] = None):
+    """Return a google-genai Client for Vertex AI or AI Studio, shared by Backend A and B.
+
+    location overrides GOOGLE_CLOUD_LOCATION on Vertex (ignored on AI Studio). Needed because
+    Gemini text models are served at 'global' while the Live (voice) API is regional only -
+    use live_location() for live.connect().
+
+    Cached per (settings, genai.Client class): the HTTP connection pool is reused across calls,
+    while a changed .env value or a test that patches google.genai.Client gets a fresh client.
+    """
     from google import genai
 
-    if gemini_backend() == "vertex":
-        vertex_key = _env("VERTEX_API_KEY")
+    settings = (
+        gemini_backend(),
+        _env("VERTEX_API_KEY"),
+        _env("GOOGLE_CLOUD_PROJECT"),
+        location or _env("GOOGLE_CLOUD_LOCATION", "global"),
+        _env("GEMINI_API_KEY"),
+    )
+    return _build_client(settings, genai.Client)
+
+
+@lru_cache(maxsize=4)
+def _build_client(settings: tuple, client_cls):
+    backend, vertex_key, project, location, api_key = settings
+    if backend == "vertex":
         if vertex_key:
-            return genai.Client(vertexai=True, api_key=vertex_key)
-        project = _env("GOOGLE_CLOUD_PROJECT")
+            return client_cls(vertexai=True, api_key=vertex_key)
         if not project:
             raise RuntimeError(
                 "GEMINI_BACKEND=vertex needs VERTEX_API_KEY, or GOOGLE_CLOUD_PROJECT plus "
                 "GOOGLE_APPLICATION_CREDENTIALS pointing at a service-account JSON key."
             )
-        return genai.Client(
-            vertexai=True,
-            project=project,
-            location=_env("GOOGLE_CLOUD_LOCATION", "global"),
-        )
+        return client_cls(vertexai=True, project=project, location=location)
 
-    api_key = _env("GEMINI_API_KEY")
     if not api_key:
         raise RuntimeError("GEMINI_API_KEY is not set (or set GEMINI_BACKEND=vertex).")
-    return genai.Client(vertexai=False, api_key=api_key)
+    return client_cls(api_key=api_key)
 
 
 def with_retry(fn: Callable[[], T], *, attempts: int = 5, base_delay: float = 2.0) -> T:
@@ -79,6 +92,11 @@ def with_retry(fn: Callable[[], T], *, attempts: int = 5, base_delay: float = 2.
                 raise
             time.sleep(base_delay * (2**attempt) + random.uniform(0, 1))
     raise RuntimeError("unreachable")
+
+
+def live_location() -> str:
+    """Vertex region for the Live API (not available at 'global')."""
+    return _env("GEMINI_LIVE_LOCATION", "us-central1")
 
 
 def default_model() -> str:

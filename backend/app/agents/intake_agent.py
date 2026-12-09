@@ -2,7 +2,6 @@
 
 from dataclasses import dataclass
 import json
-import os
 from pathlib import Path
 import re
 from typing import Dict, List, Literal, Optional, Sequence
@@ -10,6 +9,7 @@ from typing import Dict, List, Literal, Optional, Sequence
 from backend.app.schemas import EmotionType, NormalizedQueries
 from backend.rag.guardrails import check_pre_gen_pii
 from pipeline.normalizer_text import normalize_unicode_nfc
+from backend.rag.gemini_client import default_model, get_genai_client, is_gemini_configured
 
 _SINHALA_CHAR_RE = re.compile(r"[\u0D80-\u0DFF]")
 _TAMIL_CHAR_RE = re.compile(r"[\u0B80-\u0BFF]")
@@ -259,14 +259,12 @@ def analyze_user_input(
                 canonical_terms.append(c)
 
     # Optional Gemini Flash enhancement for complex SinGlish/TanGlish translation, follow-up resolution & emotion
-    api_key = os.getenv("GEMINI_API_KEY")
     gemini_domain_hint: Optional[str] = None
-    if api_key and api_key != "your-gemini-api-key":
+    if is_gemini_configured():
         try:
-            from google import genai
             from google.genai import types
 
-            client = genai.Client(api_key=api_key)
+            client = get_genai_client()
             glossary_hint = ", ".join(a["canonical_en"] for a in aliases[:20])
             history_block = _format_history_for_prompt(conversation_history)
             prompt = (
@@ -291,7 +289,7 @@ def analyze_user_input(
                 f"Latest Query: {cleaned}"
             )
             resp = client.models.generate_content(
-                model=os.getenv("GEMINI_MODEL", "gemini-2.5-flash"),
+                model=default_model(),
                 contents=prompt,
                 config=types.GenerateContentConfig(
                     response_mime_type="application/json",

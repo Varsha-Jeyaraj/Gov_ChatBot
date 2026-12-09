@@ -19,7 +19,7 @@ from backend.app.schemas import (
     SyncStatusResponse,
     SyncTriggerRequest,
 )
-from backend.rag.db import AdminUserModel, FactChangelogModel, ParentSectionModel, SourceRecord, get_db
+from backend.rag.db import AdminUserModel, FactChangelogModel, ParentSectionModel, SourceRecord, SyncRunModel, get_db
 from backend.rag.indexer import QdrantCloudIndexer
 from backend.rag.ingestion_service import ingest_pdf_bytes_source, ingest_url_source
 from backend.rag.sync_scheduler import run_incremental_sync
@@ -204,15 +204,26 @@ def delete_source(
 
 
 @router.get("/sync/status", response_model=SyncStatusResponse)
-def sync_status(_admin: str = Depends(require_admin)):
+def sync_status(_admin: str = Depends(require_admin), db: Session = Depends(get_db)):
+    # Read the latest run from the DB: scheduled runs may happen in another process/instance
+    # (e.g. a Cloud Run Job), so in-memory metrics alone would show nothing.
+    metrics = dict(_LAST_SYNC_METRICS)
+    latest = db.query(SyncRunModel).order_by(SyncRunModel.ran_at.desc()).first()
+    if latest is not None:
+        metrics.update(
+            last_run_at=latest.ran_at.isoformat(),
+            docs_checked=latest.docs_checked,
+            docs_unchanged=latest.docs_unchanged,
+            docs_fact_updated=latest.docs_fact_updated,
+        )
     return SyncStatusResponse(
         schedule="Mon-Fri 02:00 Asia/Colombo (Weekends Skipped)",
         weekends_skipped=True,
-        last_run_at=_LAST_SYNC_METRICS["last_run_at"],
+        last_run_at=metrics["last_run_at"],
         next_run_at=_next_weekday_run_iso(),
-        docs_checked=_LAST_SYNC_METRICS["docs_checked"],
-        docs_unchanged=_LAST_SYNC_METRICS["docs_unchanged"],
-        docs_fact_updated=_LAST_SYNC_METRICS["docs_fact_updated"],
+        docs_checked=metrics["docs_checked"],
+        docs_unchanged=metrics["docs_unchanged"],
+        docs_fact_updated=metrics["docs_fact_updated"],
     )
 
 
@@ -226,12 +237,12 @@ async def trigger_sync(
     sim = None
     if req and req.simulated_source_id and req.simulated_new_markdown:
         sim = {"source_id": req.simulated_source_id, "new_markdown": req.simulated_new_markdown}
-    stats = await run_incremental_sync(db, indexer, simulated_override=sim)
+    stats = await run_incremental_sync(db, indexer, simulated_override=sim, trigger="admin")
     _LAST_SYNC_METRICS["last_run_at"] = stats["ran_at"]
     _LAST_SYNC_METRICS["docs_checked"] = stats["docs_checked"]
     _LAST_SYNC_METRICS["docs_unchanged"] = stats["docs_unchanged"]
     _LAST_SYNC_METRICS["docs_fact_updated"] = stats["docs_fact_updated"]
-    return sync_status(_admin=_admin)
+    return sync_status(_admin=_admin, db=db)
 
 
 @router.get("/sync/changelog", response_model=List[FactChangelogEntry])

@@ -1,12 +1,12 @@
 """Multimodal attachment analyzer (Form B33, GN Report, CR2, Form B18, NIC) for auto-striking."""
 
 import json
-import os
 import re
 from typing import List, Tuple
 
 from backend.rag.guardrails import redact_pii
 from pipeline.legacy_fonts import extract_pdf_three_branch
+from backend.rag.gemini_client import default_model, get_genai_client, is_gemini_configured
 
 _DOC_RULES = [
     ("FORM_B33", ("b33", "b 33", "b-33", "cause of death", "medical certificate", "මරණයට හේතුව", "மரண காரண")),
@@ -85,13 +85,11 @@ def classify_and_extract_attachment(
 ) -> Tuple[str, str, List[str]]:
     """Classify uploaded citizen document and extract verification summary & missing fields."""
     mime_type = _infer_mime_type(filename, content_type)
-    api_key = os.getenv("GEMINI_API_KEY")
-    if api_key and api_key != "your-gemini-api-key" and file_bytes:
+    if is_gemini_configured() and file_bytes:
         try:
-            from google import genai
             from google.genai import types
 
-            client = genai.Client(api_key=api_key)
+            client = get_genai_client()
             prompt = (
                 "Inspect this Sri Lankan death-registration attachment. Classify detected_doc_type as one of: "
                 "FORM_B33, GN_REPORT, CR2, FORM_B18, FORM_B63A, NIC, DEATH_CERTIFICATE, or UNKNOWN. "
@@ -109,7 +107,7 @@ def classify_and_extract_attachment(
                 contents = [types.Part.from_bytes(data=file_bytes, mime_type=mime_type), prompt]
 
             resp = client.models.generate_content(
-                model=os.getenv("GEMINI_MODEL", "gemini-2.5-flash"),
+                model=default_model(),
                 contents=contents,
                 config=types.GenerateContentConfig(
                     response_mime_type="application/json",

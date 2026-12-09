@@ -68,6 +68,7 @@ async def seed_all(
                 continue
 
             print(f"[SEED] {row['id']}: {url} ({meta['language']} -> civic_{meta['language']})")
+            db.commit()  # never hold a transaction open across a slow fetch (Neon drops idle-in-tx)
             try:
                 fetched = await fetch_url_content(url, doc_type=meta["doc_type"])
             except Exception as exc:

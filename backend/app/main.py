@@ -76,7 +76,7 @@ def create_app(
             def _scheduled_job():
                 job_db = SessionLocal()
                 try:
-                    asyncio.run(run_incremental_sync(job_db, shared_indexer))
+                    asyncio.run(run_incremental_sync(job_db, shared_indexer, trigger="scheduler"))
                 finally:
                     job_db.close()
 

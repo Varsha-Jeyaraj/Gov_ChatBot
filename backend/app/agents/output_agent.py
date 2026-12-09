@@ -1,12 +1,12 @@
 """Sub-Agent 3: Emotion-aware empathetic answer synthesizer with strict grounding & URL checks."""
 
-import os
 import re
 from typing import Dict, Iterable, List, Optional, Sequence
 
 from backend.app.schemas import Citation, EmotionType
 from backend.rag.guardrails import validate_output_urls
 from backend.rag.retriever import RetrievedSection
+from backend.rag.gemini_client import default_model, get_genai_client, is_gemini_configured
 
 _EMPATHY_PREFIX = {
     "grieving_distressed": {
@@ -119,14 +119,12 @@ def synthesize_empathetic_answer(
         for sec in sections[:4]
     ]
 
-    api_key = os.getenv("GEMINI_API_KEY")
     body = ""
-    if api_key and api_key != "your-gemini-api-key":
+    if is_gemini_configured():
         try:
-            from google import genai
             from google.genai import types
 
-            client = genai.Client(api_key=api_key)
+            client = get_genai_client()
             context_blocks = "\n\n---\n\n".join(
                 f"Source [{idx + 1}]: {s.title} ({s.source_url}, effective {s.effective_from}, status={s.status})\n{s.full_markdown}"
                 for idx, s in enumerate(sections[:4])
@@ -157,7 +155,7 @@ def synthesize_empathetic_answer(
                 f"Verified Sources:\n{context_blocks}"
             )
             resp = client.models.generate_content(
-                model=os.getenv("GEMINI_MODEL", "gemini-2.5-flash"),
+                model=default_model(),
                 contents=prompt,
                 config=types.GenerateContentConfig(temperature=0.2),
             )

@@ -1,0 +1,25 @@
+# Secrets and local state must never enter the image - Cloud Run gets them from Secret Manager
+.env
+.env.*
+!.env.example
+.history/
+*.json.key
+*service-account*.json
+*.db
+*.sqlite
+*.sqlite3
+
+# Local tooling
+.git/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.vscode/
+frontend/
+docs/
+backend/tests/
+data/discovered_links.csv
+data/raw/
+data/processed/

@@ -10,6 +10,7 @@ from typing import Optional, Tuple
 import wave
 
 from backend.app.schemas import EmotionType
+from backend.rag.gemini_client import default_model, get_genai_client, is_gemini_configured, live_location
 
 _MARKDOWN_LINK_RE = re.compile(r"\[([^\]]+)\]\([^)]+\)")
 _URL_RE = re.compile(r"https?://\S+")
@@ -71,19 +72,17 @@ def transcribe_audio_turn(
     audio_bytes: bytes, mime_type: str = "audio/webm", language_hint: str = "auto"
 ) -> Tuple[str, str]:
     """Transcribe Sinhala, Tamil, SinGlish, or English voice note via Gemini multimodal."""
-    api_key = os.getenv("GEMINI_API_KEY")
-    if api_key and api_key != "your-gemini-api-key" and audio_bytes:
+    if is_gemini_configured() and audio_bytes:
         try:
-            from google import genai
             from google.genai import types
 
-            client = genai.Client(api_key=api_key)
+            client = get_genai_client()
             prompt = (
                 "Transcribe this Sri Lankan citizen voice note accurately. Preserve Sinhala, Tamil, or "
                 f"English words faithfully (language hint: {language_hint}). Return ONLY the transcript text."
             )
             resp = client.models.generate_content(
-                model=os.getenv("GEMINI_MODEL", "gemini-2.5-flash"),
+                model=default_model(),
                 contents=[types.Part.from_bytes(data=audio_bytes, mime_type=mime_type), prompt],
             )
             transcript = (resp.text or "").strip()
@@ -99,17 +98,16 @@ async def _synthesize_via_gemini_live(
     *,
     language: str,
     emotion: EmotionType,
-    api_key: str,
+    api_key: Optional[str] = None,  # kept for compatibility; auth comes from gemini_client
 ) -> Optional[str]:
     """Synthesize emotion-paced spoken audio using Gemini Live API."""
-    from google import genai
     from google.genai import types
 
-    live_model = os.getenv("GEMINI_LIVE_MODEL", "gemini-2.5-flash-native-audio-preview")
+    live_model = os.getenv("GEMINI_LIVE_MODEL", "gemini-3.8-live")
     locale = _locale_for_language(language)
     style_hint = emotion_voice_style_hint(emotion)
 
-    client = genai.Client(api_key=api_key)
+    client = get_genai_client(location=live_location())
     config = types.LiveConnectConfig(
         response_modalities=["AUDIO"],
         speech_config=types.SpeechConfig(
@@ -196,14 +194,12 @@ async def synthesize_speech_audio_async(
     if not spoken_text:
         return None
 
-    api_key = os.getenv("GEMINI_API_KEY")
-    if api_key and api_key != "your-gemini-api-key":
+    if is_gemini_configured():
         try:
             audio_b64 = await _synthesize_via_gemini_live(
                 spoken_text,
                 language=language,
                 emotion=emotion,
-                api_key=api_key,
             )
             if audio_b64:
                 return audio_b64

@@ -40,7 +40,7 @@ def main() -> None:
             "# Death at Hospital\n"
             "The attending doctor issues Form B33 (Medical Certificate of Cause of Death).\n\n"
             "# Death at Home\n"
-            "Notify your Grama Niladhari within 7 days. Submit Form CR2 within 3 months free of charge.\n\n"
+            "Notify your Grama Niladhari within 5 days. Submit Form CR2 within 3 months free of charge.\n\n"
             "# Sudden Death\n"
             "Notify Police immediately. The Inquirer into Sudden Deaths issues Form B18."
         ),

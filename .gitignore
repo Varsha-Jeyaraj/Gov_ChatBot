@@ -15,3 +15,4 @@ frontend/.env.local
 
 # VS Code Local History extension (contains .env snapshots with secrets)
 .history/
+docs/

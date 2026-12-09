@@ -41,9 +41,9 @@
       "steps": [
         {
           "step_id": "home_notify_gn",
-          "title": "Notify Grama Niladhari within 7 days",
-          "description": "Inform your area Grama Niladhari (GN) so they can inspect and issue the residential verification report for the Registrar.",
-          "deadline_badge": "Within 7 days",
+          "title": "Notify Grama Niladhari within 5 days",
+          "description": "Inform your area Grama Niladhari (GN) within 5 days of the death. The GN sends a report on Form B24 to the Birth and Death Registrar for the place of death (RGD: Death Registration).",
+          "deadline_badge": "Within 5 days",
           "required_docs": ["Deceased NIC / Birth Certificate", "Informant NIC"],
           "strike_doc_types": ["GN_REPORT"],
           "strike_keywords": ["informed gn", "informed the gn", "informed grama", "informed the grama", "notified gn", "notified grama", "notified the grama", "told grama", "gn came", "gn report", "grama niladhari report", "ග්‍රාම නිලධාරී", "gnට කිව්වා"]

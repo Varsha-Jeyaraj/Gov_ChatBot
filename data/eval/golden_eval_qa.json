@@ -13,7 +13,7 @@
     "language": "si",
     "emotion": "grieving_distressed",
     "query": "mage thaththa gedara nathi una, grama sevaka lagata yanna onada?",
-    "expected_terms": ["Grama Niladhari", "7 days", "CR2"],
+    "expected_terms": ["Grama Niladhari", "5 days", "CR2"],
     "expected_domain": "death_process",
     "trap_type": "pronunciation_singlish"
   },

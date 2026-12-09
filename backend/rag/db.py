@@ -2,10 +2,18 @@
 
 from datetime import datetime, timezone
 import os
+from pathlib import Path
 from typing import Generator
 
+from dotenv import load_dotenv
 from sqlalchemy import Column, DateTime, Integer, String, Text, create_engine
 from sqlalchemy.orm import Session, declarative_base, sessionmaker
+
+# The engine below is built at import time - before backend.app.main.create_app() runs its own
+# load_dotenv() - so load the repo .env here, or a plain `uvicorn backend.app.main:app` would
+# silently fall back to SQLite instead of Neon. override=False: real env vars (and the test
+# suite's conftest.py pins) always win over .env.
+load_dotenv(Path(__file__).resolve().parents[2] / ".env", override=False)
 
 Base = declarative_base()
 
@@ -95,6 +103,21 @@ class ChatMessageModel(Base):
     emotion = Column(String(32), nullable=True)
     citations_json = Column(Text, nullable=False, default="[]")
     created_at = Column(DateTime(timezone=True), nullable=False, default=utc_now)
+
+
+class SyncRunModel(Base):
+    """One row per weekday/manual sync run, so status survives restarts and multiple instances."""
+
+    __tablename__ = "sync_runs"
+
+    id = Column(String(64), primary_key=True)
+    ran_at = Column(DateTime(timezone=True), nullable=False, default=utc_now, index=True)
+    trigger = Column(String(32), nullable=False, default="manual")
+    docs_checked = Column(Integer, nullable=False, default=0)
+    docs_unchanged = Column(Integer, nullable=False, default=0)
+    docs_fact_updated = Column(Integer, nullable=False, default=0)
+    docs_failed = Column(Integer, nullable=False, default=0)
+    docs_suspect = Column(Integer, nullable=False, default=0)
 
 
 class AdminUserModel(Base):

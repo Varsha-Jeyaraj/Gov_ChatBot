@@ -1,6 +1,5 @@
 """Qdrant Cloud indexer with language-isolated collections (EN Main, SI, TA) and dense+sparse vectors."""
 
-import hashlib
 import math
 import os
 from typing import Dict, List, Optional
