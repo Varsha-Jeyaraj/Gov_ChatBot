@@ -42,6 +42,8 @@ class ChecklistState(BaseModel):
     steps: List[ChecklistStep] = Field(default_factory=list)
     completed_count: int = 0
     total_count: int = 0
+    # Language the checklist is shown in (the session's latest detected language); saved text stays English.
+    language: Literal["en", "si", "ta"] = "en"
 
 
 class NormalizedQueries(BaseModel):

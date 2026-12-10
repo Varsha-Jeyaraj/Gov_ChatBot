@@ -161,7 +161,7 @@ def create_app(
                 detected_emotion=intake.detected_emotion,
                 normalized_queries=intake.normalized_queries,
                 citations=[],
-                checklist_state=checklist_engine.load_session_state(db, req.session_id),
+                checklist_state=checklist_engine.load_display_state(db, req.session_id),
                 newly_struck_items=[],
                 quick_replies=[],
                 confidence="high",
@@ -300,7 +300,7 @@ def create_app(
         summaries: List[ChatSessionSummary] = []
         for s in rows:
             msg_count = db.query(ChatMessageModel).filter(ChatMessageModel.session_id == s.session_id).count()
-            cl = checklist_engine.load_session_state(db, s.session_id)
+            cl = checklist_engine.load_display_state(db, s.session_id)
             summaries.append(
                 ChatSessionSummary(
                     session_id=s.session_id,
@@ -339,7 +339,7 @@ def create_app(
             session_id=sess.session_id,
             title=sess.title,
             messages=history,
-            checklist_state=checklist_engine.load_session_state(db, session_id),
+            checklist_state=checklist_engine.load_display_state(db, session_id),
         )
 
     @app.delete("/api/v1/plugin/sessions/{session_id}")

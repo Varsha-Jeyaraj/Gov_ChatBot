@@ -17,6 +17,7 @@
         "grama aluvalar",
         "grama niladari",
         "grama niladhari",
+        "grama niladhari niladari",
         "grama niladhari varthawa",
         "grama sevaka",
         "grama sewaka",
@@ -26,6 +27,7 @@
         "gramasevaka",
         "gramasewaka",
         "gs",
+        "village headman",
         "village officer",
         "ග්‍රාම නිලධාරි",
         "ග්‍රාම සේවක"
@@ -116,6 +118,7 @@
         "DS",
         "ag office",
         "divisional sec",
+        "divisional secratery",
         "divisional secretarial",
         "divisional secretarial office",
         "divisional secretariat",
@@ -123,23 +126,36 @@
         "divisional secretariate",
         "divisional secretariats",
         "divisional secretary",
+        "divisional secretary office",
         "divisional secretary's office",
         "ds",
         "ds office",
         "ds portal",
         "kachecheri",
+        "piradesa seyagam",
+        "piradesa seyalagam",
         "piradesa seyalakam",
         "piradesha seyalagam",
         "pirathesa seyakam",
+        "pirathesa seyalakam",
+        "pirathesa seyalam",
+        "pradesha lekam karyalaya",
         "pradesha seyakam",
         "pradesha seyalaakam",
         "pradesha seyalagam",
+        "pradesha सचिवालय",
+        "pradeshika lekam",
+        "pradeshika lekam karyalaya",
+        "pradeshika secretariat",
         "pradeshiya lekam",
         "pradeshiya lekam karyalaya",
+        "pradeshiya sathyalayam",
         "pradeshiya secretariat",
         "pradeshiya sekariyalaya",
+        "pradeshiya sevalaka",
         "pradeshiya sevalakam",
         "pradeshiya seyalagam",
+        "pradeshiya seyaledam",
         "pradeshiya सचिवालय",
         "pradesiyalekam"
       ]
@@ -229,6 +245,8 @@
         "id",
         "id card",
         "identity card",
+        "jaathika aedunumpatha",
+        "jaathika arundunpatha",
         "jaathika hendunumpatha",
         "janadhipathi",
         "janadhipathi hendunumpatha",
@@ -243,6 +261,7 @@
         "nic",
         "salluwa",
         "the.a.a",
+        "thesiya adaiala attai",
         "thesiya adaiyala attai"
       ]
     },
@@ -271,18 +290,23 @@
       "canonical_si": "රෙජිස්ට්‍රාර් ජනරාල් දෙපාර්තමේන්තුව",
       "canonical_ta": "பதிவாளர் நாயகம் திணைக்களம்",
       "variants": [
+        "department of registrar general",
         "pathivalar nayagam thinaikkalam",
         "rajaye liyapadinchi kirime departamenthuva",
         "registhrar janaral depaartamenthuwa",
         "registra",
         "registrar",
         "registrar department",
+        "registrar general",
         "registrar general department",
         "registrar general's department",
         "registrar generals department",
+        "registrar janaraj departamenthuwa",
         "registrar janaral",
         "registrar janaral depamenthuwa",
         "registrar janaral departamenthuwa",
+        "registrar janaral departamentuwa",
+        "registrar janaral departhamenthuwa",
         "rejistrar",
         "rg department",
         "rgd"
@@ -334,7 +358,12 @@
         "district office",
         "district secretariat",
         "district secretariats",
-        "distrik lekam karyalaya"
+        "distrik lekam karyalaya",
+        "ds office",
+        "kachcheri",
+        "mavatha seyaledam",
+        "pradeshiya lekam karyalaya",
+        "pradeshiya secretariat"
       ]
     },
     {
@@ -395,16 +424,26 @@
       "canonical_si": "අතිරේක දිස්ත්‍රික් රෙජිස්ට්‍රාර්",
       "canonical_ta": "கூடுதல் மாவட்ட பதிவாளர்",
       "variants": [
+        "additional distric registrar",
         "additional district pathivalar",
         "additional district registrar",
         "additional registrar",
+        "adr",
         "atherka distrik registrar",
         "athireka dishtrik registrar",
         "athireka disthrik liyapadinchi karanna",
+        "athireka disthrik liyapadinchi thanaththa",
+        "athireka disthrik registrar",
         "athireka distrik registrar",
+        "athireka distrik rejistraar",
+        "athireka distrik rejistrar",
+        "athirika rejistrar",
         "athirika rewarestrar",
         "distric registrar",
         "district registrar",
+        "kooduthal maavatta pathivaalar",
+        "kututhal mavatta pathivalar",
+        "melathiga mavatha pathivalar",
         "melathika maavatta pathivaalar",
         "melathika mavatta pathivalar"
       ]
@@ -414,15 +453,20 @@
       "canonical_si": "උපත් සහතිකය",
       "canonical_ta": "பிறப்புச் சான்றிதழ்",
       "variants": [
+        "birth cert",
         "birth certificate",
         "ipadime sahathikaya",
         "pirappu sanchithal",
+        "pirappu sanrnithal",
         "upath sahathika",
         "upath sahithika",
         "upath sathyakaya",
+        "uppenna",
+        "uppenna sahathika",
         "uppenna sahathikaya",
         "uppenna sahithika",
-        "uppenna sathikaya"
+        "uppenna sathikaya",
+        "uppenna sathithaya"
       ]
     },
     {
@@ -430,11 +474,23 @@
       "canonical_si": "විවාහ සහතිකය",
       "canonical_ta": "திருமணச் சான்றிதழ்",
       "variants": [
+        "marige certificate",
+        "marriage cert",
         "marriage certificate",
+        "marriage certificate copy",
+        "marriage sanchirathal",
         "thirumana sanchithal",
+        "thirumana sandhithal",
+        "thirumana santhirathil",
+        "thirumana santhithal",
+        "vivaha certificate",
         "vivaha sahathika",
+        "vivaha sahathika pathaya",
         "vivaha sahathikaya",
+        "vivaha sahitha",
+        "vivaha santhirathal",
         "vivaha sathikaya",
+        "vivaha sathithaya",
         "vivaha sathyakaya",
         "viwaha sahathikaya",
         "wivaha sahithika",
@@ -484,10 +540,16 @@
       "canonical_ta": "மாவட்ட பதிவாளர் பிரிவு",
       "variants": [
         "district registrar anshaya",
+        "district registrar ashen",
         "district registrar division",
         "district registrar kottasaya",
+        "district registrar section",
         "district registry",
+        "distrik registrar ansaya",
         "distrik registrar division",
+        "distrik registrar pirivu",
+        "distrik rejistrar anshaya",
+        "distrik rejsitra ansaya",
         "registrar division"
       ]
     },
@@ -507,6 +569,7 @@
       "variants": [
         "birth and death registrar",
         "death registrar",
+        "pathivalar",
         "pirappu matrum irappu pathivalar",
         "registrar",
         "registrar of births and deaths",
@@ -548,7 +611,9 @@
       "canonical_ta": "தோட்ட அத்தியட்சகர்",
       "variants": [
         "estate superintendent",
-        "superintendent"
+        "superintendent",
+        "wathu adhikari",
+        "wathu superintendent"
       ]
     },
     {
@@ -559,7 +624,9 @@
         "dishtrik vaidya nilarhari",
         "disthrik vaidya niladhari",
         "district medical officer",
+        "district wedha niladhari",
         "distrik vaidya niladhari",
+        "distrik wedya niladhari",
         "dmo",
         "mavatta maruthuva athikari",
         "දිස්ත්‍රික් වෛද්‍ය නිලධාරි"
@@ -574,8 +641,11 @@
         "consular ashanshaya",
         "consular division",
         "consular pirivu",
+        "consular section",
         "kansiyular anshaya",
+        "konsiyular anshaya",
         "thanapathi anshaya",
+        "thutharaga pirivu",
         "thutharaka pirivu",
         "කන්සියුලර් අංශයේ"
       ]
@@ -589,7 +659,10 @@
         "ministry of foreign affairs",
         "mofa",
         "velinaattu aluvalgal amaichu",
+        "velivigarama amaichchu",
+        "videsha katushtu amathyanshaya",
         "vishesha katuthu amathyanshaya",
+        "vishesha katyuthu amathyansaya",
         "vishesha katyuthu amathyanshaya",
         "විදේශ කටයුතු අමාත්‍යංශය"
       ]
@@ -613,11 +686,19 @@
       "canonical_ta": "மாவட்ட பதிவாளர்",
       "variants": [
         "disstric registrar",
+        "disthrik liyapadinchi thanaththa",
+        "disthrik registrar",
         "distric registrar",
         "district registrar",
+        "district rejistrar",
+        "distrik rajistrar",
         "distrik registrar",
+        "distrik rejistra",
+        "distrik rejistrar",
         "distrik rewarestrar",
-        "maavatta pathivaalar"
+        "distrik rezistrarvaraya",
+        "maavatta pathivaalar",
+        "mavatta pathivalar"
       ]
     },
     {
@@ -700,6 +781,7 @@
         "bank of ceylon",
         "boc",
         "ilankai vanki",
+        "lanka bank",
         "lanka banku",
         "lanka bankuwa",
         "lanka bankuwwa"
@@ -730,8 +812,10 @@
       "variants": [
         "departhamenthuwa",
         "department",
+        "dept",
         "didepartment",
-        "dinaikkalam"
+        "dinaikkalam",
+        "thinaikkalam"
       ]
     },
     {
@@ -1142,8 +1226,9 @@
       "canonical_si": "සහතික කළ පිටපත",
       "canonical_ta": "சான்றளிக்கப்பட்ட நகல்",
       "variants": [
-        "sahathika kala pitapatha",
         "certified copy",
+        "sahathika kala pitapatha",
+        "sahathika pitapatha",
         "sathika kala pitapatha"
       ]
     },
@@ -1551,7 +1636,10 @@
       "canonical_ta": "சுஹுருபாய",
       "variants": [
         "suhrupaya",
+        "suhrupiya",
         "suhurupaya",
+        "suhurupaya battaramulla",
+        "suhurupaya battharamulla",
         "suhurupaya building"
       ]
     },
@@ -1560,9 +1648,13 @@
       "canonical_si": "பிறப்பு மற்றும் இறப்புப் பதிவு சட்டம்",
       "canonical_ta": "பிறப்பு மற்றும் இறப்புப் பதிவு சட்டம்",
       "variants": [
+        "birth and death act",
         "birth and death registration act",
+        "ippanna ha marana liyanpadi kirime panatha",
         "pirappu matrum irappu pathivu sattam",
-        "upath ha marana liyanpadi kirime panatha"
+        "upath ha marana liyanpadi kirime panatha",
+        "upath saha marana",
+        "upath saha marana liyapadinchi kirime panatha"
       ]
     },
     {
@@ -1705,7 +1797,12 @@
       "canonical_ta": "சத்தியக் கடிதம்",
       "variants": [
         "affidavit",
-        "sathya prakashaya"
+        "divurum prakashaya",
+        "diwurun prakashaya",
+        "sathiyakkadathasi",
+        "sathya kadadasiya",
+        "sathya prakashaya",
+        "uruthimozhi aavanam"
       ]
     },
     {
@@ -1869,9 +1966,10 @@
       "canonical_si": "උප්පැන්න හා මරණ රෙජිස්ට්‍රාර්",
       "canonical_ta": "பிறப்பு மற்றும் இறப்பு பதிவாளர்",
       "variants": [
-        "uppathna ha marana registrar",
         "birth and death registrar",
-        "registrar"
+        "registrar",
+        "uppathna ha marana registrar",
+        "uppenna ha marana registrar"
       ]
     },
     {
@@ -1900,9 +1998,11 @@
       "canonical_si": "ඉල්ලුම් පත්‍රය",
       "canonical_ta": "விண்ணப்பம்",
       "variants": [
-        "illum pathraya",
         "application",
-        "illumpathraya"
+        "ayadumpatha",
+        "illum pathraya",
+        "illumpathraya",
+        "vinnappam"
       ]
     },
     {
@@ -2155,13 +2255,16 @@
       "canonical_si": "පෝරමය CR1",
       "canonical_ta": "படிவம் CR1",
       "variants": [
-        "cr1",
-        "cr01",
         "cr 1",
-        "form cr1",
-        "see are one",
         "cr one",
-        "poramaya cr1"
+        "cr01",
+        "cr1",
+        "form cr1",
+        "padivama cr1",
+        "poramaya cr1",
+        "see are one",
+        "seeyar eka",
+        "si ar 1"
       ]
     },
     {
@@ -2200,6 +2303,932 @@
         "birth not registered",
         "unregistered birth",
         "form b6"
+      ]
+    },
+    {
+      "canonical_en": "Form B23",
+      "canonical_si": "B23 ආකෘති පත්‍රය",
+      "canonical_ta": "படிவம் B23",
+      "variants": [
+        "b 23",
+        "b23",
+        "b23 form",
+        "form b23",
+        "poramaya b23"
+      ]
+    },
+    {
+      "canonical_en": "Births and Deaths Registrar",
+      "canonical_si": "උපත් හා මරණ ලේඛකාධිකාරී",
+      "canonical_ta": "பிறப்பு மற்றும் இறப்பு பதிவாளர்",
+      "variants": [
+        "birth and death registrar",
+        "registrar of births and deaths",
+        "upath marana lekakam"
+      ]
+    },
+    {
+      "canonical_en": "Form CR01",
+      "canonical_si": "CR01 ආකෘති පත්‍රය",
+      "canonical_ta": "படிவம் CR01",
+      "variants": [
+        "cr 01",
+        "cr01 form",
+        "form cr01"
+      ]
+    },
+    {
+      "canonical_en": "Registrar Generals' Department",
+      "canonical_si": "රජයේ ලේඛකාධිකාරී දෙපාර්තමේන්තුව",
+      "canonical_ta": "பதிவாளர் ஜெனரல் திணைக்களம்",
+      "variants": [
+        "registrar generals department",
+        "rgd"
+      ]
+    },
+    {
+      "canonical_en": "Family Health Service Officer",
+      "canonical_si": "පවුල් සෞඛ්‍ය සේවා නිලධාරී",
+      "canonical_ta": "குடும்ப நல சேவை உத்தியோகத்தர்",
+      "variants": [
+        "family health service officer",
+        "midwife",
+        "public health midwife",
+        "phm"
+      ]
+    },
+    {
+      "canonical_en": "Seva Piyasa",
+      "canonical_si": "සේවා පියස",
+      "canonical_ta": "சேவா பியச",
+      "variants": [
+        "seva piyas",
+        "seva piyasa",
+        "seva piyasa counter",
+        "sewapiyasa"
+      ]
+    },
+    {
+      "canonical_en": "B38 Form",
+      "canonical_si": "බී 38 පෝරමය",
+      "canonical_ta": "B38 படிவம்",
+      "variants": [
+        "b 38",
+        "b 38 form",
+        "b38",
+        "b38 aakruthiya",
+        "b38 form",
+        "b38 padiwam",
+        "form b38"
+      ]
+    },
+    {
+      "canonical_en": "Form B6",
+      "canonical_si": "පෝරමය බී 6",
+      "canonical_ta": "படிவம் B6",
+      "variants": [
+        "b 6",
+        "b haeta",
+        "b6",
+        "bee 6",
+        "form b6",
+        "padivama b6"
+      ]
+    },
+    {
+      "canonical_en": "Form B 37A",
+      "canonical_si": "පෝරමය බී 37ඒ",
+      "canonical_ta": "படிவம் B 37A",
+      "variants": [
+        "form b37a",
+        "b37a",
+        "b 37 a",
+        "bee thirty seven a",
+        "b 37a"
+      ]
+    },
+    {
+      "canonical_en": "Form B 63",
+      "canonical_si": "පෝරමය බී 63",
+      "canonical_ta": "படிவம் B 63",
+      "variants": [
+        "form b63",
+        "b63",
+        "b 63",
+        "bee sixty three",
+        "b haeta thuna"
+      ]
+    },
+    {
+      "canonical_en": "Form B9",
+      "canonical_si": "පෝරමය බී 9",
+      "canonical_ta": "படிவம் B9",
+      "variants": [
+        "b 9",
+        "b नवा",
+        "b9",
+        "bee 9",
+        "form b9",
+        "padivama b9"
+      ]
+    },
+    {
+      "canonical_en": "Form B7",
+      "canonical_si": "පෝරමය බී 7",
+      "canonical_ta": "படிவம் B7",
+      "variants": [
+        "b 7",
+        "b hathata",
+        "b7",
+        "bee 7",
+        "form b7",
+        "padivama b7"
+      ]
+    },
+    {
+      "canonical_en": "Form B8",
+      "canonical_si": "පෝරමය බී 8",
+      "canonical_ta": "படிவம் B8",
+      "variants": [
+        "b 8",
+        "b ata",
+        "b8",
+        "bee 8",
+        "form b8",
+        "padivama b8"
+      ]
+    },
+    {
+      "canonical_en": "Form B10",
+      "canonical_si": "පෝරමය බී 10",
+      "canonical_ta": "படிவம் B10",
+      "variants": [
+        "b 10",
+        "b dahai",
+        "b10",
+        "bee dahaya",
+        "form b10",
+        "padivama b10"
+      ]
+    },
+    {
+      "canonical_en": "Certificate of Birth",
+      "canonical_si": "උපත් සහතික",
+      "canonical_ta": "பிறப்புச் சான்றிதழ்",
+      "variants": [
+        "birth certificate",
+        "upath sahathika",
+        "pirappu santhiram"
+      ]
+    },
+    {
+      "canonical_en": "B23 Form",
+      "canonical_si": "B23 ආකෘති පත්‍රය",
+      "canonical_ta": "B23 படிவம்",
+      "variants": [
+        "b23 akuruthi pathraya",
+        "b23 form",
+        "b 23 form"
+      ]
+    },
+    {
+      "canonical_en": "CR01 Form",
+      "canonical_si": "CR01 ආකෘතිය",
+      "canonical_ta": "CR01 வடிவம்",
+      "variants": [
+        "cr01 akurutiya",
+        "cr01 form",
+        "cr 01"
+      ]
+    },
+    {
+      "canonical_en": "Embassy / High Commission of Sri Lanka",
+      "canonical_si": "ශ්‍රී ලංකා තානාපති / ශ්‍රී ලංකා මහ කොමසාරිස් කාර්යාලය",
+      "canonical_ta": "இலங்கை தூதரகம் / இலங்கை உயர்ஸ்தானிகராலயம்",
+      "variants": [
+        "sri lanka thanapathi karyalaya",
+        "sri lanka high commission",
+        "embassy"
+      ]
+    },
+    {
+      "canonical_en": "Maligawatta Central Record Room",
+      "canonical_si": "මාලිගාවත්ත මධ්‍යම ලේඛනාගාරය",
+      "canonical_ta": "மாலிகாவத்தை மத்திய ஆவணகம்",
+      "variants": [
+        "maligawatta madhyama lekhagaraya",
+        "maligawatta central record room",
+        "maligawatta archives"
+      ]
+    },
+    {
+      "canonical_en": "District Court",
+      "canonical_si": "දිසා අධිකරණය",
+      "canonical_ta": "மாவட்ட நீதிமன்றம்",
+      "variants": [
+        "court",
+        "disa adhikaranaya",
+        "disadakaranaya",
+        "distric court",
+        "district court",
+        "districtw adhmadhikarana",
+        "distrik adhikaranaya",
+        "maavath neethiyaalaya",
+        "mavath court",
+        "mavatta nithimandram",
+        "mawanth neethiyalaya"
+      ]
+    },
+    {
+      "canonical_en": "Family Health Worker",
+      "canonical_si": "පවුල් සෞඛ්‍ය සේවා නිලධාරිණිය",
+      "canonical_ta": "குடும்ப நல சேவை அலுவலர்",
+      "variants": [
+        "family health service officer",
+        "family health worker",
+        "midwife",
+        "pauli saukhya seva niladharini",
+        "pawal saukya niladhari"
+      ]
+    },
+    {
+      "canonical_en": "Seya Piyasa",
+      "canonical_si": "සේවා පියස",
+      "canonical_ta": "சேவா பியச",
+      "variants": [
+        "sewa piyasa",
+        "sewa piyasen",
+        "seyapiyasa"
+      ]
+    },
+    {
+      "canonical_en": "Birth or Death Registration",
+      "canonical_si": "උපත් හෝ මරණ ලියාපදිංචි කිරීම",
+      "canonical_ta": "பிறப்பு அல்லது இறப்பு பதிவு",
+      "variants": [
+        "upath ho marana liyapadinchi kirima",
+        "birth death registration",
+        "upath marana"
+      ]
+    },
+    {
+      "canonical_en": "CR1 Form",
+      "canonical_si": "CR1 ආකෘතිය",
+      "canonical_ta": "CR1 படிவம்",
+      "variants": [
+        "cr1",
+        "cr 1",
+        "cr1 aakruthiya"
+      ]
+    },
+    {
+      "canonical_en": "B6 Form",
+      "canonical_si": "B6 ආකෘතිය",
+      "canonical_ta": "B6 படிவம்",
+      "variants": [
+        "b6",
+        "b 6",
+        "b6 aakruthiya"
+      ]
+    },
+    {
+      "canonical_en": "B 37A Form",
+      "canonical_si": "B 37A ආකෘතිය",
+      "canonical_ta": "B 37A படிவம்",
+      "variants": [
+        "b37a",
+        "b 37a",
+        "b37 a aakruthiya"
+      ]
+    },
+    {
+      "canonical_en": "B 63 Form",
+      "canonical_si": "B 63 ආකෘතිය",
+      "canonical_ta": "B 63 படிவம்",
+      "variants": [
+        "b63",
+        "b 63",
+        "b63 aakruthiya"
+      ]
+    },
+    {
+      "canonical_en": "B9 Form",
+      "canonical_si": "B9 ආකෘතිය",
+      "canonical_ta": "B9 படிவம்",
+      "variants": [
+        "b9",
+        "b 9",
+        "b9 aakruthiya"
+      ]
+    },
+    {
+      "canonical_en": "B7 Form",
+      "canonical_si": "B7 ආකෘතිය",
+      "canonical_ta": "B7 படிவம்",
+      "variants": [
+        "b7",
+        "b 7",
+        "b7 aakruthiya"
+      ]
+    },
+    {
+      "canonical_en": "B8 Form",
+      "canonical_si": "B8 ආකෘතිය",
+      "canonical_ta": "B8 படிவம்",
+      "variants": [
+        "b8",
+        "b 8",
+        "b8 aakruthiya"
+      ]
+    },
+    {
+      "canonical_en": "B10 Form",
+      "canonical_si": "B10 ආකෘතිය",
+      "canonical_ta": "B10 படிவம்",
+      "variants": [
+        "b10",
+        "b 10",
+        "b10 aakruthiya"
+      ]
+    },
+    {
+      "canonical_en": "Village Officer",
+      "canonical_si": "গ্রাম නිভাধারি",
+      "canonical_ta": "கிராம உத்தியோகத்தர்",
+      "variants": [
+        "grama niladhari",
+        "grama niladari",
+        "g.n.",
+        "grama udyogathar"
+      ]
+    },
+    {
+      "canonical_en": "Medical Officer",
+      "canonical_si": "వైద్య అధికారి",
+      "canonical_ta": "வைத்திய அதிகாரி",
+      "variants": [
+        "medical officer",
+        "doctor",
+        "vaithiya athigari"
+      ]
+    },
+    {
+      "canonical_en": "Estate Officer",
+      "canonical_si": "వతోట అధికారి",
+      "canonical_ta": "தோட்ட அதிகாரி",
+      "variants": [
+        "estate officer",
+        "thotta athigari"
+      ]
+    },
+    {
+      "canonical_en": "High Commission",
+      "canonical_si": "මහකොමසාරිස් කාර්යාලය",
+      "canonical_ta": "உயர்ஸ்தானிகர் அலுவலகம்",
+      "variants": [
+        "high commission",
+        "uyarsthanigar aluvagam"
+      ]
+    },
+    {
+      "canonical_en": "Form B143",
+      "canonical_si": "පෝරමය B143",
+      "canonical_ta": "படிவம் B143",
+      "variants": [
+        "b143",
+        "form b143"
+      ]
+    },
+    {
+      "canonical_en": "Form B149",
+      "canonical_si": "පෝරමය B149",
+      "canonical_ta": "படிவம் B149",
+      "variants": [
+        "b149",
+        "form b149"
+      ]
+    },
+    {
+      "canonical_en": "Form 4",
+      "canonical_si": "4 වන පෝරමය",
+      "canonical_ta": "படிவம் 4",
+      "variants": [
+        "form 4",
+        "poramaya 4"
+      ]
+    },
+    {
+      "canonical_en": "Form B38",
+      "canonical_si": "B38 පෝරමය",
+      "canonical_ta": "B38 படிவம்",
+      "variants": [
+        "b 38",
+        "b38 aakruthiya",
+        "b38 form",
+        "form b38"
+      ]
+    },
+    {
+      "canonical_en": "Certificate of Birth or Death",
+      "canonical_si": "උප්පැන්න හෝ මරණ සහතික",
+      "canonical_ta": "பிறப்பு அல்லது இறப்புச் சான்றிதழ்",
+      "variants": [
+        "birth or death certificate",
+        "uppanna ho marana sahathika",
+        "pirappu allathu irappu santhithal"
+      ]
+    },
+    {
+      "canonical_en": "Form B37A",
+      "canonical_si": "படிவம் B37A",
+      "canonical_ta": "படிவம் B37A",
+      "variants": [
+        "b37a",
+        "padivama b37a",
+        "form b37a"
+      ]
+    },
+    {
+      "canonical_en": "Form B63",
+      "canonical_si": "படிவம் B63",
+      "canonical_ta": "படிவம் B63",
+      "variants": [
+        "b63",
+        "padivama b63",
+        "form b63"
+      ]
+    },
+    {
+      "canonical_en": "Birth Certificate Translation",
+      "canonical_si": "උපත් සහතික පරිවර්තනය",
+      "canonical_ta": "பிறப்புச் சான்றிதழ் மொழிபெயர்ப்பு",
+      "variants": [
+        "birth certificate translation",
+        "upath sahathika parivarthanaya",
+        "pirappu santhiraththal mozhuipeyarppu"
+      ]
+    },
+    {
+      "canonical_en": "Marriage Registrar",
+      "canonical_si": "විවාහ රෙජිස්ට්‍රාර්",
+      "canonical_ta": "திருமணப்பதிவாளர்",
+      "variants": [
+        "marriage registrar",
+        "rajistrar",
+        "registrar",
+        "rehistrar",
+        "thirumana pathivaalar",
+        "thirumana pathivalar",
+        "vivaha registrar"
+      ]
+    },
+    {
+      "canonical_en": "Justice of the Peace",
+      "canonical_si": "සාම විනිසුරු",
+      "canonical_ta": "சாந்தி நீதிபதி",
+      "variants": [
+        "jp",
+        "justice of peace",
+        "saanthi neethipathi",
+        "sama vinisuru",
+        "samadana vinischayakaru",
+        "samadana vinishchayakaru"
+      ]
+    },
+    {
+      "canonical_en": "Notary Public",
+      "canonical_si": "නොතාරිස්",
+      "canonical_ta": "நொதாரிஸ்",
+      "variants": [
+        "notary",
+        "notary public",
+        "notharis",
+        "prasidda notaris",
+        "prasiddha notarisvarayaku",
+        "prasitha notharisu"
+      ]
+    },
+    {
+      "canonical_en": "Registration Form B103",
+      "canonical_si": "ලියාපදිංචි කිරීමේ පෝරමය B103",
+      "canonical_ta": "பதிவு படிவம் B103",
+      "variants": [
+        "b 103",
+        "b103",
+        "form b103",
+        "pathivu padivam b103",
+        "registration form b103"
+      ]
+    },
+    {
+      "canonical_en": "Marriage Registration Ordinance",
+      "canonical_si": "विवाह ලියාපදිංචි කිරීමේ ආඥාපනත",
+      "canonical_ta": "திருமணப் பதிவுச் கட்டளைச்சட்டம்",
+      "variants": [
+        "marriage ordinance",
+        "marriage registration act",
+        "marriage registration ordinance",
+        "thirumana pathivu sattam",
+        "vivaha liyapadinchi agna panatha",
+        "vivaha liyapadinchi kirime aagnapanatha",
+        "vivaha panatha",
+        "vivaha pathivu sattu"
+      ]
+    },
+    {
+      "canonical_en": "Registrar",
+      "canonical_si": "රෙජිස්ට්‍රාර්",
+      "canonical_ta": "பதிவாளர்",
+      "variants": [
+        "pathivalar",
+        "pathiwalar",
+        "registor",
+        "registrar",
+        "registrarvaraya",
+        "rejistra",
+        "rezistrar"
+      ]
+    },
+    {
+      "canonical_en": "Muslim Marriage and Divorce Act",
+      "canonical_si": "මුස්ලිම් විවාහ සහ දික්කසාද පනත",
+      "canonical_ta": "முஸ்லிம் திருமண மற்றும் விவாகரத்துச் சட்டம்",
+      "variants": [
+        "mmda",
+        "muslim marriage act",
+        "muslim marriage and divorce act",
+        "muslim vivaha ha diksada panatha",
+        "muslim vivaha saha dikkasada panatha",
+        "muslim vivaha saha vivaratha sattam"
+      ]
+    },
+    {
+      "canonical_en": "Wali",
+      "canonical_si": "වලි",
+      "canonical_ta": "வலி",
+      "variants": [
+        "wali",
+        "vaali"
+      ]
+    },
+    {
+      "canonical_en": "Kandyan Marriage and Divorce Act",
+      "canonical_si": "උඩරට විවාහ සහ දික්කසාද පනත",
+      "canonical_ta": "உடரட்ட திருமண மற்றும் விவாகரத்துச் சட்டம்",
+      "variants": [
+        "kandyan marriage act",
+        "kandyan marriage and divorce act",
+        "udarata vivaha saha dikkasada panatha",
+        "udarata vivaha saha diksada panatha",
+        "udarata vivaha sattam"
+      ]
+    },
+    {
+      "canonical_en": "Format B100",
+      "canonical_si": "B100 ආකෘති පත්‍රය",
+      "canonical_ta": "படிவம் B100",
+      "variants": [
+        "b100",
+        "format b100",
+        "b 100"
+      ]
+    },
+    {
+      "canonical_en": "Format C3",
+      "canonical_si": "C3 ආකෘති පත්‍රය",
+      "canonical_ta": "படிவம் C3",
+      "variants": [
+        "c3",
+        "format c3",
+        "c 3"
+      ]
+    },
+    {
+      "canonical_en": "Format B121",
+      "canonical_si": "B121 ආකෘති පත්‍රය",
+      "canonical_ta": "படிவம் B121",
+      "variants": [
+        "b121",
+        "format b121",
+        "b 121"
+      ]
+    },
+    {
+      "canonical_en": "Format B117",
+      "canonical_si": "B117 ආකෘති පත්‍රය",
+      "canonical_ta": "படிவம் B117",
+      "variants": [
+        "b117",
+        "format b117",
+        "b 117"
+      ]
+    },
+    {
+      "canonical_en": "Format E2/3",
+      "canonical_si": "E2/3 ආකෘති පත්‍රය",
+      "canonical_ta": "படிவம் E2/3",
+      "variants": [
+        "e2/3",
+        "format e2/3",
+        "e2 3"
+      ]
+    },
+    {
+      "canonical_en": "Format B17",
+      "canonical_si": "B17 ආකෘති පත්‍රය",
+      "canonical_ta": "படிவம் B17",
+      "variants": [
+        "b17",
+        "format b17",
+        "b 17"
+      ]
+    },
+    {
+      "canonical_en": "Format E41",
+      "canonical_si": "E41 ආකෘති පත්‍රය",
+      "canonical_ta": "படிவம் E41",
+      "variants": [
+        "e41",
+        "format e41",
+        "e 41"
+      ]
+    },
+    {
+      "canonical_en": "Format C10",
+      "canonical_si": "C10 ආකෘති පත්‍රය",
+      "canonical_ta": "படிவம் C10",
+      "variants": [
+        "c10",
+        "format c10",
+        "c 10"
+      ]
+    },
+    {
+      "canonical_en": "Format E8",
+      "canonical_si": "E8 ආකෘති පත්‍රය",
+      "canonical_ta": "படிவம் E8",
+      "variants": [
+        "e8",
+        "format e8",
+        "e 8"
+      ]
+    },
+    {
+      "canonical_en": "Form C16",
+      "canonical_si": "C16 ආකෘති පත්‍රය",
+      "canonical_ta": "படிவம் C16",
+      "variants": [
+        "c16",
+        "form c16",
+        "c 16"
+      ]
+    },
+    {
+      "canonical_en": "Marriage Registration",
+      "canonical_si": "විවාහ ලියාපදිංචිය",
+      "canonical_ta": "বিবাহப் பதிவு",
+      "variants": [
+        "vivaha liyanpadihjiya",
+        "vivaha liyapadinjiya",
+        "marriage registration",
+        "vivaha liyapadinhchiya"
+      ]
+    },
+    {
+      "canonical_en": "Divorced",
+      "canonical_si": "දික්කසාද වූ",
+      "canonical_ta": "விவாகரத்து பெற்ற",
+      "variants": [
+        "dikkasada",
+        "divorced",
+        "dikkasadha"
+      ]
+    },
+    {
+      "canonical_en": "B103 Form",
+      "canonical_si": "බී103 ආකෘතිය",
+      "canonical_ta": "B103 படிவம்",
+      "variants": [
+        "b103",
+        "b103 aakruthiya",
+        "form b103"
+      ]
+    },
+    {
+      "canonical_en": "Passport",
+      "canonical_si": "විදේශ ගමන් බලපත්‍රය",
+      "canonical_ta": "கடவுச்சீட்டு",
+      "variants": [
+        "vishesha gamanapathraya",
+        "passport",
+        "gamanapathraya"
+      ]
+    },
+    {
+      "canonical_en": "Visa",
+      "canonical_si": "වීසා බලපත්‍රය",
+      "canonical_ta": "விசா",
+      "variants": [
+        "visa",
+        "visa balapathraya"
+      ]
+    },
+    {
+      "canonical_en": "Health Declaration",
+      "canonical_si": "ස්වයං ප්‍රකාශයක්",
+      "canonical_ta": "சுகாதாரப் பிரகடனம்",
+      "variants": [
+        "health declaration",
+        "swayam prakashayak"
+      ]
+    },
+    {
+      "canonical_en": "Marriage Notice",
+      "canonical_si": "විවාහ දැන්වීම",
+      "canonical_ta": "திருமண அறிவித்தல்",
+      "variants": [
+        "vivaha dannavima",
+        "marriage notice"
+      ]
+    },
+    {
+      "canonical_en": "B100 Form",
+      "canonical_si": "B100 ආකෘතිය",
+      "canonical_ta": "B100 படிவம்",
+      "variants": [
+        "b 100",
+        "b100",
+        "b100 aakruthiya",
+        "b100 form",
+        "b100 padiwam",
+        "විවාහ දැන්වීම"
+      ]
+    },
+    {
+      "canonical_en": "C3 Form",
+      "canonical_si": "C3 ආකෘතිය",
+      "canonical_ta": "C3 படிவம்",
+      "variants": [
+        "c 3",
+        "c3",
+        "c3 aakruthiya",
+        "c3 form",
+        "c3 padiwam",
+        "උඩරට විවාහ දැන්වීම"
+      ]
+    },
+    {
+      "canonical_en": "B121 Form",
+      "canonical_si": "B121 ආකෘතිය",
+      "canonical_ta": "B121 படிவம்",
+      "variants": [
+        "b 121",
+        "b121",
+        "b121 aakruthiya",
+        "b121 form",
+        "b121 padiwam",
+        "ලේකම් පොත් ඉල්ලුම් පත්‍රය"
+      ]
+    },
+    {
+      "canonical_en": "B117 Form",
+      "canonical_si": "B117 ආකෘතිය",
+      "canonical_ta": "B117 படிவம்",
+      "variants": [
+        "b 117",
+        "b117",
+        "b117 aakruthiya",
+        "b117 form",
+        "b117 padiwam",
+        "විවාහ සහතික අයදුම්පත"
+      ]
+    },
+    {
+      "canonical_en": "E2/3 Form",
+      "canonical_si": "E2/3 ආකෘතිය",
+      "canonical_ta": "E2/3 படிவம்",
+      "variants": [
+        "e2 3 form",
+        "e2/3 aakruthiya",
+        "e2/3 form",
+        "e2/3 padiwam",
+        "e23 form",
+        "මනාලියක ප්‍රකාශ කිරීම"
+      ]
+    },
+    {
+      "canonical_en": "B17 Form",
+      "canonical_si": "B17 ආකෘතිය",
+      "canonical_ta": "B17 படிவம்",
+      "variants": [
+        "b 17",
+        "b17",
+        "b17 aakruthiya",
+        "b17 form",
+        "b17 padiwam",
+        "දික්කසාදය සඳහා ප්‍රකාශය"
+      ]
+    },
+    {
+      "canonical_en": "E41 Form",
+      "canonical_si": "E41 ආකෘතිය",
+      "canonical_ta": "E41 படிவம்",
+      "variants": [
+        "e 41",
+        "e41",
+        "e41 aakruthiya",
+        "e41 form",
+        "e41 padiwam",
+        "මුස්ලිම් විවාහ සහතික ඉල්ලුම් කිරීම"
+      ]
+    },
+    {
+      "canonical_en": "C10 Form",
+      "canonical_si": "C10 ආකෘතිය",
+      "canonical_ta": "C10 படிவம்",
+      "variants": [
+        "c 10",
+        "c10",
+        "c10 aakruthiya",
+        "c10 form",
+        "c10 padiwam",
+        "අභියාචනා පෙත්සම"
+      ]
+    },
+    {
+      "canonical_en": "E8 Form",
+      "canonical_si": "E8 ආකෘතිය",
+      "canonical_ta": "E8 படிவம்",
+      "variants": [
+        "e 8",
+        "e8",
+        "e8 aakruthiya",
+        "e8 form",
+        "e8 padiwam",
+        "දෙවන විවාහය දැනුම් දීම"
+      ]
+    },
+    {
+      "canonical_en": "C16 Form",
+      "canonical_si": "C16 ආකෘතිය",
+      "canonical_ta": "C16 படிவம்",
+      "variants": [
+        "c 16",
+        "c16",
+        "c16 aakruthiya",
+        "c16 form",
+        "c16 padiwam",
+        "පෙරදිග විවාහ දික්කසාද ඉල්ලුම්පත්‍රය"
+      ]
+    },
+    {
+      "canonical_en": "Justice of Peace",
+      "canonical_si": "சமாதான நீதவான்",
+      "canonical_ta": "சமாதான நீதவான்",
+      "variants": [
+        "jp",
+        "justice of the peace",
+        "samadhana neethavan"
+      ]
+    },
+    {
+      "canonical_en": "Pastor / Clergy",
+      "canonical_si": "போதகர் / குருவானவர்",
+      "canonical_ta": "போதகர் / குருவானவர்",
+      "variants": [
+        "pastor",
+        "guruvanavar",
+        "pothagar"
+      ]
+    },
+    {
+      "canonical_en": "Registrar's Certificate",
+      "canonical_si": "பதிவாளரின் சான்றிதழ்",
+      "canonical_ta": "பதிவாளரின் சான்றிதழ்",
+      "variants": [
+        "registrar's certificate",
+        "pathivalarin sanchithal"
+      ]
+    },
+    {
+      "canonical_en": "Divorce",
+      "canonical_si": "දි혼ක්‌කාරය",
+      "canonical_ta": "விவாகரத்து",
+      "variants": [
+        "vivaraththu",
+        "divorce",
+        "divaraththu"
+      ]
+    },
+    {
+      "canonical_en": "Lawyer",
+      "canonical_si": "නීතිඥ",
+      "canonical_ta": "வழக்கறிஞர்",
+      "variants": [
+        "neethigna",
+        "lawyer",
+        "valakkaringar",
+        "vakeel"
       ]
     }
   ]

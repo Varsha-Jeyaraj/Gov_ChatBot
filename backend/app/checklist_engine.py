@@ -4,6 +4,7 @@ from typing import Dict, List, Literal, Optional
 
 from sqlalchemy.orm import Session
 
+from backend.app.checklist_i18n import localize_quick_replies, localize_state
 from backend.app.domain_registry import DomainRegistry, count_hits, get_domain_registry
 from backend.app.schemas import ChecklistState, ChecklistStep
 from backend.rag.db import SessionChecklistModel, utc_now
@@ -39,6 +40,15 @@ class ChecklistEngine:
         if not row or not row.state_json or row.state_json == "{}":
             return None
         return ChecklistState.model_validate_json(row.state_json)
+
+    def load_display_state(self, db: Session, session_id: str) -> Optional[ChecklistState]:
+        """The session's checklist as shown to the user (translated into its language)."""
+        return self.display(self.load_session_state(db, session_id))
+
+    def display(self, state: Optional[ChecklistState]) -> Optional[ChecklistState]:
+        if state is None:
+            return None
+        return localize_state(state, self.registry.get(state.workflow_id))
 
     def save_session_state(self, db: Session, session_id: str, state: ChecklistState) -> ChecklistState:
         state.completed_count = sum(1 for s in state.steps if s.completed)
@@ -114,7 +124,10 @@ class ChecklistEngine:
         if state is None:
             triage_map = wf.get("triage_question", {})
             triage_msg = triage_map.get(language) or triage_map.get("en")
-            return None, [], triage_msg, wf.get("quick_replies", [])
+            return None, [], triage_msg, localize_quick_replies(wf, language)
+
+        if language in ("en", "si", "ta"):
+            state.language = language  # type: ignore[assignment]
 
         # Strike any step matched by user confirmation keywords
         pdef = wf.get("pathways", {}).get(state.pathway_id or "", {})
@@ -132,7 +145,7 @@ class ChecklistEngine:
                 newly_struck.append(step.step_id)
 
         saved = self.save_session_state(db, session_id, state)
-        return saved, newly_struck, None, []
+        return self.display(saved), newly_struck, None, []
 
     def strike_by_document(
         self,
@@ -157,7 +170,7 @@ class ChecklistEngine:
 
         wf = self.registry.get(state.workflow_id)
         if not wf:
-            return state, []
+            return self.display(state), []
 
         pdef = wf.get("pathways", {}).get(state.pathway_id or "", {})
         doc_types_by_step = {s["step_id"]: s.get("strike_doc_types", []) for s in pdef.get("steps", [])}
@@ -171,7 +184,7 @@ class ChecklistEngine:
                 newly_struck.append(step.step_id)
 
         saved = self.save_session_state(db, session_id, state)
-        return saved, newly_struck
+        return self.display(saved), newly_struck
 
     def toggle_step(self, db: Session, *, session_id: str, step_id: str, completed: bool) -> Optional[ChecklistState]:
         state = self.load_session_state(db, session_id)
@@ -182,4 +195,4 @@ class ChecklistEngine:
                 step.completed = completed
                 step.completed_via = "manual" if completed else None
                 step.evidence_note = "Manually checked by user" if completed else None
-        return self.save_session_state(db, session_id, state)
+        return self.display(self.save_session_state(db, session_id, state))

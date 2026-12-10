@@ -3,6 +3,7 @@
 import re
 from typing import Dict, Iterable, List, Optional, Sequence
 
+from backend.app.checklist_i18n import struck_notice
 from backend.app.schemas import Citation, EmotionType
 from backend.rag.guardrails import validate_output_urls
 from backend.rag.retriever import RetrievedSection
@@ -170,7 +171,7 @@ def synthesize_empathetic_answer(
         body += "\n\n*Official guidance summary. Verify with your Divisional Secretariat before filing.*"
 
     if newly_struck_items:
-        body += f"\n\n✓ Updated your To-Do checklist ({len(newly_struck_items)} step marked complete)."
+        body += f"\n\n{struck_notice(lang, len(newly_struck_items))}"
     if triage_prompt:
         body += f"\n\n{triage_prompt}"
 
