@@ -1,0 +1,268 @@
+{
+  "workflow_id": "birth_process",
+  "workflow_title": "Sri Lanka Birth Registration Process",
+  "domain": "birth_process",
+  "description": "Registering a birth in Sri Lanka (home, hospital, estate, late registration), birth certificates and copies, amending birth records, Forms CR1, B23, B6, B37A, B63.",
+  "starter_prompt": "Birth registration process",
+  "default_pathway": "hospital",
+  "source_urls": [
+    "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/birth/birth-registration",
+    "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/birth/registration-of-unregistered-birth",
+    "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/birth/obtain-certified-copies-translations",
+    "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/birth/charges",
+    "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/birth/downloads"
+  ],
+  "trigger_keywords": [
+    "birth",
+    "born",
+    "newborn",
+    "new born",
+    "baby",
+    "birth certificate",
+    "birth registration",
+    "cr1",
+    "cr01",
+    "cr 1",
+    "b23",
+    "b37a",
+    "uppanna",
+    "uppenna",
+    "upath",
+    "babawa",
+    "babata",
+    "pirappu",
+    "piranthu",
+    "kuzhanthai",
+    "kulanthai",
+    "උප්පැන්න",
+    "උපත",
+    "බබා",
+    "ළදරු",
+    "பிறப்பு",
+    "பிறந்த",
+    "குழந்தை"
+  ],
+  "context_keywords": [
+    "birth registration",
+    "birth certificate",
+    "form cr1",
+    "cr1",
+    "form b23",
+    "b23",
+    "late registration",
+    "form b6",
+    "form b37a",
+    "certificate of probable age"
+  ],
+  "triage_question": {
+    "en": "To give you the exact steps, where was the baby born: at **home**, in a **hospital**, on a registered **estate**, or are you registering the birth **late** (more than 3 months after it happened)?",
+    "si": "නිවැරදි පියවර ලබා දීමට, දරුවා උපත ලැබුවේ **නිවසේදීද**, **රෝහලකදීද**, ලියාපදිංචි **වතුයායකදීද**, නැතහොත් උපත සිදු වී මාස 3කට පසු **ප්‍රමාද වී** ලියාපදිංචි කරනවාද?",
+    "ta": "சரியான படிகளை வழங்க, குழந்தை **வீட்டில்**, **மருத்துவமனையில்**, பதிவுசெய்யப்பட்ட **தோட்டத்தில்** பிறந்ததா, அல்லது பிறந்து 3 மாதங்களுக்குப் பிறகு **தாமதமாக** பதிவு செய்கிறீர்களா?"
+  },
+  "quick_replies": [
+    "Born at Home",
+    "Born at Hospital",
+    "Born on an Estate",
+    "Late Registration (after 3 months)"
+  ],
+  "pathways": {
+    "late_registration": {
+      "pathway_id": "late_registration",
+      "pathway_label": "Late Birth Registration (after 3 months)",
+      "detect_keywords": ["late registration", "late", "not registered", "unregistered", "never registered", "after three months", "after 3 months", "years ago", "ප්‍රමාද", "தாமத"],
+      "steps": [
+        {
+          "step_id": "late_collect_proof",
+          "title": "Gather Proof of the Date and Place of Birth",
+          "description": "Collect one of: hospital birth report, Grama Niladhari report (B23), estate birth report, or a certificate from the Family Health Service Officer (or certified copies). If none exist, use a Child Health Development Record (CHDR), baptism certificate, certified school admission register / student record book extract, Estate Welfare Officer report, or a horoscope prepared close to the birth; failing all of these, an affidavit with the known details.",
+          "deadline_badge": "Before applying",
+          "required_docs": ["Proof of date and place of birth", "Parents' marriage certificate certified by the Divisional Secretariat (if married)"],
+          "strike_doc_types": ["HOSPITAL_BIRTH_REPORT", "GN_BIRTH_REPORT", "ESTATE_BIRTH_REPORT"],
+          "strike_keywords": ["got the proof", "have the hospital report", "got gn report", "have the documents"]
+        },
+        {
+          "step_id": "late_nil_search",
+          "title": "Over 1 Year Old? Get a Certificate that the Birth Is Not Registered",
+          "description": "If more than one year has passed since the birth, a certificate stating that the birth has not been registered (Nil result) must also be submitted.",
+          "deadline_badge": "Only if over 1 year",
+          "required_docs": ["Nil search result certificate"],
+          "strike_doc_types": ["NIL_SEARCH_CERTIFICATE"],
+          "strike_keywords": ["got nil result", "nil search done", "under one year", "less than a year"]
+        },
+        {
+          "step_id": "late_submit_declaration",
+          "title": "Submit the Late Registration Declaration (Form B6)",
+          "description": "Submit the declaration under Section 24 of the Births and Deaths Registration Act (Form B6) with the supporting documents to the Additional District Registrar of the Divisional Secretariat for the place of birth. It can be submitted by a parent, the child's guardian or any interested party. Declaration fee: Rs. 60.00.",
+          "deadline_badge": "Rs. 60 fee",
+          "required_docs": ["Form B6", "Supporting proof of birth", "Parents' certified marriage certificate (if married)"],
+          "strike_doc_types": ["FORM_B6"],
+          "strike_keywords": ["submitted b6", "submitted the declaration", "submitted declaration", "applied for late registration"]
+        },
+        {
+          "step_id": "late_collect_cert",
+          "title": "Collect and Check the Birth Certificate",
+          "description": "Collect the birth certificate once the registration is approved, and check every detail before you leave.",
+          "deadline_badge": "Final step",
+          "required_docs": ["Informant NIC"],
+          "strike_doc_types": ["BIRTH_CERTIFICATE"],
+          "strike_keywords": ["got birth certificate", "got the birth certificate", "collected certificate", "received birth certificate"]
+        }
+      ]
+    },
+    "estate": {
+      "pathway_id": "estate",
+      "pathway_label": "Birth on a Registered Estate",
+      "detect_keywords": ["estate", "plantation", "superintendent", "watta", "thottam", "වතු", "தோட்ட"],
+      "steps": [
+        {
+          "step_id": "estate_notify",
+          "title": "Notify the Estate Superintendent within 7 Days",
+          "description": "Notify the Estate Superintendent within 7 days of the birth. If there is no superintendent, notify the Grama Niladhari and follow the home-birth steps. The father, mother, persons present at the birth or guardians can notify.",
+          "deadline_badge": "Within 7 days",
+          "required_docs": ["Parents' NIC"],
+          "strike_doc_types": ["ESTATE_BIRTH_REPORT"],
+          "strike_keywords": ["informed superintendent", "notified superintendent", "told the superintendent", "informed the superintendent"]
+        },
+        {
+          "step_id": "estate_cr1_forwarded",
+          "title": "Estate Report and Form CR1 Sent to the Additional District Registrar",
+          "description": "The Estate Superintendent certifies the estate birth report and forwards it with Form CR1 via the District Medical Officer to the Additional District Registrar at the Divisional Secretariat, who registers the birth.",
+          "deadline_badge": "Handled by the estate",
+          "required_docs": ["Form CR1", "Estate birth report"],
+          "strike_doc_types": ["FORM_CR1"],
+          "strike_keywords": ["submitted cr1", "cr1 submitted", "forwarded the report", "birth registered"]
+        },
+        {
+          "step_id": "estate_collect_cert",
+          "title": "Collect the Birth Certificate from the Estate Superintendent",
+          "description": "The certificate is sent back to the Estate Superintendent; the informant collects it free of charge. Read and check it before taking it.",
+          "deadline_badge": "Free of charge",
+          "required_docs": ["Informant NIC"],
+          "strike_doc_types": ["BIRTH_CERTIFICATE"],
+          "strike_keywords": ["got birth certificate", "got the birth certificate", "collected certificate", "received birth certificate"]
+        }
+      ]
+    },
+    "hospital": {
+      "pathway_id": "hospital",
+      "pathway_label": "Birth at Hospital (Government or Private)",
+      "detect_keywords": ["hospital", "ward", "maternity", "rohala", "rohal", "ispiritale", "රෝහල", "ඉස්පිරිතාල", "மருத்துவமனை"],
+      "steps": [
+        {
+          "step_id": "birth_hosp_report",
+          "title": "Get the Hospital Report Confirming the Birth",
+          "description": "Obtain the hospital-issued report confirming the birth. It is required for registration.",
+          "deadline_badge": "At the hospital",
+          "required_docs": ["Hospital birth report"],
+          "strike_doc_types": ["HOSPITAL_BIRTH_REPORT"],
+          "strike_keywords": ["got hospital report", "got the hospital report", "have the hospital report", "received the hospital report", "got the birth report", "hospital gave the report"]
+        },
+        {
+          "step_id": "birth_hosp_submit_cr1",
+          "title": "Submit Form CR1 to the Registrar for the Hospital",
+          "description": "Submit an accurately completed Form CR1 to the Births and Deaths Registrar assigned to the hospital or area. The father, mother, persons present at the birth or in charge of the child, or the hospital medical officer can notify. If the parents are unmarried, both parents must attend so the father's details can be entered. Registration within 3 months is free.",
+          "deadline_badge": "Free within 3 months",
+          "required_docs": ["Form CR1", "Hospital birth report", "Copy of parents' marriage certificate", "Copies of parents' birth certificates", "NIC (original and photocopy)"],
+          "strike_doc_types": ["FORM_CR1"],
+          "strike_keywords": ["submitted cr1", "cr1 submitted", "registered the birth", "registered birth", "birth registered"]
+        },
+        {
+          "step_id": "birth_hosp_collect_cert",
+          "title": "Collect and Check the Birth Certificate",
+          "description": "A copy of the birth register is issued free of charge to the informant. Read and verify every detail before you leave.",
+          "deadline_badge": "Free of charge",
+          "required_docs": ["Informant NIC"],
+          "strike_doc_types": ["BIRTH_CERTIFICATE"],
+          "strike_keywords": ["got birth certificate", "got the birth certificate", "collected certificate", "received birth certificate"]
+        }
+      ]
+    },
+    "home": {
+      "pathway_id": "home",
+      "pathway_label": "Birth at Home",
+      "detect_keywords": ["home", "house", "gedara", "residence", "veedu", "veetla", "නිවස", "ගෙදර", "வீடு", "வீட்டில்"],
+      "steps": [
+        {
+          "step_id": "birth_home_notify_gn",
+          "title": "Notify the Grama Niladhari within 7 Days",
+          "description": "Inform the Grama Niladhari within 7 days of the birth. The GN sends a report on Form B23 to the Births and Deaths Registrar for the place of birth. The father, mother, persons present at the birth or guardians can notify.",
+          "deadline_badge": "Within 7 days",
+          "required_docs": ["Parents' NIC"],
+          "strike_doc_types": ["GN_BIRTH_REPORT", "GN_REPORT"],
+          "strike_keywords": ["informed gn", "informed the gn", "notified gn", "notified the grama", "informed the grama", "told grama", "gn report"]
+        },
+        {
+          "step_id": "birth_home_submit_cr1",
+          "title": "Submit Form CR1 to the Births and Deaths Registrar",
+          "description": "Submit an accurately completed Form CR1 (from the Registrar or downloadable from the RGD website) to the Births and Deaths Registrar for the place of birth. If the parents are unmarried, both parents must attend so the father's details can be entered. Registration within 3 months is free; after that it is a late registration.",
+          "deadline_badge": "Free within 3 months",
+          "required_docs": ["Form CR1", "Copy of parents' marriage certificate", "Copies of parents' birth certificates", "NIC (original and photocopy)"],
+          "strike_doc_types": ["FORM_CR1"],
+          "strike_keywords": ["submitted cr1", "cr1 submitted", "registered the birth", "registered birth", "birth registered"]
+        },
+        {
+          "step_id": "birth_home_collect_cert",
+          "title": "Collect and Check the Birth Certificate",
+          "description": "After registration a copy of the birth register is issued free of charge to the informant. Read and verify every detail before you leave.",
+          "deadline_badge": "Free of charge",
+          "required_docs": ["Informant NIC"],
+          "strike_doc_types": ["BIRTH_CERTIFICATE"],
+          "strike_keywords": ["got birth certificate", "got the birth certificate", "collected certificate", "received birth certificate"]
+        }
+      ]
+    }
+  },
+  "documents": [
+    {
+      "doc_type": "FORM_CR1",
+      "label": "Particulars for registration of a birth (Form CR1)",
+      "cues": ["cr1", "cr01", "cr 1", "cr-1", "particulars for registration of a birth", "registration of a birth"],
+      "missing_field_rules": [
+        {"pattern": "(?:informant\\s+signature|signature)\\s*[:\\-]?\\s*(?:_+|\\[\\s*missing\\s*\\]|missing|blank|none|not\\s+signed|$)", "label": "Informant signature missing"},
+        {"pattern": "(?:unsigned|signature\\s+missing)", "label": "Informant signature missing"},
+        {"pattern": "date\\s+of\\s+birth\\s*[:\\-]?\\s*(?:_+|\\[\\s*missing\\s*\\]|missing|blank|$)", "label": "Date of birth missing"},
+        {"pattern": "place\\s+of\\s+birth\\s*[:\\-]?\\s*(?:_+|\\[\\s*missing\\s*\\]|missing|blank|$)", "label": "Place of birth missing"}
+      ]
+    },
+    {
+      "doc_type": "GN_BIRTH_REPORT",
+      "label": "Grama Niladhari birth report (Form B23)",
+      "infer_pathway": "home",
+      "cues": ["b23", "b 23", "b-23", "form b23", "report of birth", "birth report by grama niladhari"]
+    },
+    {
+      "doc_type": "HOSPITAL_BIRTH_REPORT",
+      "label": "Hospital report confirming the birth",
+      "infer_pathway": "hospital",
+      "cues": ["hospital birth report", "hospital report", "birth report", "maternity", "delivery record"]
+    },
+    {
+      "doc_type": "ESTATE_BIRTH_REPORT",
+      "label": "Estate birth report",
+      "infer_pathway": "estate",
+      "cues": ["estate birth report", "estate superintendent", "estate"]
+    },
+    {
+      "doc_type": "FORM_B6",
+      "label": "Declaration for birth registration after three months (Form B6)",
+      "infer_pathway": "late_registration",
+      "cues": ["b6", "b 6", "b-6", "form b6", "after three months", "late registration"]
+    },
+    {
+      "doc_type": "NIL_SEARCH_CERTIFICATE",
+      "label": "Certificate that a birth is not registered (Nil result)",
+      "infer_pathway": "late_registration",
+      "cues": ["nil result", "nil search", "not been registered", "b38", "b 38"]
+    },
+    {
+      "doc_type": "FORM_B37A",
+      "label": "Declaration for amendment of particulars in a birth registration (Form B37A)",
+      "cues": ["b37a", "b 37a", "b37 a", "amendment of particulars"]
+    },
+    {
+      "doc_type": "BIRTH_CERTIFICATE",
+      "label": "Birth certificate",
+      "cues": ["certificate of birth", "birth certificate", "උප්පැන්න සහතිකය", "උපත් සහතිකය", "பிறப்புச் சான்றிதழ்"]
+    }
+  ]
+}

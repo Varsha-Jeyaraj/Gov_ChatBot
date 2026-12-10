@@ -2,17 +2,27 @@
   "workflow_id": "death_process",
   "workflow_title": "Sri Lanka Death Registration Process",
   "domain": "death_process",
+  "description": "Registering a death in Sri Lanka (home, hospital, sudden/accidental), death certificates, Forms B33, CR2, B18, B63a.",
+  "starter_prompt": "Death registration process",
+  "default_pathway": "home_natural",
   "trigger_keywords": [
     "death",
     "died",
+    "deceased",
     "pass away",
     "passed away",
     "death certificate",
     "funeral",
+    "burial",
+    "cremation",
     "marana",
+    "maranam",
     "maruna",
     "nathi una",
-    "sahathike",
+    "nathi wuna",
+    "miya",
+    "iranthu",
+    "irappu",
     "මරණ",
     "මිය",
     "නැති",
@@ -21,7 +31,20 @@
     "b33",
     "cr2",
     "b18",
-    "grama niladhari"
+    "b63a"
+  ],
+  "context_keywords": [
+    "death registration",
+    "death certificate",
+    "home death",
+    "hospital death",
+    "sudden death",
+    "form cr2",
+    "cr2",
+    "form b18",
+    "b18",
+    "form b63a",
+    "b63a"
   ],
   "triage_question": {
     "en": "To give you the exact steps, did the death occur at **home (natural causes)**, in a **hospital**, or was it a **sudden / accidental / unattended** death?",
@@ -163,5 +186,181 @@
         }
       ]
     }
-  }
+  },
+  "documents": [
+    {
+      "doc_type": "FORM_B33",
+      "label": "Medical Certificate of Cause of Death (Form B33)",
+      "infer_pathway": "hospital",
+      "cues": [
+        "b33",
+        "b 33",
+        "b-33",
+        "cause of death",
+        "medical certificate",
+        "මරණයට හේතුව",
+        "மரண காரண"
+      ],
+      "missing_field_rules": [
+        {
+          "pattern": "(?:medical\\s+officer\\s+signature|doctor\\s+signature|signature)\\s*[:\\-]?\\s*(?:_+|\\[\\s*missing\\s*\\]|missing|blank|none|n/a|not\\s+signed|$)",
+          "label": "Medical Officer signature missing"
+        },
+        {
+          "pattern": "(?:unsigned|no\\s+medical\\s+officer\\s+signature|signature\\s+missing)",
+          "label": "Medical Officer signature missing"
+        },
+        {
+          "pattern": "cause\\s+of\\s+death\\s*[:\\-]?\\s*(?:_+|\\[\\s*missing\\s*\\]|missing|blank|unknown|$)",
+          "label": "Cause of death section incomplete"
+        },
+        {
+          "pattern": "(?:hospital\\s+stamp|official\\s+seal)\\s*[:\\-]?\\s*(?:missing|blank|none|absent)",
+          "label": "Hospital official stamp/seal missing"
+        }
+      ]
+    },
+    {
+      "doc_type": "FORM_B18",
+      "label": "Inquirer's Certificate (Form B18)",
+      "infer_pathway": "sudden_inquest",
+      "cues": [
+        "b18",
+        "b 18",
+        "b-18",
+        "inquirer",
+        "coroner",
+        "post-mortem",
+        "post mortem",
+        "jmo",
+        "හදිසි මරණ",
+        "திடீர் மரண"
+      ],
+      "missing_field_rules": [
+        {
+          "pattern": "(?:inquirer\\s+signature|magistrate\\s+signature|signature)\\s*[:\\-]?\\s*(?:_+|\\[\\s*missing\\s*\\]|missing|blank|none|not\\s+signed|$)",
+          "label": "Inquirer into Sudden Deaths signature missing"
+        },
+        {
+          "pattern": "(?:unsigned|signature\\s+missing)",
+          "label": "Inquirer into Sudden Deaths signature missing"
+        },
+        {
+          "pattern": "(?:verdict|finding|cause\\s+of\\s+death)\\s*[:\\-]?\\s*(?:_+|\\[\\s*missing\\s*\\]|missing|blank|$)",
+          "label": "Inquest finding / cause of death missing"
+        }
+      ]
+    },
+    {
+      "doc_type": "JMO_REPORT",
+      "label": "Judicial Medical Officer report",
+      "infer_pathway": "sudden_inquest",
+      "cues": [
+        "judicial medical officer",
+        "jmo report"
+      ]
+    },
+    {
+      "doc_type": "POLICE_REPORT",
+      "label": "Police report",
+      "infer_pathway": "sudden_inquest",
+      "cues": [
+        "police report",
+        "police station",
+        "oic"
+      ]
+    },
+    {
+      "doc_type": "CR2",
+      "label": "Declaration of Death (Form CR2)",
+      "cues": [
+        "cr2",
+        "cr 2",
+        "cr-2",
+        "cr02",
+        "declaration of death",
+        "මරණ ප්‍රකාශය",
+        "இறப்பு அறிவிப்பு"
+      ],
+      "missing_field_rules": [
+        {
+          "pattern": "(?:informant\\s+signature|signature)\\s*[:\\-]?\\s*(?:_+|\\[\\s*missing\\s*\\]|missing|blank|none|not\\s+signed|$)",
+          "label": "Informant signature missing"
+        },
+        {
+          "pattern": "(?:unsigned|signature\\s+missing)",
+          "label": "Informant or Registrar signature missing"
+        },
+        {
+          "pattern": "date\\s+of\\s+death\\s*[:\\-]?\\s*(?:_+|\\[\\s*missing\\s*\\]|missing|blank|$)",
+          "label": "Date of death missing"
+        }
+      ]
+    },
+    {
+      "doc_type": "GN_REPORT",
+      "label": "Grama Niladhari report",
+      "cues": [
+        "grama niladhari",
+        "grama sevaka",
+        "grama sewaka",
+        "gn report",
+        "gn_",
+        "ග්‍රාම නිලධාරී",
+        "கிராம சேவகர்"
+      ],
+      "missing_field_rules": [
+        {
+          "pattern": "(?:gn\\s+signature|grama\\s+niladhari\\s+signature|signature)\\s*[:\\-]?\\s*(?:_+|\\[\\s*missing\\s*\\]|missing|blank|none|not\\s+signed|$)",
+          "label": "Grama Niladhari signature missing"
+        },
+        {
+          "pattern": "(?:unsigned|signature\\s+missing|seal\\s+missing)",
+          "label": "Grama Niladhari signature or official seal missing"
+        },
+        {
+          "pattern": "(?:gn\\s+division|division)\\s*[:\\-]?\\s*(?:_+|\\[\\s*missing\\s*\\]|missing|blank|$)",
+          "label": "GN Division name/number missing"
+        }
+      ]
+    },
+    {
+      "doc_type": "FORM_B63A",
+      "label": "Application for certified copy (Form B63a)",
+      "cues": [
+        "b63a",
+        "b63 a",
+        "b-63a",
+        "certified copy"
+      ]
+    },
+    {
+      "doc_type": "DEATH_CERTIFICATE",
+      "label": "Death certificate",
+      "cues": [
+        "certificate of death",
+        "death certificate",
+        "මරණ සහතිකය",
+        "இறப்புச் சான்றிதழ்"
+      ]
+    },
+    {
+      "doc_type": "MEDICAL_STATEMENT",
+      "label": "Medical practitioner's statement",
+      "cues": [
+        "medical practitioner",
+        "clinic book"
+      ]
+    },
+    {
+      "doc_type": "NIC",
+      "label": "National Identity Card",
+      "cues": [
+        "national identity",
+        "nic",
+        "ජාතික හැඳුනුම්පත",
+        "தேசிய அடையாள"
+      ]
+    }
+  ]
 }

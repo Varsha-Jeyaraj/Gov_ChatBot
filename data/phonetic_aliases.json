@@ -149,9 +149,10 @@
       "canonical_si": "පෝරමය B33",
       "canonical_ta": "படிவம் B33",
       "variants": [
+        "b 33",
         "b33",
         "form b33",
-        "b 33"
+        "poramaya b33"
       ]
     },
     {
@@ -163,6 +164,7 @@
         "cr 2",
         "cr2",
         "form cr2",
+        "poramaya cr2",
         "poramya cr2",
         "se,ar 2"
       ]
@@ -175,6 +177,7 @@
         "b 18",
         "b18",
         "form b18",
+        "poramaya b18",
         "poramya b18"
       ]
     },
@@ -2114,6 +2117,89 @@
       "variants": [
         "pension circular no. 3/2020",
         "pension circular 3/2020"
+      ]
+    },
+    {
+      "canonical_en": "Medical Certificate of Cause of Death",
+      "canonical_si": "මරණයට හේතුව දැක්වෙන වෛද්‍ය සහතිකය",
+      "canonical_ta": "இறப்புக்கான காரணத்திற்கான மருத்துவ சான்றிதழ்",
+      "variants": [
+        "medical certificate",
+        "cause of death certificate",
+        "death certificate",
+        "veda sahathika"
+      ]
+    },
+    {
+      "canonical_en": "Police",
+      "canonical_si": "පොලිසිය",
+      "canonical_ta": "காவல்துறை",
+      "variants": [
+        "police",
+        "polis",
+        "polisiya"
+      ]
+    },
+    {
+      "canonical_en": "Inquirer into Sudden Deaths",
+      "canonical_si": "හදිසි මරණ පරීක්ෂක",
+      "canonical_ta": "திடீர் மரண விசாரணை அதிகாரி",
+      "variants": [
+        "inquirer into sudden deaths",
+        "sudden death inquirer",
+        "morana parikshaka"
+      ]
+    },
+    {
+      "canonical_en": "Form CR1",
+      "canonical_si": "පෝරමය CR1",
+      "canonical_ta": "படிவம் CR1",
+      "variants": [
+        "cr1",
+        "cr01",
+        "cr 1",
+        "form cr1",
+        "see are one",
+        "cr one",
+        "poramaya cr1"
+      ]
+    },
+    {
+      "canonical_en": "Notice of Marriage",
+      "canonical_si": "විවාහ දැන්වීම",
+      "canonical_ta": "திருமண அறிவித்தல்",
+      "variants": [
+        "notice of marriage",
+        "marriage notice",
+        "b100",
+        "form b100",
+        "vivaha danweema",
+        "viwaha danweema",
+        "vivaha dhanveema",
+        "thirumana arivithal"
+      ]
+    },
+    {
+      "canonical_en": "Kandyan Marriage",
+      "canonical_si": "උඩරට විවාහය",
+      "canonical_ta": "கண்டிய திருமணம்",
+      "variants": [
+        "kandyan marriage",
+        "udarata vivahaya",
+        "udarata viwahaya",
+        "kandyan law marriage"
+      ]
+    },
+    {
+      "canonical_en": "Late Birth Registration",
+      "canonical_si": "කල්ගතවූ උපත් ලියාපදිංචිය",
+      "canonical_ta": "காலந்தாழ்த்திய பிறப்புப் பதிவு",
+      "variants": [
+        "late birth registration",
+        "late registration of birth",
+        "birth not registered",
+        "unregistered birth",
+        "form b6"
       ]
     }
   ]

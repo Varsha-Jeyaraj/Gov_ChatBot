@@ -1,47 +1,31 @@
 """Generic data-driven workflow & auto-strike To-Do checklist engine."""
 
-import json
-from pathlib import Path
 from typing import Dict, List, Literal, Optional
 
 from sqlalchemy.orm import Session
 
+from backend.app.domain_registry import DomainRegistry, count_hits, get_domain_registry
 from backend.app.schemas import ChecklistState, ChecklistStep
 from backend.rag.db import SessionChecklistModel, utc_now
 
-DEFAULT_WORKFLOWS_DIR = Path("data/workflows")
-
 
 class WorkflowRegistry:
-    """Loads interactive workflow packs (e.g., death_process.json) from disk without hardcoding."""
+    """Checklist view over the shared DomainRegistry (packs from data/workflows/ and the admin UI)."""
 
-    def __init__(self, workflows_dir: Path = DEFAULT_WORKFLOWS_DIR):
-        self.workflows_dir = workflows_dir
-        self._workflows: Dict[str, dict] = {}
-        self.reload()
+    def __init__(self, domains: Optional[DomainRegistry] = None):
+        self.domains = domains or get_domain_registry()
 
     def reload(self) -> None:
-        self._workflows.clear()
-        if not self.workflows_dir.exists():
-            return
-        for path in sorted(self.workflows_dir.glob("*.json")):
-            data = json.loads(path.read_text(encoding="utf-8"))
-            wf_id = data.get("workflow_id")
-            if wf_id:
-                self._workflows[wf_id] = data
+        self.domains.reload()
 
     def match_workflow(self, text: str, domain_hint: Optional[str] = None) -> Optional[dict]:
-        """Find a matching interactive workflow pack by domain hint or trigger keywords."""
-        if domain_hint and domain_hint in self._workflows:
-            return self._workflows[domain_hint]
-        lowered = text.lower()
-        for wf in self._workflows.values():
-            if any(kw in lowered for kw in wf.get("trigger_keywords", [])):
-                return wf
-        return None
+        """Find the checklist pack for the domain hint, else the best keyword-matching domain."""
+        domain = domain_hint or self.domains.detect_domain(text)
+        pack = self.domains.pack_for_domain(domain)
+        return pack if pack and pack.get("pathways") else None
 
     def get(self, workflow_id: str) -> Optional[dict]:
-        return self._workflows.get(workflow_id)
+        return self.domains.get(workflow_id)
 
 
 class ChecklistEngine:
@@ -73,7 +57,7 @@ class ChecklistEngine:
     def _detect_pathway(self, wf: dict, text: str) -> Optional[str]:
         lowered = text.lower()
         for pid, pdef in wf.get("pathways", {}).items():
-            if any(kw in lowered for kw in pdef.get("detect_keywords", [])):
+            if count_hits(pdef.get("detect_keywords", []), lowered):
                 return pid
         return None
 
@@ -112,7 +96,14 @@ class ChecklistEngine:
     ) -> tuple[Optional[ChecklistState], List[str], Optional[str], List[str]]:
         """Update triage pathway, strike confirmed steps, and return triage prompt if needed."""
         state = self.load_session_state(db, session_id)
-        wf = self.registry.get(state.workflow_id) if state else self.registry.match_workflow(user_text, domain_hint)
+        wf = self.registry.get(state.workflow_id) if state else None
+        # The user moved on to a different service in the same session: start that service's checklist.
+        if domain_hint:
+            hinted = self.registry.match_workflow(user_text, domain_hint)
+            if hinted and (wf is None or hinted["workflow_id"] != wf["workflow_id"]):
+                wf, state = hinted, None
+        if wf is None:
+            wf = self.registry.match_workflow(user_text, domain_hint)
         if not wf:
             return None, [], None, []
 
@@ -134,7 +125,7 @@ class ChecklistEngine:
         for step in state.steps:
             if step.completed:
                 continue
-            if any(kw in lowered for kw in kw_by_step.get(step.step_id, [])):
+            if count_hits(kw_by_step.get(step.step_id, []), lowered):
                 step.completed = True
                 step.completed_via = source_channel
                 step.evidence_note = f"Confirmed via {source_channel}"
@@ -151,22 +142,17 @@ class ChecklistEngine:
         detected_doc_type: str,
         summary_note: str,
     ) -> tuple[Optional[ChecklistState], List[str]]:
-        """Auto-strike checklist steps matching an uploaded document type (e.g., FORM_B33)."""
+        """Auto-strike checklist steps whose strike_doc_types include the uploaded document type."""
         state = self.load_session_state(db, session_id)
         doc_upper = detected_doc_type.upper()
 
-        # Infer pathway automatically if user uploads Form B33 / B18 / GN Report / CR2 before answering triage
+        # Infer workflow + pathway from the document itself if the user uploads before answering triage
         if state is None:
             if doc_upper == "UNKNOWN":
                 return None, []
-            wf = self.registry.get("death_process")
-            if not wf:
+            wf, inferred_pathway = self.registry.domains.workflow_for_document(doc_upper)
+            if not wf or not inferred_pathway:
                 return None, []
-            inferred_pathway = (
-                "hospital"
-                if doc_upper == "FORM_B33"
-                else ("sudden_inquest" if doc_upper in ("FORM_B18", "JMO_REPORT", "POLICE_REPORT") else "home_natural")
-            )
             state = self._build_state_from_pathway(wf, inferred_pathway)
 
         wf = self.registry.get(state.workflow_id)

@@ -1,15 +1,17 @@
 """JWT-protected Admin API routes for managing URLs, documents, weekday sync, and changelog."""
 
 from datetime import datetime, timedelta
+import json
 import logging
 import os
 from typing import List, Optional
 from zoneinfo import ZoneInfo
 
-from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile, status
+from fastapi import APIRouter, Body, Depends, File, Form, HTTPException, UploadFile, status
 from sqlalchemy.orm import Session
 
 from backend.app.auth import create_access_token, hash_password, require_admin, verify_password
+from backend.app.domain_registry import get_domain_registry, validate_pack
 from backend.app.schemas import (
     AddUrlSourceRequest,
     AdminLoginRequest,
@@ -19,7 +21,15 @@ from backend.app.schemas import (
     SyncStatusResponse,
     SyncTriggerRequest,
 )
-from backend.rag.db import AdminUserModel, FactChangelogModel, ParentSectionModel, SourceRecord, SyncRunModel, get_db
+from backend.rag.db import (
+    AdminUserModel,
+    FactChangelogModel,
+    ParentSectionModel,
+    SourceRecord,
+    SyncRunModel,
+    WorkflowPackModel,
+    get_db,
+)
 from backend.rag.indexer import QdrantCloudIndexer
 from backend.rag.ingestion_service import ingest_pdf_bytes_source, ingest_url_source
 from backend.rag.sync_scheduler import run_incremental_sync
@@ -112,6 +122,7 @@ async def add_url_source(
         doc_type=req.doc_type,
         effective_from=req.effective_from,
     )
+    get_domain_registry().reload(db)  # a new domain tag becomes routable immediately
     row = db.query(SourceRecord).filter(SourceRecord.id == result.source_id).first()
     return KnowledgeSource(
         id=row.id,
@@ -170,6 +181,7 @@ async def upload_admin_document(
             effective_from=effective_from,
         )
 
+    get_domain_registry().reload(db)  # a new domain tag becomes routable immediately
     row = db.query(SourceRecord).filter(SourceRecord.id == result.source_id).first()
     return KnowledgeSource(
         id=row.id,
@@ -200,6 +212,7 @@ def delete_source(
     db.query(ParentSectionModel).filter(ParentSectionModel.source_id == source_id).delete()
     db.delete(row)
     db.commit()
+    get_domain_registry().reload(db)
     return {"deleted": source_id}
 
 
@@ -259,3 +272,74 @@ def sync_changelog(_admin: str = Depends(require_admin), db: Session = Depends(g
         )
         for r in rows
     ]
+
+
+# --------------------------------------------------------------------------- service domains
+# A new service needs only data: sources tagged with a domain (above) and, optionally, a domain
+# pack (routing keywords, triage checklist, document checks). See backend/app/domain_registry.py.
+
+
+@router.get("/domains")
+def list_domains(_admin: str = Depends(require_admin), db: Session = Depends(get_db)):
+    """Every service domain the chatbot knows: from domain packs and from ingested sources."""
+    registry = get_domain_registry()
+    registry.reload(db)
+    return registry.domain_catalog()
+
+
+@router.get("/workflows")
+def list_workflow_packs(_admin: str = Depends(require_admin), db: Session = Depends(get_db)):
+    registry = get_domain_registry()
+    registry.reload(db)
+    return [
+        {**pack, "pack_origin": registry.pack_origin(pack["workflow_id"])}
+        for pack in registry.packs()
+    ]
+
+
+@router.get("/workflows/{workflow_id}")
+def get_workflow_pack(workflow_id: str, _admin: str = Depends(require_admin)):
+    pack = get_domain_registry().get(workflow_id)
+    if not pack:
+        raise HTTPException(status_code=404, detail="Domain pack not found")
+    return pack
+
+
+@router.put("/workflows/{workflow_id}")
+def upsert_workflow_pack(
+    workflow_id: str,
+    pack: dict = Body(...),
+    _admin: str = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    """Create or replace a domain pack (overrides a data/workflows/*.json pack with the same id)."""
+    pack = {**pack, "workflow_id": workflow_id}
+    try:
+        clean = validate_pack(pack)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    row = db.query(WorkflowPackModel).filter(WorkflowPackModel.workflow_id == workflow_id).first()
+    if not row:
+        row = WorkflowPackModel(workflow_id=workflow_id)
+        db.add(row)
+    row.domain = clean["domain"]
+    row.pack_json = json.dumps(clean, ensure_ascii=False)
+    db.commit()
+    get_domain_registry().reload(db)
+    return clean
+
+
+@router.delete("/workflows/{workflow_id}")
+def delete_workflow_pack(
+    workflow_id: str,
+    _admin: str = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    """Delete an admin-uploaded pack (file packs in data/workflows/ are managed in the codebase)."""
+    row = db.query(WorkflowPackModel).filter(WorkflowPackModel.workflow_id == workflow_id).first()
+    if not row:
+        raise HTTPException(status_code=404, detail="No admin-uploaded pack with this id")
+    db.delete(row)
+    db.commit()
+    get_domain_registry().reload(db)
+    return {"deleted": workflow_id}

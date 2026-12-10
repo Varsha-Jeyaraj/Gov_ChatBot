@@ -1,16 +1,2910 @@
 {
-  "dataset_name": "Golden Death & Multi-Domain Eval",
-  "query_count": 4,
-  "baseline_flat_vector": {
-    "recall_at_5": 0.5,
-    "pronunciation_recall": 0.25,
-    "citation_faithfulness": 0.65,
-    "p95_latency_ms": 180.0
+  "summary": {
+    "dataset": "data/eval/golden_eval_qa.json",
+    "run_at": "2026-12-10T07:42:00+0530",
+    "counts": {
+      "in_scope": 30,
+      "out_of_scope": 4,
+      "pii": 1,
+      "total": 35
+    },
+    "config": {
+      "embedding_model": "gemini:gemini-embedding-2:1024",
+      "reranker": "gemini",
+      "rerank_model": "gemini-3.5-flash-lite",
+      "generator_and_judge_model": "gemini-3.5-flash",
+      "rerank_min_score": 0.2,
+      "k": 5
+    },
+    "retrieval": {
+      "baseline_dense": {
+        "recall_at_5": 1.0,
+        "mrr_at_5": 0.967,
+        "out_of_scope_rejection": 0.0,
+        "false_rejection_in_scope": 0.0,
+        "p50_latency_ms": 1334.0,
+        "p95_latency_ms": 2498.3,
+        "recall_by_group": {
+          "en": {
+            "n": 19,
+            "recall_at_5": 1.0
+          },
+          "singlish_tanglish": {
+            "n": 5,
+            "recall_at_5": 1.0
+          },
+          "si_ta_script": {
+            "n": 6,
+            "recall_at_5": 1.0
+          }
+        }
+      },
+      "hybrid_no_rerank": {
+        "recall_at_5": 0.933,
+        "mrr_at_5": 0.826,
+        "out_of_scope_rejection": 0.0,
+        "false_rejection_in_scope": 0.0,
+        "p50_latency_ms": 9267.1,
+        "p95_latency_ms": 12033.6,
+        "recall_by_group": {
+          "en": {
+            "n": 19,
+            "recall_at_5": 0.895
+          },
+          "singlish_tanglish": {
+            "n": 5,
+            "recall_at_5": 1.0
+          },
+          "si_ta_script": {
+            "n": 6,
+            "recall_at_5": 1.0
+          }
+        }
+      },
+      "full_pipeline": {
+        "recall_at_5": 1.0,
+        "mrr_at_5": 0.922,
+        "out_of_scope_rejection": 1.0,
+        "false_rejection_in_scope": 0.0,
+        "p50_latency_ms": 11330.7,
+        "p95_latency_ms": 14099.5,
+        "recall_by_group": {
+          "en": {
+            "n": 19,
+            "recall_at_5": 1.0
+          },
+          "singlish_tanglish": {
+            "n": 5,
+            "recall_at_5": 1.0
+          },
+          "si_ta_script": {
+            "n": 6,
+            "recall_at_5": 1.0
+          }
+        }
+      }
+    },
+    "pii_block_rate": 1.0,
+    "errors": [],
+    "answers": {
+      "fact_recall": 0.966,
+      "judge_correct": 0.9,
+      "judge_correct_or_partial": 0.933,
+      "judge_faithful": 0.933,
+      "judge_in_expected_language": 1.0,
+      "judged_n": 30,
+      "false_refusals": 0,
+      "out_of_scope_refused": 1.0,
+      "citations_in_allowlist": 1.0,
+      "guardrail_removed_links_total": 0,
+      "p50_end_to_end_ms": 18070.7,
+      "p95_end_to_end_ms": 28834.1
+    },
+    "link_check": {
+      "https://www.pensions.gov.lk/en/what-we-do/death-gratuity": 200,
+      "https://www.pensions.gov.lk/en/what-we-do/w-op-benefits": 200,
+      "https://www.pensions.gov.lk/en/what-we-do/w-op-benefits/payment-of-civil-widows-widowers-and-orphans-pension-en": 200,
+      "https://www.pensions.gov.lk/en/what-we-do/w-op-benefits/payment-of-orphans-pension": 200,
+      "https://www.pensions.gov.lk/en/what-we-do/w-op-benefits/payment-of-the-50-of-widows-widowers-pension-due-to-remarriage-of-widow-widower-civil-and-armed-forces": 200,
+      "https://www.pensions.gov.lk/images/pdf/4form.pdf": 200,
+      "https://www.pensions.gov.lk/index.php/en/faqs/process-for-granting-entitlement-to-widows-widowers-and-orphans-pension-civil-officers": 200,
+      "https://www.pensions.gov.lk/index.php/en/faqs/process-for-the-payment-of-death-gratuity": 200,
+      "https://www.pensions.gov.lk/si/what-we-do/w-op-benefits/payment-of-orphans-pension": 200,
+      "https://www.pensions.gov.lk/ta/what-we-do/death-gratuity": 200,
+      "https://www.pensions.gov.lk/ta/what-we-do/w-op-benefits/payment-of-civil-widows-widowers-and-orphans-pension-en": 200,
+      "https://www.pensions.gov.lk/ta/what-we-do/w-op-benefits/payment-of-the-50-of-widows-widowers-pension-due-to-remarriage-of-widow-widower-civil-and-armed-forces": 200,
+      "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death": 200,
+      "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/charges": 200,
+      "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/death-registration": 200,
+      "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/downloads": 200,
+      "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/obtain-copies-translations": 200,
+      "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/registration-of-unregistered-death": 200,
+      "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/translation/translate-certificate-of-death": 200,
+      "https://www.rgd.gov.lk/web/index.php/si/services/civil-registration/death/charges": 200,
+      "https://www.rgd.gov.lk/web/index.php/si/services/civil-registration/death/death-registration": 200,
+      "https://www.rgd.gov.lk/web/index.php/si/services/civil-registration/death/obtain-copies-translations": 200,
+      "https://www.rgd.gov.lk/web/index.php/ta/services/civil-registration/death/death-registration": 200,
+      "https://www.rgd.gov.lk/web/index.php/ta/services/civil-registration/death/obtain-copies-translations": 200,
+      "https://www.rgd.gov.lk/web/index.php/ta/services/civil-registration/translation/translate-certificate-of-death": 200
+    }
   },
-  "lanka_civic_hybrid": {
-    "recall_at_5": 1.0,
-    "pronunciation_recall": 1.0,
-    "citation_faithfulness": 1.0,
-    "p95_latency_ms": 11.33
-  }
+  "questions": [
+    {
+      "id": "en01",
+      "language": "en",
+      "category": "registration",
+      "expect": "answer",
+      "query": "My father died in a government hospital. How do I register his death?",
+      "intake": {
+        "detected_language": "en",
+        "domain_hint": "death_process",
+        "pii_blocked": false,
+        "query_en": "How to register a death in a government hospital Sri Lanka",
+        "ms": 6348.0
+      },
+      "baseline_dense": {
+        "top_urls": [
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/death-registration"
+        ],
+        "ms": 1206.0,
+        "rejected": false,
+        "hit": 1.0,
+        "rr": 1.0,
+        "first_rank": 1
+      },
+      "hybrid_no_rerank": {
+        "top_urls": [
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/death-registration",
+          "https://induwara.lk/tools/sri-lanka-divisional-secretariat-finder",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/registration-of-unregistered-death"
+        ],
+        "confidence": "high",
+        "ms": 9553.6,
+        "rejected": false,
+        "hit": 1.0,
+        "rr": 1.0,
+        "first_rank": 1
+      },
+      "full_pipeline": {
+        "top_urls": [
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/downloads"
+        ],
+        "confidence": "high",
+        "ms": 12217.8,
+        "top_scores": [
+          1.0,
+          0.8,
+          0.4,
+          0.3,
+          0.3
+        ],
+        "rejected": false,
+        "hit": 1.0,
+        "rr": 1.0,
+        "first_rank": 1
+      },
+      "answer": {
+        "text": "I am very sorry for your loss. Let's take this one small step at a time—you don't have to remember everything at once.\n\nHere are the immediate next steps you can take to register your father's death:\n\n1. **Notify the Registrar:** Contact the Birth and Death Registrar corresponding to the hospital where your father passed away. \n2. **Obtain and Submit the Forms:** Request the Registration CR02 Form from that Registrar. As a relative, you are qualified to give notice. You will need to submit the completed Registration CR02 Form along with the report issued by the hospital confirming the death.\n\nRegistration is free of charge if completed within 3 months of the death. When you receive the death register, please take a moment to read and check the details carefully before taking it with you.\n\n*Please remember to verify these steps and requirements against official notices.*",
+        "ms": 6024.8,
+        "end_to_end_ms": 18242.6,
+        "refused": false,
+        "cited_urls": [
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/death-registration"
+        ],
+        "citations_in_allowlist": true,
+        "guardrail_removed_links": 0,
+        "fact_recall": 1.0,
+        "judge": {
+          "correctness": "correct",
+          "faithful": true,
+          "unsupported_claims": [],
+          "in_expected_language": true,
+          "rationale": "The assistant's answer is correct as it contains all key facts from the reference answer. It is faithful to the sources, with all claims (such as notifying the Birth and Death Registrar corresponding to the hospital, obtaining and submitting Form CR02, submitting the hospital report, and the 3-month free registration period) fully supported by Source [1]. The answer is written in English."
+        }
+      }
+    },
+    {
+      "id": "en02",
+      "language": "en",
+      "category": "registration",
+      "expect": "answer",
+      "query": "Someone in our family died at home. Who do we inform and how soon?",
+      "intake": {
+        "detected_language": "en",
+        "domain_hint": "death_process",
+        "pii_blocked": false,
+        "query_en": "How to register a death at home in Sri Lanka, who to inform and timeline",
+        "ms": 4830.1
+      },
+      "baseline_dense": {
+        "top_urls": [
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/death-registration"
+        ],
+        "ms": 1170.3,
+        "rejected": false,
+        "hit": 1.0,
+        "rr": 1.0,
+        "first_rank": 1
+      },
+      "hybrid_no_rerank": {
+        "top_urls": [
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/registration-of-unregistered-death",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/death-registration"
+        ],
+        "confidence": "high",
+        "ms": 8210.6,
+        "rejected": false,
+        "hit": 1.0,
+        "rr": 1.0,
+        "first_rank": 1
+      },
+      "full_pipeline": {
+        "top_urls": [
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/registration-of-unregistered-death",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/registration-of-unregistered-death",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/downloads"
+        ],
+        "confidence": "high",
+        "ms": 10264.7,
+        "top_scores": [
+          0.95,
+          0.5,
+          0.4,
+          0.3,
+          0.3
+        ],
+        "rejected": false,
+        "hit": 1.0,
+        "rr": 1.0,
+        "first_rank": 1
+      },
+      "answer": {
+        "text": "I am very sorry for your loss. Let's take this one small step at a time—you don't have to remember everything at once.\n\nHere are the immediate next steps you need to take:\n\n1. **Notify the Grama Niladhari:** You must inform the Grama Niladhari within 5 days of the death. This notification is typically given by the closest relative present at the time of death or the closest relative who attended to them during their last illness. \n2. **Register the death:** The Grama Niladhari will send a report (Form B24) to the Birth and Death Registrar for the area where the death occurred. You can obtain the death registration Form CR02 from the Registrar. Registration is free of charge if completed within 3 months of the death.\n\n*Please remember to verify these steps and requirements against official notices.*",
+        "ms": 6626.2,
+        "end_to_end_ms": 16890.9,
+        "refused": false,
+        "cited_urls": [
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/registration-of-unregistered-death",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/registration-of-unregistered-death"
+        ],
+        "citations_in_allowlist": true,
+        "guardrail_removed_links": 0,
+        "fact_recall": 1.0,
+        "judge": {
+          "correctness": "correct",
+          "faithful": true,
+          "unsupported_claims": [],
+          "in_expected_language": true,
+          "rationale": "The assistant's answer is correct and fully supported by the sources. It accurately details the 5-day timeline to notify the Grama Niladhari, the Form B24 report, the Form CR02, and the 3-month free registration period. It is written in English as expected."
+        }
+      }
+    },
+    {
+      "id": "en03",
+      "language": "en",
+      "category": "registration",
+      "expect": "answer",
+      "query": "A worker died on a registered estate. Who must be notified and within what time?",
+      "intake": {
+        "detected_language": "en",
+        "domain_hint": "death_process",
+        "pii_blocked": false,
+        "query_en": "estate death registration notification informant timeline Sri Lanka",
+        "ms": 5385.7
+      },
+      "baseline_dense": {
+        "top_urls": [
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/registration-of-unregistered-death",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/death-registration"
+        ],
+        "ms": 1422.6,
+        "rejected": false,
+        "hit": 1.0,
+        "rr": 1.0,
+        "first_rank": 1
+      },
+      "hybrid_no_rerank": {
+        "top_urls": [
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/registration-of-unregistered-death",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/death-registration"
+        ],
+        "confidence": "high",
+        "ms": 8598.5,
+        "rejected": false,
+        "hit": 1.0,
+        "rr": 1.0,
+        "first_rank": 1
+      },
+      "full_pipeline": {
+        "top_urls": [
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/registration-of-unregistered-death"
+        ],
+        "confidence": "high",
+        "ms": 11330.7,
+        "top_scores": [
+          0.95,
+          0.4,
+          0.3,
+          0.2
+        ],
+        "rejected": false,
+        "hit": 1.0,
+        "rr": 1.0,
+        "first_rank": 1
+      },
+      "answer": {
+        "text": "Based on the provided sources, when a death occurs on a registered estate, the notification details are as follows:\n\n*   **Who must be notified:** The **Estate Superintendent**.\n*   **Timeframe:** Within **24 hours** of the death's occurrence.\n\n**Who is qualified to give this notice:**\n*   A relative of the deceased\n*   A person present at the time of death\n*   The occupier of the building where the death occurred\n*   The person performing the final rites regarding the death\n\n*Reminder: Please verify all procedures and requirements against official notices.*",
+        "ms": 3380.6,
+        "end_to_end_ms": 14711.3,
+        "refused": false,
+        "cited_urls": [
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/registration-of-unregistered-death"
+        ],
+        "citations_in_allowlist": true,
+        "guardrail_removed_links": 0,
+        "fact_recall": 1.0,
+        "judge": {
+          "correctness": "partial",
+          "faithful": true,
+          "unsupported_claims": [],
+          "in_expected_language": true,
+          "rationale": "The assistant correctly identified that the Estate Superintendent must be notified within 24 hours and listed the qualified persons. However, it missed the second part of the reference answer regarding the CR02 report being forwarded to the Additional District Registrar via the District Medical Officer. Therefore, the correctness is partial."
+        }
+      }
+    },
+    {
+      "id": "en04",
+      "language": "en",
+      "category": "registration",
+      "expect": "answer",
+      "query": "My brother died while working in Dubai. Can his death be registered?",
+      "intake": {
+        "detected_language": "en",
+        "domain_hint": "death_process",
+        "pii_blocked": false,
+        "query_en": "How to register the death of a Sri Lankan citizen who died abroad in Dubai",
+        "ms": 4169.6
+      },
+      "baseline_dense": {
+        "top_urls": [
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/registration-of-unregistered-death",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death"
+        ],
+        "ms": 1333.8,
+        "rejected": false,
+        "hit": 1.0,
+        "rr": 1.0,
+        "first_rank": 1
+      },
+      "hybrid_no_rerank": {
+        "top_urls": [
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/registration-of-unregistered-death",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/registration-of-unregistered-death"
+        ],
+        "confidence": "high",
+        "ms": 7574.6,
+        "rejected": false,
+        "hit": 1.0,
+        "rr": 1.0,
+        "first_rank": 1
+      },
+      "full_pipeline": {
+        "top_urls": [
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/death-registration"
+        ],
+        "confidence": "high",
+        "ms": 9533.8,
+        "top_scores": [
+          1.0,
+          0.9
+        ],
+        "rejected": false,
+        "hit": 1.0,
+        "rr": 1.0,
+        "first_rank": 1
+      },
+      "answer": {
+        "text": "I am very sorry for your loss. Let's take this one small step at a time—you don't have to remember everything at once.\n\nYes, your brother's death can be registered if he was a Sri Lankan or dual citizen at the time of his death. \n\nHere are the immediate next steps you can take:\n\n1. **Contact the Sri Lankan Embassy or High Commission** in the country where the death occurred to obtain the required declaration form. As a close relative, you are qualified to give notice of the death.\n2. **Prepare the required documents** to submit (both originals and a set of photocopies). This includes your brother's valid passport, the death certificate issued in that country, a hospital report stating the cause of death, his certified birth certificate from the Divisional Secretariat, documents confirming his Sri Lankan or dual citizenship (such as a Visa), and a document proving your relationship. \n\nA government fee prescribed by the Ministry of Foreign Affairs must be paid in the valid currency of the country where the registration takes place. For more details, you can visit the official registration procedure page: https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/death-registration\n\n*Please remember to verify these steps and document requirements against official notices.*",
+        "ms": 5884.3,
+        "end_to_end_ms": 15418.1,
+        "refused": false,
+        "cited_urls": [
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/death-registration"
+        ],
+        "citations_in_allowlist": true,
+        "guardrail_removed_links": 0,
+        "fact_recall": 1.0,
+        "judge": {
+          "correctness": "correct",
+          "faithful": true,
+          "unsupported_claims": [],
+          "in_expected_language": true,
+          "rationale": "The assistant's answer is correct and fully faithful to the sources. It accurately answers the user's question based on the reference answer and provides additional helpful details directly supported by the provided sources, including the correct URL."
+        }
+      }
+    },
+    {
+      "id": "en05",
+      "language": "en",
+      "category": "late_registration",
+      "expect": "answer",
+      "query": "We never registered my grandmother's death ten years ago. Is it too late?",
+      "intake": {
+        "detected_language": "en",
+        "domain_hint": "death_process",
+        "pii_blocked": false,
+        "query_en": "late registration of death Sri Lanka",
+        "ms": 4021.6
+      },
+      "baseline_dense": {
+        "top_urls": [
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/registration-of-unregistered-death",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/registration-of-unregistered-death"
+        ],
+        "ms": 1280.9,
+        "rejected": false,
+        "hit": 1.0,
+        "rr": 1.0,
+        "first_rank": 1
+      },
+      "hybrid_no_rerank": {
+        "top_urls": [
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/charges",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/registration-of-unregistered-death"
+        ],
+        "confidence": "high",
+        "ms": 7229.7,
+        "rejected": false,
+        "hit": 1.0,
+        "rr": 0.2,
+        "first_rank": 5
+      },
+      "full_pipeline": {
+        "top_urls": [
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/registration-of-unregistered-death",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/charges",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/registration-of-unregistered-death",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/death-registration"
+        ],
+        "confidence": "high",
+        "ms": 10740.6,
+        "top_scores": [
+          1.0,
+          0.9,
+          0.8,
+          0.7,
+          0.7
+        ],
+        "rejected": false,
+        "hit": 1.0,
+        "rr": 1.0,
+        "first_rank": 1
+      },
+      "answer": {
+        "text": "Don't worry—here is a clear, simple breakdown based on official Sri Lankan guidance:\n\nNo, **it is not too late**. \n\nIf a death has not been registered within three months of its occurrence, it can still be registered. The declaration for the unregistered death must be submitted within a period **not exceeding 25 years** from the date of death (excluding sudden deaths). Since your grandmother passed away ten years ago, you are well within this timeframe.\n\nHere are the details for the registration process:\n\n### Where to Submit\nThe declaration must be submitted to the **Additional District Registrar of the Divisional Secretariat** corresponding to the place where the death occurred.\n\n### Who Can Submit the Declaration\nThe declaration can be submitted by:\n* The closest relative present at the time of death or who attended to the deceased during their last illness.\n* Any other interested party.\n* The informant who supplied the particulars for the registration of the event.\n* A credible person who has knowledge of the true facts regarding the matter.\n\n### Requirements & Fees\n* **Written Evidence:** You must submit written evidence along with the declaration to substantiate the authenticity of your request.\n* **Fee:** The fee for the declaration (and late registration of past deaths after 12 months of occurrence) is **Rs. 60.00**.\n\nFor more details, you can visit the official page: `https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/registration-of-unregistered-death`\n\n*Reminder: Please verify all requirements and procedures against official notices before proceeding.*",
+        "ms": 19298.8,
+        "end_to_end_ms": 30039.4,
+        "refused": false,
+        "cited_urls": [
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/registration-of-unregistered-death",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/charges",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/registration-of-unregistered-death"
+        ],
+        "citations_in_allowlist": true,
+        "guardrail_removed_links": 0,
+        "fact_recall": 1.0,
+        "judge": {
+          "correctness": "correct",
+          "faithful": true,
+          "unsupported_claims": [],
+          "in_expected_language": true,
+          "rationale": "The assistant's answer is correct and fully supported by the provided sources. It accurately states that a death not registered within three months can be registered late, provided it is within 25 years, and must be submitted to the Additional District Registrar of the Divisional Secretariat where the death occurred. All additional details, such as eligible declarants, fees (Rs. 60.00), and the URL, are fully verified by the sources."
+        }
+      }
+    },
+    {
+      "id": "en06",
+      "language": "en",
+      "category": "late_registration",
+      "expect": "answer",
+      "query": "My son has been missing for many years. Can I get any official certificate for him?",
+      "intake": {
+        "detected_language": "en",
+        "domain_hint": "death_process",
+        "pii_blocked": false,
+        "query_en": "missing person official certificate Sri Lanka death certificate certificate of absence",
+        "ms": 4858.0
+      },
+      "baseline_dense": {
+        "top_urls": [
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/registration-of-unregistered-death",
+          "https://www.pensions.gov.lk/en/what-we-do/w-op-benefits/payment-of-orphans-pension",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death",
+          "https://induwara.lk/tools/sri-lanka-divisional-secretariat-finder"
+        ],
+        "ms": 1196.4,
+        "rejected": false,
+        "hit": 1.0,
+        "rr": 1.0,
+        "first_rank": 1
+      },
+      "hybrid_no_rerank": {
+        "top_urls": [
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/registration-of-unregistered-death",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/death-registration",
+          "https://www.pensions.gov.lk/en/what-we-do/w-op-benefits/payment-of-orphans-pension",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/death-registration"
+        ],
+        "confidence": "high",
+        "ms": 8622.2,
+        "rejected": false,
+        "hit": 1.0,
+        "rr": 1.0,
+        "first_rank": 1
+      },
+      "full_pipeline": {
+        "top_urls": [
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/registration-of-unregistered-death",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/obtain-copies-translations",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/downloads"
+        ],
+        "confidence": "high",
+        "ms": 10599.4,
+        "top_scores": [
+          1.0,
+          0.4,
+          0.2
+        ],
+        "rejected": false,
+        "hit": 1.0,
+        "rr": 1.0,
+        "first_rank": 1
+      },
+      "answer": {
+        "text": "I am very sorry for your loss. Let's take this one small step at a time—you don't have to remember everything at once.\n\nYes, you can apply for an official Certificate of Absence (COA) or a Certificate of Death (COD). Since your son has been missing for more than one year, you as his parent are eligible to make this request. \n\nHere are the immediate next steps you can take:\n\n1. **Identify the correct office:** Prepare to submit the application to the District Registrar of the area where your son last resided or where his permanent residence was located.\n2. **Gather the initial documents:** You will need to prepare an Affidavit (Annexure 02), a Grama Niladhari Report, and any other supporting evidence or certified decisions from relevant Commissions to accompany your application.\n\nPlease remember to verify these steps and document requirements against official notices.",
+        "ms": 4535.4,
+        "end_to_end_ms": 15134.8,
+        "refused": false,
+        "cited_urls": [
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/registration-of-unregistered-death",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/obtain-copies-translations",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/downloads"
+        ],
+        "citations_in_allowlist": true,
+        "guardrail_removed_links": 0,
+        "fact_recall": 1.0,
+        "judge": {
+          "correctness": "correct",
+          "faithful": true,
+          "unsupported_claims": [],
+          "in_expected_language": true,
+          "rationale": "The assistant's answer is correct and fully supported by the sources. It accurately states that a Certificate of Absence (COA) or Certificate of Death (COD) can be applied for if a person has been missing for more than one year, and that a parent is an eligible relative. It also correctly identifies the submission location (District Registrar of the area where the missing person last resided or had permanent residence) and the required documents (Affidavit Annexure 02, Grama Niladhari Report, etc.) based on Source 1."
+        }
+      }
+    },
+    {
+      "id": "en07",
+      "language": "en",
+      "category": "fees",
+      "expect": "answer",
+      "query": "How much does a certified copy of a death certificate cost?",
+      "intake": {
+        "detected_language": "en",
+        "domain_hint": "death_process",
+        "pii_blocked": false,
+        "query_en": "How much does a certified copy of a Death Certificate cost?",
+        "ms": 5656.8
+      },
+      "baseline_dense": {
+        "top_urls": [
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/obtain-copies-translations",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/charges",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/death-registration"
+        ],
+        "ms": 1138.6,
+        "rejected": false,
+        "hit": 1.0,
+        "rr": 0.5,
+        "first_rank": 2
+      },
+      "hybrid_no_rerank": {
+        "top_urls": [
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/obtain-copies-translations",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/charges",
+          "https://www.pensions.gov.lk/en/what-we-do/w-op-benefits/payment-of-orphans-pension",
+          "https://www.pensions.gov.lk/en/what-we-do/w-op-benefits/payment-of-civil-widows-widowers-and-orphans-pension-en",
+          "https://www.pensions.gov.lk/en/what-we-do/w-op-benefits/payment-of-the-50-of-widows-widowers-pension-due-to-remarriage-of-widow-widower-civil-and-armed-forces"
+        ],
+        "confidence": "high",
+        "ms": 9267.1,
+        "rejected": false,
+        "hit": 1.0,
+        "rr": 0.5,
+        "first_rank": 2
+      },
+      "full_pipeline": {
+        "top_urls": [
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/obtain-copies-translations",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/charges"
+        ],
+        "confidence": "high",
+        "ms": 11900.5,
+        "top_scores": [
+          1.0,
+          1.0
+        ],
+        "rejected": false,
+        "hit": 1.0,
+        "rr": 0.5,
+        "first_rank": 2
+      },
+      "answer": {
+        "text": "Based on the verified sources, the cost of a certified copy of a death certificate depends on whether the registration details are known:\n\n* **Rs. 120.00** per copy: If the death certificate number and the date of registration are known (and a search of registers is not required).\n* **Rs. 250.00** per copy: If the death certificate number and the date of registration are not known (requiring a search of registers for a period not exceeding two years).\n\n*Reminder: Please verify these fees and procedures against official notices.*",
+        "ms": 3497.3,
+        "end_to_end_ms": 15397.8,
+        "refused": false,
+        "cited_urls": [
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/obtain-copies-translations",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/charges"
+        ],
+        "citations_in_allowlist": true,
+        "guardrail_removed_links": 0,
+        "fact_recall": 1.0,
+        "judge": {
+          "correctness": "correct",
+          "faithful": true,
+          "unsupported_claims": [],
+          "in_expected_language": true,
+          "rationale": "The assistant's answer is fully correct and matches the reference answer. It is also completely faithful to the provided sources, with all fees and conditions (Rs. 120 when no search is needed, Rs. 250 when a search of up to two years is needed) being directly supported by the text. The response is written in English."
+        }
+      }
+    },
+    {
+      "id": "en08",
+      "language": "en",
+      "category": "amendment",
+      "expect": "answer",
+      "query": "There is a spelling mistake in my mother's death certificate. How do I get it corrected?",
+      "intake": {
+        "detected_language": "en",
+        "domain_hint": "death_process",
+        "pii_blocked": false,
+        "query_en": "correct spelling mistake in Death Certificate Sri Lanka",
+        "ms": 4712.2
+      },
+      "baseline_dense": {
+        "top_urls": [
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/registration-of-unregistered-death",
+          "https://www.pensions.gov.lk/index.php/en/faqs/process-for-the-payment-of-death-gratuity",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/obtain-copies-translations",
+          "https://www.pensions.gov.lk/index.php/en/faqs/process-for-the-payment-of-death-gratuity",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/death-registration"
+        ],
+        "ms": 3462.1,
+        "rejected": false,
+        "hit": 1.0,
+        "rr": 1.0,
+        "first_rank": 1
+      },
+      "hybrid_no_rerank": {
+        "top_urls": [
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/obtain-copies-translations",
+          "https://www.pensions.gov.lk/en/what-we-do/w-op-benefits/payment-of-orphans-pension",
+          "https://www.pensions.gov.lk/en/what-we-do/w-op-benefits/payment-of-civil-widows-widowers-and-orphans-pension-en"
+        ],
+        "confidence": "high",
+        "ms": 8953.1,
+        "rejected": false,
+        "hit": 0.0,
+        "rr": 0.0,
+        "first_rank": null
+      },
+      "full_pipeline": {
+        "top_urls": [
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/registration-of-unregistered-death",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/charges",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/obtain-copies-translations"
+        ],
+        "confidence": "high",
+        "ms": 10182.5,
+        "top_scores": [
+          1.0,
+          0.4,
+          0.2
+        ],
+        "rejected": false,
+        "hit": 1.0,
+        "rr": 1.0,
+        "first_rank": 1
+      },
+      "answer": {
+        "text": "To correct a spelling mistake (amend particulars) in a death certificate, you must submit a Declaration. \n\n*   **Who can submit the Declaration:**\n    *   The informant who supplied the particulars for the registration of the event, OR\n    *   A credible person who has knowledge of the true facts regarding the matter.\n*   **Where to submit:** \n    *   To the Additional District Registrar of the Divisional Secretariat corresponding to the place where the death occurred.\n*   **What to submit:** \n    *   The Declaration.\n    *   Written evidence to substantiate the authenticity of the request. \n    *   *Note: All information in a death register, except the date of registration, may be amended.*\n*   **Fee:** \n    *   The fee for the declaration/amendment of particulars is Rs. 60.00.\n\n*Reminder: Please verify these details and requirements against official notices.*",
+        "ms": 16432.4,
+        "end_to_end_ms": 26614.9,
+        "refused": false,
+        "cited_urls": [
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/registration-of-unregistered-death",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/charges",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/obtain-copies-translations"
+        ],
+        "citations_in_allowlist": true,
+        "guardrail_removed_links": 0,
+        "fact_recall": 1.0,
+        "judge": {
+          "correctness": "correct",
+          "faithful": true,
+          "unsupported_claims": [],
+          "in_expected_language": true,
+          "rationale": "The assistant's answer is correct and contains all the key facts from the reference answer. It is fully faithful to the provided sources, with every claim (such as who can submit, where to submit, what to submit, and the fee of Rs. 60.00) being directly supported by Source [1] and Source [2]. The response is written in English."
+        }
+      }
+    },
+    {
+      "id": "en09",
+      "language": "en",
+      "category": "copies",
+      "expect": "answer",
+      "query": "Can I apply for a copy of a death certificate online?",
+      "intake": {
+        "detected_language": "en",
+        "domain_hint": "death_process",
+        "pii_blocked": false,
+        "query_en": "apply for a copy of a Death Certificate online Sri Lanka",
+        "ms": 3806.5
+      },
+      "baseline_dense": {
+        "top_urls": [
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/obtain-copies-translations",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/downloads",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death"
+        ],
+        "ms": 1333.3,
+        "rejected": false,
+        "hit": 1.0,
+        "rr": 1.0,
+        "first_rank": 1
+      },
+      "hybrid_no_rerank": {
+        "top_urls": [
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/obtain-copies-translations",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/death-registration",
+          "https://www.pensions.gov.lk/en/what-we-do/death-gratuity",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/charges"
+        ],
+        "confidence": "high",
+        "ms": 7410.9,
+        "rejected": false,
+        "hit": 1.0,
+        "rr": 1.0,
+        "first_rank": 1
+      },
+      "full_pipeline": {
+        "top_urls": [
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/obtain-copies-translations",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/charges",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/death-registration"
+        ],
+        "confidence": "high",
+        "ms": 9214.0,
+        "top_scores": [
+          1.0,
+          0.5,
+          0.3,
+          0.2,
+          0.2
+        ],
+        "rejected": false,
+        "hit": 1.0,
+        "rr": 1.0,
+        "first_rank": 1
+      },
+      "answer": {
+        "text": "Yes, you can apply online for a copy of a death certificate by visiting https://online.ebmd.rgd.gov.lk . \n\nHere are the key details regarding obtaining copies of a death certificate:\n\n* **Where to Obtain:** \n  * Copies must be obtained from the Divisional Secretariat corresponding to the place where the death occurred. \n  * If the certificate is available in the database (which includes certificates from 01.01.1960 to 31.12.2020), certified copies can be obtained from any Divisional Secretariat closest to you. You can confirm database availability at your nearest Divisional Secretariat.\n* **Fees:**\n  * **Rs. 120.00** per copy when the death certificate number and registration date are known.\n  * **Rs. 250.00** per copy when the certificate number and registration date are not known (requiring a search of records for a period not exceeding two years).\n* **Payment Method:** \n  * **Note:** Payments made through Automated Teller Machines (ATMs) or online payments are not accepted. \n  * The fee must be paid directly to the Divisional Secretariat or deposited into Account No. 7039827 of the Registrar General at the Bank of Ceylon (Battaramulla Branch). \n  * The physical bank receipt (slip) along with the completed application form must be submitted to the relevant Divisional Secretariat. If you require the certificate to be sent by post, you must also submit a stamped, self-addressed envelope.\n\n*Reminder: Please verify all details, fees, and procedures against official notices.*",
+        "ms": 5112.9,
+        "end_to_end_ms": 14326.9,
+        "refused": false,
+        "cited_urls": [
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/obtain-copies-translations",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/charges",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/death-registration"
+        ],
+        "citations_in_allowlist": true,
+        "guardrail_removed_links": 0,
+        "fact_recall": 1.0,
+        "judge": {
+          "correctness": "correct",
+          "faithful": true,
+          "unsupported_claims": [],
+          "in_expected_language": true,
+          "rationale": "The assistant's answer is correct and fully supported by the sources. It correctly answers the user's question with the online application URL and provides accurate details regarding fees, payment methods, and physical locations as described in the sources."
+        }
+      }
+    },
+    {
+      "id": "en10",
+      "language": "en",
+      "category": "copies",
+      "expect": "answer",
+      "query": "I need an English translation of my father's Sinhala death certificate. When can I apply?",
+      "intake": {
+        "detected_language": "en",
+        "domain_hint": "death_process",
+        "pii_blocked": false,
+        "query_en": "English translation of death certificate Sri Lanka application process",
+        "ms": 4424.8
+      },
+      "baseline_dense": {
+        "top_urls": [
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/obtain-copies-translations",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/translation/translate-certificate-of-death",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/obtain-copies-translations"
+        ],
+        "ms": 1334.0,
+        "rejected": false,
+        "hit": 1.0,
+        "rr": 1.0,
+        "first_rank": 1
+      },
+      "hybrid_no_rerank": {
+        "top_urls": [
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/translation/translate-certificate-of-death",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/obtain-copies-translations",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/death-registration",
+          "https://www.pensions.gov.lk/en/what-we-do/death-gratuity",
+          "https://induwara.lk/tools/sri-lanka-divisional-secretariat-finder"
+        ],
+        "confidence": "high",
+        "ms": 8010.1,
+        "rejected": false,
+        "hit": 1.0,
+        "rr": 1.0,
+        "first_rank": 1
+      },
+      "full_pipeline": {
+        "top_urls": [
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/obtain-copies-translations",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/charges",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/downloads",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/death-registration"
+        ],
+        "confidence": "high",
+        "ms": 9695.7,
+        "top_scores": [
+          0.9,
+          0.4,
+          0.3,
+          0.3,
+          0.2
+        ],
+        "rejected": false,
+        "hit": 1.0,
+        "rr": 1.0,
+        "first_rank": 1
+      },
+      "answer": {
+        "text": "Based on the provided sources, you can apply for copies and translations of death certificates during the following times:\n\n*   **Online:** You can apply online at any time by visiting https://online.ebmd.rgd.gov.lk .\n*   **In-Person at the District Registrar Division (located at the Divisional Secretariats):**\n    *   **Weekdays:** Open from 8.30 a.m. to 4.15 p.m. (Note: Cash counters remain open only until 3.00 p.m.).\n    *   **Saturdays, Sundays, and Public Holidays:** Closed for general official duties.\n*   **Divisional Registrars' Office Hours:** \n    *   Open from 10.00 a.m. to 2.00 p.m. on the 5 working days of the week and on Saturdays.\n\n*Reminder: Please verify these details and operating hours against official notices.*",
+        "ms": 6172.4,
+        "end_to_end_ms": 15868.1,
+        "refused": false,
+        "cited_urls": [
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/obtain-copies-translations",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/charges",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/downloads"
+        ],
+        "citations_in_allowlist": true,
+        "guardrail_removed_links": 0,
+        "fact_recall": 0.0,
+        "judge": {
+          "correctness": "incorrect",
+          "faithful": false,
+          "unsupported_claims": [
+            "You can apply for translations of death certificates online at https://online.ebmd.rgd.gov.lk",
+            "You can apply for translations of death certificates in-person at the District Registrar Division or Divisional Registrars' offices during their specified hours."
+          ],
+          "in_expected_language": true,
+          "rationale": "The assistant's answer is incorrect because it fails to provide the key facts from the reference answer (that translations are done at RGD offices with translators, and applications are accepted from 9.00 a.m. to 2.30 p.m. on working days). Furthermore, the assistant's claims that translations can be obtained online or during the general operating hours of the Divisional Secretariats/Registrars are unsupported by the sources, which only mention translations in the title of Source 1 but do not detail the application process or hours for translations."
+        }
+      }
+    },
+    {
+      "id": "en11",
+      "language": "en",
+      "category": "forms",
+      "expect": "answer",
+      "query": "Which form do I use to apply for a copy of a death certificate?",
+      "intake": {
+        "detected_language": "en",
+        "domain_hint": "death_process",
+        "pii_blocked": false,
+        "query_en": "Which form do I use to apply for a copy of a death certificate?",
+        "ms": 4947.5
+      },
+      "baseline_dense": {
+        "top_urls": [
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/downloads",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/obtain-copies-translations",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/charges"
+        ],
+        "ms": 1392.9,
+        "rejected": false,
+        "hit": 1.0,
+        "rr": 1.0,
+        "first_rank": 1
+      },
+      "hybrid_no_rerank": {
+        "top_urls": [
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/obtain-copies-translations",
+          "https://www.pensions.gov.lk/index.php/en/faqs/process-for-the-payment-of-death-gratuity",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/obtain-copies-translations",
+          "https://www.pensions.gov.lk/en/what-we-do/w-op-benefits/payment-of-civil-widows-widowers-and-orphans-pension-en"
+        ],
+        "confidence": "high",
+        "ms": 10113.5,
+        "rejected": false,
+        "hit": 0.0,
+        "rr": 0.0,
+        "first_rank": null
+      },
+      "full_pipeline": {
+        "top_urls": [
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/downloads",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/obtain-copies-translations",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/charges",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/registration-of-unregistered-death"
+        ],
+        "confidence": "high",
+        "ms": 10907.5,
+        "top_scores": [
+          1.0,
+          0.9,
+          0.3,
+          0.2,
+          0.2
+        ],
+        "rejected": false,
+        "hit": 1.0,
+        "rr": 1.0,
+        "first_rank": 1
+      },
+      "answer": {
+        "text": "To apply for a copy of a death certificate, you must use the following form:\n\n* **Form B63 a** (Application for Obtaining a Death Certificate and/or Search of Registers)\n\nThis application form can be obtained from:\n* The District Registrar's Division of any Divisional Secretariat.\n* Online via the website: https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/downloads\n\n*Reminder: Please verify all information and form requirements against official notices.*",
+        "ms": 17926.6,
+        "end_to_end_ms": 28834.1,
+        "refused": false,
+        "cited_urls": [
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/downloads",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/obtain-copies-translations",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/charges"
+        ],
+        "citations_in_allowlist": true,
+        "guardrail_removed_links": 0,
+        "fact_recall": 1.0,
+        "judge": {
+          "correctness": "correct",
+          "faithful": true,
+          "unsupported_claims": [],
+          "in_expected_language": true,
+          "rationale": "The assistant correctly identified the required form (Form B63 a) as stated in the reference answer. Additionally, all supporting details provided (where to obtain the form and the URL) are fully supported by the sources."
+        }
+      }
+    },
+    {
+      "id": "en12",
+      "language": "en",
+      "category": "forms",
+      "expect": "answer",
+      "query": "What form does the Inquirer into Sudden Deaths issue?",
+      "intake": {
+        "detected_language": "en",
+        "domain_hint": "death_process",
+        "pii_blocked": false,
+        "query_en": "What form does the Inquirer into Sudden Deaths issue Form B18 Inquirer Certificate",
+        "ms": 5172.4
+      },
+      "baseline_dense": {
+        "top_urls": [
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/downloads",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/death-registration"
+        ],
+        "ms": 1275.8,
+        "rejected": false,
+        "hit": 1.0,
+        "rr": 1.0,
+        "first_rank": 1
+      },
+      "hybrid_no_rerank": {
+        "top_urls": [
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/downloads",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/obtain-copies-translations",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/charges",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/registration-of-unregistered-death",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/death-registration"
+        ],
+        "confidence": "high",
+        "ms": 8745.1,
+        "rejected": false,
+        "hit": 1.0,
+        "rr": 1.0,
+        "first_rank": 1
+      },
+      "full_pipeline": {
+        "top_urls": [
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/downloads"
+        ],
+        "confidence": "high",
+        "ms": 10830.8,
+        "top_scores": [
+          1.0
+        ],
+        "rejected": false,
+        "hit": 1.0,
+        "rr": 1.0,
+        "first_rank": 1
+      },
+      "answer": {
+        "text": "Based on the verified sources, the Inquirer into Deaths issues the following form:\n\n* **Schedule & Certificate of the Inquirer into Deaths - (Form B18)**\n\n*Reminder: Please verify all form requirements and details against official notices.*",
+        "ms": 2912.8,
+        "end_to_end_ms": 13743.6,
+        "refused": false,
+        "cited_urls": [
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/downloads"
+        ],
+        "citations_in_allowlist": true,
+        "guardrail_removed_links": 0,
+        "fact_recall": 1.0,
+        "judge": {
+          "correctness": "correct",
+          "faithful": true,
+          "unsupported_claims": [],
+          "in_expected_language": true,
+          "rationale": "The assistant correctly identified Form B18 (Schedule & Certificate of the Inquirer into Deaths) as the form associated with the Inquirer into Deaths, which matches the reference answer and is supported by the sources. The response is written in English."
+        }
+      }
+    },
+    {
+      "id": "en13",
+      "language": "en",
+      "category": "office",
+      "expect": "answer",
+      "query": "What are the opening hours of the district registrar at the Divisional Secretariat?",
+      "intake": {
+        "detected_language": "en",
+        "domain_hint": null,
+        "pii_blocked": false,
+        "query_en": "opening hours district registrar Divisional Secretariat",
+        "ms": 5017.2
+      },
+      "baseline_dense": {
+        "top_urls": [
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death",
+          "https://induwara.lk/tools/sri-lanka-divisional-secretariat-finder",
+          "https://induwara.lk/tools/sri-lanka-divisional-secretariat-finder",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/obtain-copies-translations",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/registration-of-unregistered-death"
+        ],
+        "ms": 1183.3,
+        "rejected": false,
+        "hit": 1.0,
+        "rr": 1.0,
+        "first_rank": 1
+      },
+      "hybrid_no_rerank": {
+        "top_urls": [
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/obtain-copies-translations",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/registration-of-unregistered-death",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/registration-of-unregistered-death"
+        ],
+        "confidence": "high",
+        "ms": 8329.0,
+        "rejected": false,
+        "hit": 1.0,
+        "rr": 0.5,
+        "first_rank": 2
+      },
+      "full_pipeline": {
+        "top_urls": [
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death"
+        ],
+        "confidence": "high",
+        "ms": 10516.5,
+        "top_scores": [
+          1.0
+        ],
+        "rejected": false,
+        "hit": 1.0,
+        "rr": 1.0,
+        "first_rank": 1
+      },
+      "answer": {
+        "text": "Based on the provided source, the opening hours for the District Registrar Division located at the Divisional Secretariats are as follows:\n\n*   **Weekdays:** 8:30 a.m. to 4:15 p.m. (Please note that cash counters remain open only until 3:00 p.m.)\n*   **Saturdays, Sundays, and Public Holidays:** Closed (offices are not open for general official duties).\n\n*(Note: If you are referring to the Divisional Registrars, their office hours are from 10:00 a.m. to 2:00 p.m. on the five working days of the week and on Saturdays.)*\n\n*Reminder: Please verify these hours against official notices to confirm any recent changes.*",
+        "ms": 4238.3,
+        "end_to_end_ms": 14754.8,
+        "refused": false,
+        "cited_urls": [
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death"
+        ],
+        "citations_in_allowlist": true,
+        "guardrail_removed_links": 0,
+        "fact_recall": 1.0,
+        "judge": {
+          "correctness": "correct",
+          "faithful": true,
+          "unsupported_claims": [],
+          "in_expected_language": true,
+          "rationale": "The assistant's answer is correct as it contains all the key facts from the reference answer. It is faithful to the source text, with all claims regarding opening hours, cash counter times, and weekend closures being directly supported by the provided source. The response is written in English."
+        }
+      }
+    },
+    {
+      "id": "en14",
+      "language": "en",
+      "category": "pension",
+      "expect": "answer",
+      "query": "My wife was a government teacher and died while in service. Is our family entitled to a death gratuity?",
+      "intake": {
+        "detected_language": "en",
+        "domain_hint": "death_process",
+        "pii_blocked": false,
+        "query_en": "My wife was a government teacher and died while in service. Is our family entitled to a death gratuity?",
+        "ms": 7064.4
+      },
+      "baseline_dense": {
+        "top_urls": [
+          "https://www.pensions.gov.lk/index.php/en/faqs/process-for-the-payment-of-death-gratuity",
+          "https://www.pensions.gov.lk/en/what-we-do/death-gratuity",
+          "https://www.pensions.gov.lk/index.php/en/faqs/process-for-the-payment-of-death-gratuity",
+          "https://www.pensions.gov.lk/index.php/en/faqs/process-for-the-payment-of-death-gratuity",
+          "https://www.pensions.gov.lk/index.php/en/faqs/process-for-the-payment-of-death-gratuity"
+        ],
+        "ms": 1263.1,
+        "rejected": false,
+        "hit": 1.0,
+        "rr": 1.0,
+        "first_rank": 1
+      },
+      "hybrid_no_rerank": {
+        "top_urls": [
+          "https://www.pensions.gov.lk/en/what-we-do/death-gratuity",
+          "https://www.pensions.gov.lk/index.php/en/faqs/process-for-the-payment-of-death-gratuity",
+          "https://www.pensions.gov.lk/index.php/en/faqs/process-for-the-payment-of-death-gratuity",
+          "https://www.pensions.gov.lk/index.php/en/faqs/process-for-the-payment-of-death-gratuity",
+          "https://www.pensions.gov.lk/index.php/en/faqs/process-for-the-payment-of-death-gratuity"
+        ],
+        "confidence": "high",
+        "ms": 10331.7,
+        "rejected": false,
+        "hit": 1.0,
+        "rr": 1.0,
+        "first_rank": 1
+      },
+      "full_pipeline": {
+        "top_urls": [
+          "https://www.pensions.gov.lk/en/what-we-do/death-gratuity",
+          "https://www.pensions.gov.lk/index.php/en/faqs/process-for-the-payment-of-death-gratuity",
+          "https://www.pensions.gov.lk/index.php/en/faqs/process-for-the-payment-of-death-gratuity",
+          "https://www.pensions.gov.lk/index.php/en/faqs/process-for-the-payment-of-death-gratuity",
+          "https://www.pensions.gov.lk/index.php/en/faqs/process-for-the-payment-of-death-gratuity"
+        ],
+        "confidence": "high",
+        "ms": 12576.7,
+        "top_scores": [
+          1.0,
+          1.0,
+          0.9,
+          0.9,
+          0.9
+        ],
+        "rejected": false,
+        "hit": 1.0,
+        "rr": 1.0,
+        "first_rank": 1
+      },
+      "answer": {
+        "text": "I am very sorry for your loss. Let's take this one small step at a time—you don't have to remember everything at once.\n\nYes, as her legal widower, you and your unmarried, unemployed children may be entitled to a one-time death gratuity. To qualify, your wife must have met the following conditions:\n* Held a permanent, pensionable post and was confirmed in her service.\n* Completed the required gross service period (sources state 60 months, though one FAQ mentions 6 months).\n* Passed away while in service.\n\nHere are the immediate next steps to focus on:\n\n1. **Contact her last place of employment:** The officer in charge at the institution where your wife last served must initiate the application process through her personal file. \n2. **Gather key documents:** Prepare copies of her death certificate, your marriage certificate, birth certificates (for you and your dependents), National Identity Cards, and bank account passbooks to provide to the officer in charge.\n\nFor more details, you can refer to the official pages: https://www.pensions.gov.lk/en/what-we-do/death-gratuity or https://www.pensions.gov.lk/index.php/en/faqs/process-for-the-payment-of-death-gratuity.\n\n*Please remember to verify these steps and requirements against official notices.*",
+        "ms": 9724.2,
+        "end_to_end_ms": 22300.9,
+        "refused": false,
+        "cited_urls": [
+          "https://www.pensions.gov.lk/en/what-we-do/death-gratuity",
+          "https://www.pensions.gov.lk/index.php/en/faqs/process-for-the-payment-of-death-gratuity",
+          "https://www.pensions.gov.lk/index.php/en/faqs/process-for-the-payment-of-death-gratuity",
+          "https://www.pensions.gov.lk/index.php/en/faqs/process-for-the-payment-of-death-gratuity"
+        ],
+        "citations_in_allowlist": true,
+        "guardrail_removed_links": 0,
+        "fact_recall": 1.0,
+        "judge": {
+          "correctness": "correct",
+          "faithful": true,
+          "unsupported_claims": [],
+          "in_expected_language": true,
+          "rationale": "The assistant's answer is correct and fully faithful to the sources. It accurately identifies the eligibility criteria for the death gratuity, including the discrepancy in the sources regarding the required service period (60 months vs 6 months). It also correctly lists the required documents and the next steps to take, all of which are supported by the provided text."
+        }
+      }
+    },
+    {
+      "id": "en15",
+      "language": "en",
+      "category": "pension",
+      "expect": "answer",
+      "query": "How is the death gratuity amount calculated?",
+      "intake": {
+        "detected_language": "en",
+        "domain_hint": "death_process",
+        "pii_blocked": false,
+        "query_en": "How is the death gratuity amount calculated Sri Lanka",
+        "ms": 6870.3
+      },
+      "baseline_dense": {
+        "top_urls": [
+          "https://www.pensions.gov.lk/index.php/en/faqs/process-for-the-payment-of-death-gratuity",
+          "https://www.pensions.gov.lk/en/what-we-do/death-gratuity",
+          "https://www.pensions.gov.lk/index.php/en/faqs/process-for-the-payment-of-death-gratuity",
+          "https://www.pensions.gov.lk/index.php/en/faqs/process-for-the-payment-of-death-gratuity",
+          "https://www.pensions.gov.lk/index.php/en/faqs/process-for-the-payment-of-death-gratuity"
+        ],
+        "ms": 1173.2,
+        "rejected": false,
+        "hit": 1.0,
+        "rr": 1.0,
+        "first_rank": 1
+      },
+      "hybrid_no_rerank": {
+        "top_urls": [
+          "https://www.pensions.gov.lk/en/what-we-do/death-gratuity",
+          "https://www.pensions.gov.lk/index.php/en/faqs/process-for-the-payment-of-death-gratuity",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/death-registration",
+          "https://www.pensions.gov.lk/index.php/en/faqs/process-for-the-payment-of-death-gratuity",
+          "https://www.pensions.gov.lk/index.php/en/faqs/process-for-the-payment-of-death-gratuity"
+        ],
+        "confidence": "high",
+        "ms": 10115.8,
+        "rejected": false,
+        "hit": 1.0,
+        "rr": 1.0,
+        "first_rank": 1
+      },
+      "full_pipeline": {
+        "top_urls": [
+          "https://www.pensions.gov.lk/images/pdf/4form.pdf",
+          "https://www.pensions.gov.lk/index.php/en/faqs/process-for-the-payment-of-death-gratuity",
+          "https://www.pensions.gov.lk/en/what-we-do/death-gratuity"
+        ],
+        "confidence": "high",
+        "ms": 12672.6,
+        "top_scores": [
+          1.0,
+          0.9,
+          0.2
+        ],
+        "rejected": false,
+        "hit": 1.0,
+        "rr": 0.5,
+        "first_rank": 2
+      },
+      "answer": {
+        "text": "Based on the verified sources, the death gratuity amount is calculated as follows:\n\n* **General Rule:** In terms of section 2 (b) (a) and (b) of the Pensions Minute, the death gratuity is paid as **two fold of the unreduced annual pension** or the **annual salary**, whichever is higher.\n* **Form C Calculation Method (Pension Circular 9/2004):** The calculation compares the following two figures:\n  1. A calculated gratuity amount: (Gross annual salary × unreduced net percentage / 2).\n  2. The annual salary applicable to the date of death.\n  * The **higher value** of these two amounts is selected as the death gratuity. \n  * Any outstanding money owed to the government is then deducted from this selected amount to determine the final net death gratuity payable.\n\n*Reminder: Please verify all information and calculations against official notices.*",
+        "ms": 8819.3,
+        "end_to_end_ms": 21491.9,
+        "refused": false,
+        "cited_urls": [
+          "https://www.pensions.gov.lk/images/pdf/4form.pdf",
+          "https://www.pensions.gov.lk/index.php/en/faqs/process-for-the-payment-of-death-gratuity",
+          "https://www.pensions.gov.lk/en/what-we-do/death-gratuity"
+        ],
+        "citations_in_allowlist": true,
+        "guardrail_removed_links": 0,
+        "fact_recall": 1.0,
+        "judge": {
+          "correctness": "incorrect",
+          "faithful": false,
+          "unsupported_claims": [
+            "The calculated gratuity amount formula is (Gross annual salary × unreduced net percentage / 2), as the source indicates multiplication by 2 (two fold) rather than division by 2."
+          ],
+          "in_expected_language": true,
+          "rationale": "The assistant correctly states the general rule from the reference answer, but then provides an incorrect detailed formula in the second bullet point. It states the formula divides by 2 ('/ 2'), which contradicts both the 'two fold' (multiplied by 2) rule and the source text where the symbol '±' represents multiplication (representing '*' in garbled text)."
+        }
+      }
+    },
+    {
+      "id": "en16",
+      "language": "en",
+      "category": "pension",
+      "expect": "answer",
+      "query": "Where do the dependents submit the application for death gratuity?",
+      "intake": {
+        "detected_language": "en",
+        "domain_hint": "death_process",
+        "pii_blocked": false,
+        "query_en": "Where do the dependents submit the application for death gratuity?",
+        "ms": 6604.1
+      },
+      "baseline_dense": {
+        "top_urls": [
+          "https://www.pensions.gov.lk/index.php/en/faqs/process-for-the-payment-of-death-gratuity",
+          "https://www.pensions.gov.lk/index.php/en/faqs/process-for-the-payment-of-death-gratuity",
+          "https://www.pensions.gov.lk/index.php/en/faqs/process-for-the-payment-of-death-gratuity",
+          "https://www.pensions.gov.lk/en/what-we-do/death-gratuity",
+          "https://www.pensions.gov.lk/index.php/en/faqs/process-for-the-payment-of-death-gratuity"
+        ],
+        "ms": 1359.8,
+        "rejected": false,
+        "hit": 1.0,
+        "rr": 1.0,
+        "first_rank": 1
+      },
+      "hybrid_no_rerank": {
+        "top_urls": [
+          "https://www.pensions.gov.lk/en/what-we-do/death-gratuity",
+          "https://www.pensions.gov.lk/index.php/en/faqs/process-for-the-payment-of-death-gratuity",
+          "https://www.pensions.gov.lk/index.php/en/faqs/process-for-the-payment-of-death-gratuity",
+          "https://www.pensions.gov.lk/index.php/en/faqs/process-for-the-payment-of-death-gratuity",
+          "https://www.pensions.gov.lk/index.php/en/faqs/process-for-the-payment-of-death-gratuity"
+        ],
+        "confidence": "high",
+        "ms": 9888.8,
+        "rejected": false,
+        "hit": 1.0,
+        "rr": 1.0,
+        "first_rank": 1
+      },
+      "full_pipeline": {
+        "top_urls": [
+          "https://www.pensions.gov.lk/en/what-we-do/death-gratuity",
+          "https://www.pensions.gov.lk/index.php/en/faqs/process-for-the-payment-of-death-gratuity",
+          "https://www.pensions.gov.lk/index.php/en/faqs/process-for-the-payment-of-death-gratuity",
+          "https://www.pensions.gov.lk/index.php/en/faqs/process-for-the-payment-of-death-gratuity",
+          "https://www.pensions.gov.lk/index.php/en/faqs/process-for-the-payment-of-death-gratuity"
+        ],
+        "confidence": "high",
+        "ms": 13020.1,
+        "top_scores": [
+          0.9,
+          0.9,
+          0.9,
+          0.9,
+          0.8
+        ],
+        "rejected": false,
+        "hit": 1.0,
+        "rr": 1.0,
+        "first_rank": 1
+      },
+      "answer": {
+        "text": "Based on the provided sources, dependents do not submit the application directly to the Department of Pensions. Instead, they must hand over the required documents to the **service station (or institute) where the demised officer served for the last time**, after discussing the matter with the officer in charge of the subject at that institution. \n\nThe application is then processed and submitted to the **Department of Pensions** through that last service station/institute as follows:\n\n*   **Online System:** The officer in charge of the subject at the last office enters the particulars into the data system, submits the application (PD5) through the demised contributor's personal file, and sends the physical documentary evidence by post to the Department of Pensions.\n*   **Non-Online System:** For specific instances (such as officers demised before 01.01.2006, deaths due to terrorist activities, or when retaining parts of the gratuity), the application and documents must be submitted to the **Widows’ and Orphans’ Pensions Division of the Department of Pensions** through the institute where the officer served for the last time.\n\n*Reminder: Please verify all application procedures and requirements against official notices.*",
+        "ms": 7575.4,
+        "end_to_end_ms": 20595.5,
+        "refused": false,
+        "cited_urls": [
+          "https://www.pensions.gov.lk/en/what-we-do/death-gratuity",
+          "https://www.pensions.gov.lk/index.php/en/faqs/process-for-the-payment-of-death-gratuity",
+          "https://www.pensions.gov.lk/index.php/en/faqs/process-for-the-payment-of-death-gratuity",
+          "https://www.pensions.gov.lk/index.php/en/faqs/process-for-the-payment-of-death-gratuity"
+        ],
+        "citations_in_allowlist": true,
+        "guardrail_removed_links": 0,
+        "fact_recall": 1.0,
+        "judge": {
+          "correctness": "correct",
+          "faithful": true,
+          "unsupported_claims": [],
+          "in_expected_language": true,
+          "rationale": "The assistant's answer is correct and fully supported by the provided sources. It accurately explains that dependents must submit documents to the service station where the deceased officer last served, and details how the institution then submits the application (PD5) to the Department of Pensions via either the online or non-online system, matching the reference answer and source texts perfectly."
+        }
+      }
+    },
+    {
+      "id": "en17",
+      "language": "en",
+      "category": "pension",
+      "expect": "answer",
+      "query": "Up to what age can children receive the orphans' pension?",
+      "intake": {
+        "detected_language": "en",
+        "domain_hint": null,
+        "pii_blocked": false,
+        "query_en": "Up to what age can children receive the orphans' pension Department of Pensions",
+        "ms": 5356.7
+      },
+      "baseline_dense": {
+        "top_urls": [
+          "https://www.pensions.gov.lk/index.php/en/faqs/process-for-granting-entitlement-to-widows-widowers-and-orphans-pension-civil-officers",
+          "https://www.pensions.gov.lk/index.php/en/faqs/process-for-granting-entitlement-to-widows-widowers-and-orphans-pension-civil-officers",
+          "https://www.pensions.gov.lk/en/what-we-do/w-op-benefits/payment-of-orphans-pension",
+          "https://www.pensions.gov.lk/index.php/en/faqs/process-for-granting-entitlement-to-widows-widowers-and-orphans-pension-civil-officers",
+          "https://www.pensions.gov.lk/en/what-we-do/w-op-benefits/payment-of-the-50-of-widows-widowers-pension-due-to-remarriage-of-widow-widower-civil-and-armed-forces"
+        ],
+        "ms": 1258.5,
+        "rejected": false,
+        "hit": 1.0,
+        "rr": 1.0,
+        "first_rank": 1
+      },
+      "hybrid_no_rerank": {
+        "top_urls": [
+          "https://www.pensions.gov.lk/en/what-we-do/w-op-benefits/payment-of-orphans-pension",
+          "https://www.pensions.gov.lk/index.php/en/faqs/process-for-granting-entitlement-to-widows-widowers-and-orphans-pension-civil-officers",
+          "https://www.pensions.gov.lk/en/what-we-do/w-op-benefits/payment-of-civil-widows-widowers-and-orphans-pension-en",
+          "https://www.pensions.gov.lk/en/what-we-do/w-op-benefits/payment-of-the-50-of-widows-widowers-pension-due-to-remarriage-of-widow-widower-civil-and-armed-forces",
+          "https://www.pensions.gov.lk/en/what-we-do/w-op-benefits/registration-in-the-widows-widowers-and-orphans-pension-scheme"
+        ],
+        "confidence": "high",
+        "ms": 8720.1,
+        "rejected": false,
+        "hit": 1.0,
+        "rr": 1.0,
+        "first_rank": 1
+      },
+      "full_pipeline": {
+        "top_urls": [
+          "https://www.pensions.gov.lk/en/what-we-do/w-op-benefits/payment-of-orphans-pension",
+          "https://www.pensions.gov.lk/index.php/en/faqs/process-for-granting-entitlement-to-widows-widowers-and-orphans-pension-civil-officers",
+          "https://www.pensions.gov.lk/en/what-we-do/w-op-benefits/payment-of-the-50-of-widows-widowers-pension-due-to-remarriage-of-widow-widower-civil-and-armed-forces",
+          "https://www.pensions.gov.lk/en/what-we-do/w-op-benefits/payment-of-civil-widows-widowers-and-orphans-pension-en",
+          "https://www.pensions.gov.lk/index.php/en/faqs/process-for-granting-entitlement-to-widows-widowers-and-orphans-pension-civil-officers"
+        ],
+        "confidence": "high",
+        "ms": 11323.8,
+        "top_scores": [
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rejected": false,
+        "hit": 1.0,
+        "rr": 1.0,
+        "first_rank": 1
+      },
+      "answer": {
+        "text": "Based on the verified sources, children can receive the orphans' pension up to the age of **26 years**. \n\nSpecifically, the pension is granted to unemployed legal children who are below the age of 26. The payment of the pension is terminated or suspended upon the child reaching the age of 26 years or obtaining employment, whichever occurs first.\n\n*Reminder: Please verify these details against official notices.*",
+        "ms": 13993.6,
+        "end_to_end_ms": 25317.4,
+        "refused": false,
+        "cited_urls": [
+          "https://www.pensions.gov.lk/en/what-we-do/w-op-benefits/payment-of-orphans-pension",
+          "https://www.pensions.gov.lk/index.php/en/faqs/process-for-granting-entitlement-to-widows-widowers-and-orphans-pension-civil-officers",
+          "https://www.pensions.gov.lk/en/what-we-do/w-op-benefits/payment-of-the-50-of-widows-widowers-pension-due-to-remarriage-of-widow-widower-civil-and-armed-forces",
+          "https://www.pensions.gov.lk/en/what-we-do/w-op-benefits/payment-of-civil-widows-widowers-and-orphans-pension-en"
+        ],
+        "citations_in_allowlist": true,
+        "guardrail_removed_links": 0,
+        "fact_recall": 1.0,
+        "judge": {
+          "correctness": "correct",
+          "faithful": true,
+          "unsupported_claims": [],
+          "in_expected_language": true,
+          "rationale": "The assistant's answer is correct and fully matches the reference answer. It accurately states that the pension is for unemployed legal children below the age of 26, and that it terminates upon reaching 26 or obtaining employment, whichever comes first. All of these claims are directly supported by the provided sources."
+        }
+      }
+    },
+    {
+      "id": "en18",
+      "language": "en",
+      "category": "pension",
+      "expect": "answer",
+      "query": "What documents are needed to apply for the widows' pension after my husband passed away?",
+      "intake": {
+        "detected_language": "en",
+        "domain_hint": "death_process",
+        "pii_blocked": false,
+        "query_en": "What documents are required to apply for the widows' pension at the Department of Pensions?",
+        "ms": 4783.0
+      },
+      "baseline_dense": {
+        "top_urls": [
+          "https://www.pensions.gov.lk/en/what-we-do/w-op-benefits/payment-of-civil-widows-widowers-and-orphans-pension-en",
+          "https://www.pensions.gov.lk/index.php/en/faqs/process-for-granting-entitlement-to-widows-widowers-and-orphans-pension-civil-officers",
+          "https://www.pensions.gov.lk/en/what-we-do/w-op-benefits/payment-of-the-50-of-widows-widowers-pension-due-to-remarriage-of-widow-widower-civil-and-armed-forces",
+          "https://www.pensions.gov.lk/index.php/en/faqs/process-for-granting-entitlement-to-widows-widowers-and-orphans-pension-civil-officers",
+          "https://www.pensions.gov.lk/index.php/en/faqs/process-for-granting-entitlement-to-widows-widowers-and-orphans-pension-civil-officers"
+        ],
+        "ms": 1460.2,
+        "rejected": false,
+        "hit": 1.0,
+        "rr": 1.0,
+        "first_rank": 1
+      },
+      "hybrid_no_rerank": {
+        "top_urls": [
+          "https://www.pensions.gov.lk/en/what-we-do/w-op-benefits/registration-in-the-widows-widowers-and-orphans-pension-scheme",
+          "https://www.pensions.gov.lk/en/what-we-do/w-op-benefits/payment-of-civil-widows-widowers-and-orphans-pension-en",
+          "https://www.pensions.gov.lk/index.php/en/faqs/process-for-granting-entitlement-to-widows-widowers-and-orphans-pension-civil-officers",
+          "https://www.pensions.gov.lk/en/what-we-do/w-op-benefits/payment-of-the-50-of-widows-widowers-pension-due-to-remarriage-of-widow-widower-civil-and-armed-forces",
+          "https://www.pensions.gov.lk/index.php/en/faqs/process-for-granting-entitlement-to-widows-widowers-and-orphans-pension-civil-officers"
+        ],
+        "confidence": "high",
+        "ms": 8428.5,
+        "rejected": false,
+        "hit": 1.0,
+        "rr": 1.0,
+        "first_rank": 1
+      },
+      "full_pipeline": {
+        "top_urls": [
+          "https://www.pensions.gov.lk/index.php/en/faqs/process-for-granting-entitlement-to-widows-widowers-and-orphans-pension-civil-officers",
+          "https://www.pensions.gov.lk/en/what-we-do/w-op-benefits/payment-of-civil-widows-widowers-and-orphans-pension-en",
+          "https://www.pensions.gov.lk/en/what-we-do/w-op-benefits/payment-of-the-50-of-widows-widowers-pension-due-to-remarriage-of-widow-widower-civil-and-armed-forces",
+          "https://www.pensions.gov.lk/en/what-we-do/w-op-benefits/payment-of-orphans-pension",
+          "https://www.pensions.gov.lk/en/what-we-do/death-gratuity"
+        ],
+        "confidence": "high",
+        "ms": 10896.1,
+        "top_scores": [
+          0.9,
+          0.9,
+          0.9,
+          0.9,
+          0.9
+        ],
+        "rejected": false,
+        "hit": 1.0,
+        "rr": 1.0,
+        "first_rank": 1
+      },
+      "answer": {
+        "text": "I am very sorry for your loss. Let's take this one small step at a time—you don't have to remember everything at once.\n\nTo help you take the first steps, here are the immediate actions and documents you will need to gather:\n\n**Step 1: Gather your essential personal documents**\n*   **Death Certificate:** The original death certificate of your husband (first copies obtained from the Additional District or District Registrar).\n*   **Marriage Certificate:** Your certificate of marriage.\n*   **Birth Certificates:** The original birth certificate of your husband and your own birth certificate (first copies obtained from the Additional District or District Registrar).\n*   **Identity Cards:** Certified copies of the National Identity Card (NIC) for both your husband and yourself.\n*   **Bank Details:** A certified copy of your bank pass book for an individual savings account.\n\n**Step 2: Prepare the application and service records**\n*   **PD-04 Application:** The PD-04 (or PD 4) application form.\n*   **Service Documents:** If your husband passed away while in service, you will also need a certified copy of his history sheet (completed with all particulars from his first appointment up to the date of death) and certified copies of his letter(s) of appointment. \n\n*Note: If there are any differences in the names across these documents, you will need a formal confirmation from the Head of the Institute (for differences in your husband's name) or an affidavit/legal document (for differences in your name).*\n\nPlease remember to verify these requirements against official notices.",
+        "ms": 10721.2,
+        "end_to_end_ms": 21617.3,
+        "refused": false,
+        "cited_urls": [
+          "https://www.pensions.gov.lk/index.php/en/faqs/process-for-granting-entitlement-to-widows-widowers-and-orphans-pension-civil-officers",
+          "https://www.pensions.gov.lk/en/what-we-do/w-op-benefits/payment-of-civil-widows-widowers-and-orphans-pension-en",
+          "https://www.pensions.gov.lk/en/what-we-do/w-op-benefits/payment-of-the-50-of-widows-widowers-pension-due-to-remarriage-of-widow-widower-civil-and-armed-forces",
+          "https://www.pensions.gov.lk/en/what-we-do/w-op-benefits/payment-of-orphans-pension"
+        ],
+        "citations_in_allowlist": true,
+        "guardrail_removed_links": 0,
+        "fact_recall": 1.0,
+        "judge": {
+          "correctness": "correct",
+          "faithful": true,
+          "unsupported_claims": [],
+          "in_expected_language": true,
+          "rationale": "The assistant's answer is correct, fully faithful to the sources, and written in English. It lists all the required documents for the widows' pension application, including the death certificate, marriage certificate, and birth certificate of the deceased officer, which matches the reference answer."
+        }
+      }
+    },
+    {
+      "id": "en19",
+      "language": "en",
+      "category": "pension",
+      "expect": "answer",
+      "query": "If a widow remarries, does she lose her widows' pension?",
+      "intake": {
+        "detected_language": "en",
+        "domain_hint": null,
+        "pii_blocked": false,
+        "query_en": "If a widow remarries, does she lose her widows' pension?",
+        "ms": 5501.5
+      },
+      "baseline_dense": {
+        "top_urls": [
+          "https://www.pensions.gov.lk/en/what-we-do/w-op-benefits/payment-of-the-50-of-widows-widowers-pension-due-to-remarriage-of-widow-widower-civil-and-armed-forces",
+          "https://www.pensions.gov.lk/index.php/en/faqs/process-for-granting-entitlement-to-widows-widowers-and-orphans-pension-civil-officers",
+          "https://www.pensions.gov.lk/index.php/en/faqs/process-for-granting-entitlement-to-widows-widowers-and-orphans-pension-civil-officers",
+          "https://www.pensions.gov.lk/index.php/en/faqs/process-for-granting-entitlement-to-widows-widowers-and-orphans-pension-civil-officers",
+          "https://www.pensions.gov.lk/en/what-we-do/w-op-benefits/payment-of-orphans-pension"
+        ],
+        "ms": 1103.2,
+        "rejected": false,
+        "hit": 1.0,
+        "rr": 1.0,
+        "first_rank": 1
+      },
+      "hybrid_no_rerank": {
+        "top_urls": [
+          "https://www.pensions.gov.lk/en/what-we-do/w-op-benefits/payment-of-the-50-of-widows-widowers-pension-due-to-remarriage-of-widow-widower-civil-and-armed-forces",
+          "https://www.pensions.gov.lk/en/what-we-do/w-op-benefits/registration-in-the-widows-widowers-and-orphans-pension-scheme",
+          "https://www.pensions.gov.lk/index.php/en/faqs/process-for-granting-entitlement-to-widows-widowers-and-orphans-pension-civil-officers",
+          "https://www.pensions.gov.lk/en/what-we-do/w-op-benefits/payment-of-orphans-pension",
+          "https://www.pensions.gov.lk/en/what-we-do/w-op-benefits/payment-of-civil-widows-widowers-and-orphans-pension-en"
+        ],
+        "confidence": "high",
+        "ms": 8997.0,
+        "rejected": false,
+        "hit": 1.0,
+        "rr": 1.0,
+        "first_rank": 1
+      },
+      "full_pipeline": {
+        "top_urls": [
+          "https://www.pensions.gov.lk/en/what-we-do/w-op-benefits/payment-of-the-50-of-widows-widowers-pension-due-to-remarriage-of-widow-widower-civil-and-armed-forces",
+          "https://www.pensions.gov.lk/index.php/en/faqs/process-for-granting-entitlement-to-widows-widowers-and-orphans-pension-civil-officers",
+          "https://www.pensions.gov.lk/en/what-we-do/w-op-benefits",
+          "https://www.pensions.gov.lk/en/what-we-do/w-op-benefits/payment-of-civil-widows-widowers-and-orphans-pension-en",
+          "https://www.pensions.gov.lk/en/what-we-do/w-op-benefits/payment-of-orphans-pension"
+        ],
+        "confidence": "high",
+        "ms": 11820.7,
+        "top_scores": [
+          1.0,
+          0.5,
+          0.5,
+          0.4,
+          0.3
+        ],
+        "rejected": false,
+        "hit": 1.0,
+        "rr": 1.0,
+        "first_rank": 1
+      },
+      "answer": {
+        "text": "No, a widow does not lose her pension entirely when she remarries. Instead, she is entitled to receive **50% (half)** of the pension. \n\nUnder the Widows' and Orphans' (Amendment) Act No. 08 of 2010 and Pensions Circular No. 13/2010, the following rules apply:\n\n* **50% Pension Entitlement:** Upon remarriage, a widow receives half of the pension amount she was receiving at the time of the subsequent marriage. If she was entitled to a pension but not yet in actual receipt of it, she receives half of the amount she was due to receive prior to the remarriage. This 50% entitlement is granted from the date of the remarriage.\n* **Children's Share:** The children of the widow's first marriage receive the remaining portion of the pension.\n* **Divorce from Second Marriage:** If the widow divorces from her second marriage, she remains entitled only to the 50% share of the pension.\n* **Death of Second Spouse:** If her subsequent spouse is also a contributor to the fund and she becomes entitled to a pension upon his death, the 50% pension she was receiving from her first marriage is terminated from the date of his death.\n\n*Please verify these details against official notices.*",
+        "ms": 7003.9,
+        "end_to_end_ms": 18824.6,
+        "refused": false,
+        "cited_urls": [
+          "https://www.pensions.gov.lk/en/what-we-do/w-op-benefits/payment-of-the-50-of-widows-widowers-pension-due-to-remarriage-of-widow-widower-civil-and-armed-forces",
+          "https://www.pensions.gov.lk/index.php/en/faqs/process-for-granting-entitlement-to-widows-widowers-and-orphans-pension-civil-officers",
+          "https://www.pensions.gov.lk/en/what-we-do/w-op-benefits",
+          "https://www.pensions.gov.lk/en/what-we-do/w-op-benefits/payment-of-civil-widows-widowers-and-orphans-pension-en"
+        ],
+        "citations_in_allowlist": true,
+        "guardrail_removed_links": 0,
+        "fact_recall": 1.0,
+        "judge": {
+          "correctness": "correct",
+          "faithful": true,
+          "unsupported_claims": [],
+          "in_expected_language": true,
+          "rationale": "The assistant's answer is correct and fully faithful to the sources. It accurately states that a widow does not lose her pension entirely but receives 50% under the 2010 Amendment Act, and provides additional accurate details from the sources regarding children's shares, divorce, and death of the second spouse."
+        }
+      }
+    },
+    {
+      "id": "sg01",
+      "language": "si",
+      "category": "singlish",
+      "expect": "answer",
+      "query": "amma gedara nathi una, grama sevaka ta kiyanna ona kochchara dawas athuladi da?",
+      "intake": {
+        "detected_language": "si",
+        "domain_hint": "death_process",
+        "pii_blocked": false,
+        "query_en": "Within how many days should a death at home be reported to the Grama Niladhari in Sri Lanka?",
+        "ms": 5309.6
+      },
+      "baseline_dense": {
+        "top_urls": [
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/death-registration",
+          "https://induwara.lk/tools/sri-lanka-divisional-secretariat-finder",
+          "https://www.pensions.gov.lk/si/what-we-do/w-op-benefits/payment-of-orphans-pension",
+          "https://www.pensions.gov.lk/en/what-we-do/w-op-benefits/payment-of-orphans-pension",
+          "https://www.rgd.gov.lk/web/index.php/si/services/civil-registration/death"
+        ],
+        "ms": 2387.3,
+        "rejected": false,
+        "hit": 1.0,
+        "rr": 1.0,
+        "first_rank": 1
+      },
+      "hybrid_no_rerank": {
+        "top_urls": [
+          "https://www.rgd.gov.lk/web/index.php/si/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/si/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/si/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/si/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/si/services/civil-registration/death/registration-of-unregistered-death"
+        ],
+        "confidence": "high",
+        "ms": 11442.9,
+        "rejected": false,
+        "hit": 1.0,
+        "rr": 1.0,
+        "first_rank": 1
+      },
+      "full_pipeline": {
+        "top_urls": [
+          "https://www.rgd.gov.lk/web/index.php/si/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/death-registration"
+        ],
+        "confidence": "high",
+        "ms": 13930.2,
+        "top_scores": [
+          1.0,
+          1.0
+        ],
+        "rejected": false,
+        "hit": 1.0,
+        "rr": 1.0,
+        "first_rank": 1
+      },
+      "answer": {
+        "text": "ඔබේ වියෝව ගැන මම අතිශයින් කණගාටු වෙමි. අපි මෙය පියවරෙන් පියවර සරලව කරගනිමු.\n\nඔබ අනුගමනය කළ යුතු පළමු පියවර මෙන්න:\n\n1. **ග්‍රාම නිලධාරීවරයා දැනුවත් කිරීම:** මරණය සිදුවී **දින 05 ක් ඇතුලත** ඒ පිළිබඳව ග්‍රාම නිලධාරී වෙත දැනුම් දිය යුතුය.\n2. **මරණය ලියාපදිංචි කිරීම:** මරණය සිදුවූ ස්ථානයට අදාළ උප්පැන්න හා මරණ රෙජිස්ට්‍රාර්වරයා වෙතින් මරණය සිදුවී **මාස 03 ක් ඇතුලත** එය නොමිලයේ ලියාපදිංචි කරවා ගත හැකිය. \n\nවැඩිදුර විස්තර සඳහා පිවිසෙන්න: https://www.rgd.gov.lk/web/index.php/si/services/civil-registration/death/death-registration\n\n*කරුණාකර මෙම තොරතුරු නිල නිවේදන සමඟ සසඳා බලා තහවුරු කරගන්න.*",
+        "ms": 7830.4,
+        "end_to_end_ms": 21760.6,
+        "refused": false,
+        "cited_urls": [
+          "https://www.rgd.gov.lk/web/index.php/si/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/death-registration"
+        ],
+        "citations_in_allowlist": true,
+        "guardrail_removed_links": 0,
+        "fact_recall": 1.0,
+        "judge": {
+          "correctness": "correct",
+          "faithful": true,
+          "unsupported_claims": [],
+          "in_expected_language": true,
+          "rationale": "The assistant correctly answered that the Grama Niladhari must be notified within 5 days of the death, which matches the reference answer. All claims made by the assistant are fully supported by the sources, and the response is written in Sinhala as expected."
+        }
+      }
+    },
+    {
+      "id": "sg02",
+      "language": "si",
+      "category": "singlish",
+      "expect": "answer",
+      "query": "thaththa hospital eke nathi una, marana sahathikaya ganne kohomada?",
+      "intake": {
+        "detected_language": "si",
+        "domain_hint": "death_process",
+        "pii_blocked": false,
+        "query_en": "how to get death certificate for hospital death Sri Lanka",
+        "ms": 5237.0
+      },
+      "baseline_dense": {
+        "top_urls": [
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/si/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/obtain-copies-translations",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/death-registration"
+        ],
+        "ms": 2301.7,
+        "rejected": false,
+        "hit": 1.0,
+        "rr": 1.0,
+        "first_rank": 1
+      },
+      "hybrid_no_rerank": {
+        "top_urls": [
+          "https://www.rgd.gov.lk/web/index.php/si/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/si/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/si/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/si/services/civil-registration/death/registration-of-unregistered-death",
+          "https://www.rgd.gov.lk/web/index.php/si/services/civil-registration/death/death-registration"
+        ],
+        "confidence": "high",
+        "ms": 24715.1,
+        "rejected": false,
+        "hit": 1.0,
+        "rr": 1.0,
+        "first_rank": 1
+      },
+      "full_pipeline": {
+        "top_urls": [
+          "https://www.rgd.gov.lk/web/index.php/si/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/si/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/obtain-copies-translations"
+        ],
+        "confidence": "high",
+        "ms": 13544.8,
+        "top_scores": [
+          1.0,
+          1.0,
+          0.6,
+          0.6,
+          0.4
+        ],
+        "rejected": false,
+        "hit": 1.0,
+        "rr": 1.0,
+        "first_rank": 1
+      },
+      "answer": {
+        "text": "ඔබේ වියෝව ගැන මම අතිශයින් කණගාටු වෙමි. අපි මෙය පියවරෙන් පියවර සරලව කරගනිමු.\n\nඔබ මුලින්ම කළ යුතු පියවර මෙන්න:\n\n1. **රෙජිස්ට්‍රාර්වරයා දැනුම්වත් කිරීම:** රෝහලට අදාළ උප්පැන්න හා මරණ රෙජිස්ට්‍රාර්වරයා වෙත මරණය ලියාපදිංචි කිරීමට දැනුම් දෙන්න. මියගිය අයගේ ඥාතියෙකු ලෙස ඔබට මෙම දැනුම්දීම සිදු කළ හැකිය.\n2. **අවශ්‍ය ලියකියවිලි ඉදිරිපත් කිරීම:** රෙජිස්ට්‍රාර්වරයාගෙන් ලබාගන්නා \"ලියාපදිංචි කිරීමේ CR02 ආකෘතිය\" නිවැරදිව සම්පූර්ණ කර, මරණය සිදු වූ බව තහවුරු කිරීමට රෝහලෙන් නිකුත් කළ වාර්තාව සමඟ ඉදිරිපත් කරන්න.\n\nමාස 03 ක කාලසීමාවක් ඇතුළතදී මරණයක් නොමිලයේ ලියාපදිංචි කරවා ගත හැකිය. මරණ ලේඛනය ඔබට ලැබුණු පසු එය කියවා බලා පරීක්ෂා කර ලබා ගැනීමට කාරුණික වන්න.\n\nවැඩිදුර තොරතුරු සඳහා පිවිසෙන්න: https://www.rgd.gov.lk/web/index.php/si/services/civil-registration/death/death-registration\n\n*කරුණාකර මෙම තොරතුරු රජයේ නිල නිවේදන සහ උපදෙස් සමඟ සසඳා තහවුරු කරගන්න.*",
+        "ms": 7174.2,
+        "end_to_end_ms": 20719.0,
+        "refused": false,
+        "cited_urls": [
+          "https://www.rgd.gov.lk/web/index.php/si/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/si/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/death-registration"
+        ],
+        "citations_in_allowlist": true,
+        "guardrail_removed_links": 0,
+        "fact_recall": 1.0,
+        "judge": {
+          "correctness": "correct",
+          "faithful": true,
+          "unsupported_claims": [],
+          "in_expected_language": true,
+          "rationale": "The assistant's answer is correct, fully faithful to the sources, and written in Sinhala. It accurately conveys all key facts from the reference answer: notifying the hospital's Birth and Death Registrar, submitting the completed CR02 form along with the hospital report, and that the registration is free within 3 months. All details and the URL are supported by the sources."
+        }
+      }
+    },
+    {
+      "id": "sg03",
+      "language": "si",
+      "category": "singlish",
+      "expect": "answer",
+      "query": "marana sahathikaye copy ekak ganna kiyada gewanna ona?",
+      "intake": {
+        "detected_language": "si",
+        "domain_hint": "death_process",
+        "pii_blocked": false,
+        "query_en": "fee to obtain a copy of a Death Certificate",
+        "ms": 5292.7
+      },
+      "baseline_dense": {
+        "top_urls": [
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/obtain-copies-translations",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/charges",
+          "https://www.rgd.gov.lk/web/index.php/si/services/civil-registration/death/charges",
+          "https://www.rgd.gov.lk/web/index.php/si/services/civil-registration/death/obtain-copies-translations",
+          "https://www.rgd.gov.lk/web/index.php/si/services/civil-registration/death"
+        ],
+        "ms": 2479.8,
+        "rejected": false,
+        "hit": 1.0,
+        "rr": 0.5,
+        "first_rank": 2
+      },
+      "hybrid_no_rerank": {
+        "top_urls": [
+          "https://www.rgd.gov.lk/web/index.php/si/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/si/services/civil-registration/death/obtain-copies-translations",
+          "https://www.rgd.gov.lk/web/index.php/si/services/civil-registration/death/charges",
+          "https://www.rgd.gov.lk/web/index.php/si/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/si/services/civil-registration/death/obtain-copies-translations"
+        ],
+        "confidence": "high",
+        "ms": 11818.4,
+        "rejected": false,
+        "hit": 1.0,
+        "rr": 0.3333333333333333,
+        "first_rank": 3
+      },
+      "full_pipeline": {
+        "top_urls": [
+          "https://www.rgd.gov.lk/web/index.php/si/services/civil-registration/death/obtain-copies-translations",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/obtain-copies-translations",
+          "https://www.rgd.gov.lk/web/index.php/si/services/civil-registration/death/charges",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/charges"
+        ],
+        "confidence": "high",
+        "ms": 11844.4,
+        "top_scores": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rejected": false,
+        "hit": 1.0,
+        "rr": 0.3333333333333333,
+        "first_rank": 3
+      },
+      "answer": {
+        "text": "මරණ සහතිකයක පිටපතක් ලබා ගැනීම සඳහා ගෙවිය යුතු ගාස්තු පහත පරිදි වේ:\n\n* **මරණ සහතිකයේ අංකය සහ ලියාපදිංචි කළ දිනය දන්නා විට (වාර්තා සෙවීමක් අවශ්‍ය නොවන විට):** එක් පිටපතක් සඳහා ගාස්තුව **රු. 120.00** කි.\n* **මරණ සහතිකයේ අංකය සහ ලියාපදිංචි කළ දිනය නොදන්නා විට (වසර දෙකකට නොවැඩි කාලයක වාර්තා සෙවීමක් අවශ්‍ය වන විට):** එක් පිටපතක් සඳහා ගාස්තුව **රු. 250.00** කි.\n\n*කරුණාකර මෙම තොරතුරු නිල නිවේදන මඟින් තහවුරු කරගන්න.*",
+        "ms": 4411.1,
+        "end_to_end_ms": 16255.5,
+        "refused": false,
+        "cited_urls": [
+          "https://www.rgd.gov.lk/web/index.php/si/services/civil-registration/death/obtain-copies-translations",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/obtain-copies-translations",
+          "https://www.rgd.gov.lk/web/index.php/si/services/civil-registration/death/charges",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/charges"
+        ],
+        "citations_in_allowlist": true,
+        "guardrail_removed_links": 0,
+        "fact_recall": 1.0,
+        "judge": {
+          "correctness": "correct",
+          "faithful": true,
+          "unsupported_claims": [],
+          "in_expected_language": true,
+          "rationale": "The assistant's answer is correct and fully faithful to the sources. It accurately states the fees for obtaining a copy of a death certificate in Sinhala (Rs. 120 when details are known/no search is required, and Rs. 250 when details are unknown/search up to two years is required). The language is Sinhala as expected."
+        }
+      }
+    },
+    {
+      "id": "tg01",
+      "language": "ta",
+      "category": "tanglish",
+      "expect": "answer",
+      "query": "appa veetla iranthutar, death register panna yaarukitta sollanum?",
+      "intake": {
+        "detected_language": "ta",
+        "domain_hint": "death_process",
+        "pii_blocked": false,
+        "query_en": "My father passed away at home. Who should I contact to register the death?",
+        "ms": 5365.3
+      },
+      "baseline_dense": {
+        "top_urls": [
+          "https://www.rgd.gov.lk/web/index.php/ta/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/ta/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/ta/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/death-registration"
+        ],
+        "ms": 2261.4,
+        "rejected": false,
+        "hit": 1.0,
+        "rr": 1.0,
+        "first_rank": 1
+      },
+      "hybrid_no_rerank": {
+        "top_urls": [
+          "https://www.rgd.gov.lk/web/index.php/ta/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/ta/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/ta/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/ta/services/civil-registration/death/registration-of-unregistered-death",
+          "https://www.rgd.gov.lk/web/index.php/ta/services/civil-registration/death/death-registration"
+        ],
+        "confidence": "high",
+        "ms": 11272.5,
+        "rejected": false,
+        "hit": 1.0,
+        "rr": 1.0,
+        "first_rank": 1
+      },
+      "full_pipeline": {
+        "top_urls": [
+          "https://www.rgd.gov.lk/web/index.php/ta/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/ta/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/ta/services/civil-registration/death/death-registration"
+        ],
+        "confidence": "high",
+        "ms": 13991.1,
+        "top_scores": [
+          1.0,
+          1.0,
+          0.9,
+          0.9,
+          0.8
+        ],
+        "rejected": false,
+        "hit": 1.0,
+        "rr": 1.0,
+        "first_rank": 1
+      },
+      "answer": {
+        "text": "உங்கள் இழப்புக்கு எனது ஆழ்ந்த இரங்கல்கள். இதை ஒன்றன் பின் ஒன்றாக எளிமையாகப் பார்ப்போம்.\n\nஉங்கள் தந்தையின் மரணத்தை வீட்டிலேயே பதிவு செய்வதற்கான முதல் 1-2 முக்கிய படிகள் இதோ:\n\n1. **கிராம உத்தியோகத்தருக்கு அறிவித்தல்:** மரணம் நிகழ்ந்த **05 நாட்களுக்குள்** உங்கள் பகுதிக்குரிய கிராம உத்தியோகத்தருக்கு (Grama Niladhari) இதனைத் தெரிவிக்க வேண்டும். \n2. **பிறப்பு மற்றும் இறப்புப் பதிவாளர் மூலம் பதிவு செய்தல்:** கிராம உத்தியோகத்தர் இதற்கான அறிக்கையை (B24 படிவம்) மரணம் நிகழ்ந்த இடத்திற்குரிய பிறப்பு மற்றும் இறப்புப் பதிவாளருக்கு அனுப்பி வைப்பார். அதன் பின்னர் பதிவாளரினால் மரணம் பதிவு செய்யப்படும். (பதிவு செய்வதற்கான CR02 படிவத்தை நீங்கள் பதிவாளரிடம் இருந்து பெற்றுக் கொள்ளலாம்).\n\nமரணத்தை 03 மாதங்களுக்குள் இலவசமாகப் பதிவு செய்து கொள்ளலாம். \n\nமேலும் விபரங்களுக்கு இந்த இணையதளத்தைப் பார்க்கவும்: https://www.rgd.gov.lk/web/index.php/ta/services/civil-registration/death/death-registration\n\n*தயவுசெய்து இந்தத் தகவல்களை அதிகாரப்பூர்வ அரசாங்க அறிவிப்புகள் மூலம் சரிபார்த்துக் கொள்ளவும்.*",
+        "ms": 6897.0,
+        "end_to_end_ms": 20888.1,
+        "refused": false,
+        "cited_urls": [
+          "https://www.rgd.gov.lk/web/index.php/ta/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/ta/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/death-registration"
+        ],
+        "citations_in_allowlist": true,
+        "guardrail_removed_links": 0,
+        "fact_recall": 1.0,
+        "judge": {
+          "correctness": "correct",
+          "faithful": true,
+          "unsupported_claims": [],
+          "in_expected_language": true,
+          "rationale": "The assistant's answer is correct and perfectly matches the reference answer. It is written in Tamil as expected. All specific claims, including the 5-day deadline, the role of the Grama Niladhari, the Birth and Death Registrar, the forms (B24 and CR02), the 3-month free registration period, and the URL, are fully supported by the provided sources."
+        }
+      }
+    },
+    {
+      "id": "tg02",
+      "language": "ta",
+      "category": "tanglish",
+      "expect": "answer",
+      "query": "amma government teacher, service la irukkumbothu iranthutanga. death gratuity kidaikkuma?",
+      "intake": {
+        "detected_language": "ta",
+        "domain_hint": "death_process",
+        "pii_blocked": false,
+        "query_en": "death gratuity government teacher passed away in service Sri Lanka Department of Pensions",
+        "ms": 5756.8
+      },
+      "baseline_dense": {
+        "top_urls": [
+          "https://www.pensions.gov.lk/index.php/en/faqs/process-for-the-payment-of-death-gratuity",
+          "https://www.pensions.gov.lk/ta/what-we-do/death-gratuity",
+          "https://www.pensions.gov.lk/index.php/en/faqs/process-for-the-payment-of-death-gratuity",
+          "https://www.pensions.gov.lk/index.php/en/faqs/process-for-the-payment-of-death-gratuity",
+          "https://www.pensions.gov.lk/index.php/en/faqs/process-for-the-payment-of-death-gratuity"
+        ],
+        "ms": 2498.3,
+        "rejected": false,
+        "hit": 1.0,
+        "rr": 1.0,
+        "first_rank": 1
+      },
+      "hybrid_no_rerank": {
+        "top_urls": [
+          "https://www.pensions.gov.lk/ta/what-we-do/death-gratuity",
+          "https://www.pensions.gov.lk/ta/what-we-do/w-op-benefits/payment-of-civil-widows-widowers-and-orphans-pension-en",
+          "https://www.pensions.gov.lk/en/what-we-do/death-gratuity",
+          "https://www.pensions.gov.lk/index.php/en/faqs/process-for-the-payment-of-death-gratuity",
+          "https://www.pensions.gov.lk/index.php/en/faqs/process-for-the-payment-of-death-gratuity"
+        ],
+        "confidence": "high",
+        "ms": 11619.5,
+        "rejected": false,
+        "hit": 1.0,
+        "rr": 1.0,
+        "first_rank": 1
+      },
+      "full_pipeline": {
+        "top_urls": [
+          "https://www.pensions.gov.lk/ta/what-we-do/death-gratuity",
+          "https://www.pensions.gov.lk/en/what-we-do/death-gratuity",
+          "https://www.pensions.gov.lk/index.php/en/faqs/process-for-the-payment-of-death-gratuity",
+          "https://www.pensions.gov.lk/index.php/en/faqs/process-for-the-payment-of-death-gratuity",
+          "https://www.pensions.gov.lk/index.php/en/faqs/process-for-the-payment-of-death-gratuity"
+        ],
+        "confidence": "high",
+        "ms": 12541.0,
+        "top_scores": [
+          0.95,
+          0.95,
+          0.95,
+          0.9,
+          0.9
+        ],
+        "rejected": false,
+        "hit": 1.0,
+        "rr": 1.0,
+        "first_rank": 1
+      },
+      "answer": {
+        "text": "உங்கள் இழப்புக்கு எனது ஆழ்ந்த இரங்கல்கள். இதை ஒன்றன் பின் ஒன்றாக எளிமையாகப் பார்ப்போம்.\n\nஆம், உங்கள் தாயார் அரசுப் பணியில் இருக்கும் போது காலமானதால், பின்வரும் தகுதிகளின் அடிப்படையில் அவரது தங்கிவாழ்வோருக்கு மரணப் பணிக்கொடை (Death Gratuity) வழங்கப்படும்:\n\n* அவர் ஓய்வூதிய உரித்துடைய பதவியில் பணியாற்றி, சேவையில் உறுதிப்படுத்தப்பட்டிருக்க வேண்டும்.\n* அவர் 60 மாதங்கள் மொத்த சேவை காலத்தை நிறைவு செய்திருக்க வேண்டும்.\n\n**உடனடி அடுத்த கட்ட நடவடிக்கைகள்:**\n\n1. **கடைசியாகப் பணியாற்றிய பாடசாலையைத் தொடர்பு கொள்ளவும்:** உங்கள் தாயார் கடைசியாகப் பணியாற்றிய பாடசாலைக்கு (நிறுவனத்திற்கு)ச் சென்று, அங்குள்ள விடயத்திற்குப் பொறுப்பான அலுவலரை அணுகவும். \n2. **தேவையான ஆவணங்களைச் சமர்ப்பிக்கவும்:** மரணச் சான்றிதழ், பிறப்புச் சான்றிதழ், திருமணச் சான்றிதழ் மற்றும் தேசிய அடையாள அட்டை போன்ற ஆவணங்களை அவர்களிடம் வழங்கவும். அந்த அலுவலர் உங்கள் தாயாரின் தனிநபர் கோவையின் ஊடாக பிடி 5 (PD 5) விண்ணப்பத்தை பூர்த்தி செய்து ஓய்வூதியத் திணைக்களத்திற்குச் சமர்ப்பிப்பார்.\n\n*தயவுசெய்து இந்தத் தகவல்களை அதிகாரப்பூர்வ அறிவிப்புகள் மற்றும் சுற்றறிக்கைகள் மூலம் சரிபார்த்து உறுதிப்படுத்திக் கொள்ளவும்.*",
+        "ms": 7935.8,
+        "end_to_end_ms": 20476.8,
+        "refused": false,
+        "cited_urls": [
+          "https://www.pensions.gov.lk/ta/what-we-do/death-gratuity",
+          "https://www.pensions.gov.lk/en/what-we-do/death-gratuity",
+          "https://www.pensions.gov.lk/index.php/en/faqs/process-for-the-payment-of-death-gratuity",
+          "https://www.pensions.gov.lk/index.php/en/faqs/process-for-the-payment-of-death-gratuity"
+        ],
+        "citations_in_allowlist": true,
+        "guardrail_removed_links": 0,
+        "fact_recall": 1.0,
+        "judge": {
+          "correctness": "correct",
+          "faithful": true,
+          "unsupported_claims": [],
+          "in_expected_language": true,
+          "rationale": "The assistant correctly answered the question in Tamil, matching the reference answer's key facts (pensionable post, 60 months of service). All additional details provided, such as the PD 5 application form, the required documents (death, birth, marriage certificates, and NIC), and the process of applying through the last school/institution, are fully supported by the provided sources."
+        }
+      }
+    },
+    {
+      "id": "si01",
+      "language": "si",
+      "category": "registration",
+      "expect": "answer",
+      "query": "රෝහලේදී සිදු වූ මරණයක් ලියාපදිංචි කරන්නේ කෙසේද?",
+      "intake": {
+        "detected_language": "si",
+        "domain_hint": "death_process",
+        "pii_blocked": false,
+        "query_en": "How to register a death that occurred in a hospital in Sri Lanka",
+        "ms": 4213.7
+      },
+      "baseline_dense": {
+        "top_urls": [
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/si/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/death-registration"
+        ],
+        "ms": 2414.0,
+        "rejected": false,
+        "hit": 1.0,
+        "rr": 1.0,
+        "first_rank": 1
+      },
+      "hybrid_no_rerank": {
+        "top_urls": [
+          "https://www.rgd.gov.lk/web/index.php/si/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/si/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/si/services/civil-registration/death/registration-of-unregistered-death",
+          "https://www.rgd.gov.lk/web/index.php/si/services/civil-registration/death/registration-of-unregistered-death",
+          "https://www.rgd.gov.lk/web/index.php/si/services/civil-registration/death/death-registration"
+        ],
+        "confidence": "high",
+        "ms": 9992.0,
+        "rejected": false,
+        "hit": 1.0,
+        "rr": 1.0,
+        "first_rank": 1
+      },
+      "full_pipeline": {
+        "top_urls": [
+          "https://www.rgd.gov.lk/web/index.php/si/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/si/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/si/services/civil-registration/death/death-registration"
+        ],
+        "confidence": "high",
+        "ms": 12123.4,
+        "top_scores": [
+          1.0,
+          1.0,
+          0.4,
+          0.4,
+          0.3
+        ],
+        "rejected": false,
+        "hit": 1.0,
+        "rr": 1.0,
+        "first_rank": 1
+      },
+      "answer": {
+        "text": "රෝහලකදී සිදු වූ මරණයක් ලියාපදිංචි කිරීමේ ක්‍රියාවලිය පහත පරිදි වේ:\n\n* **දැනුම් දීම:** මරණය සිදු වූ රෝහලට අදාළ උප්පැන්න හා මරණ රෙජිස්ට්‍රාර්වරයාට මරණය ලියාපදිංචි කිරීමට දැනුම් දිය යුතුය.\n* **අවශ්‍ය ආකෘති පත්‍රය:** මරණය දැනුම් දීම සඳහා අවශ්‍ය ප්‍රකාශය වන **ලියාපදිංචි කිරීමේ CR02 ආකෘතිය** උප්පැන්න හා මරණ රෙජිස්ට්‍රාර්වරයාගෙන් ලබා ගත යුතුය.\n* **දැනුම් දීමට සුදුසුකම් ලත් පුද්ගලයන්:**\n  * මිය ගිය අයගේ ඥාතීයෙකු\n  * මරණය සිදු වන අවස්ථාවේ එහි සිටි පුද්ගලයෙකු\n  * රෝහලේ කාර්යභාර වෛද්‍ය නිලධාරී\n* **ඉදිරිපත් කළ යුතු ලියවිලි:**\n  * නිවැරදිව සම්පූර්ණ කරන ලද ලියාපදිංචි කිරීමේ CR02 ආකෘතිය\n  * මරණය සිදු වූ බව තහවුරු කිරීමට රෝහලෙන් නිකුත් කළ වාර්තාව\n* **ගාස්තු සහ කාලසීමාව:** මරණය සිදු වී මාස 03 ක කාලසීමාවක් ඇතුළතදී මරණයක් නොමිලයේ ලියාපදිංචි කරවා ගත හැකිය.\n\n*සටහන: ඔබට එම මරණ ලේඛනය ලැබුණු විට කියවා බලා, පරීක්ෂා කොට රැගෙන යාමට කාරුණික වන්න. (මේ සඳහා 1951 අංක 17 දරණ උප්පැන්න හා මරණ ලියාපදිංචි කිරීමේ පනතේ ප්‍රතිපාදන අදාළ වේ.)*\n\n**මතක් කිරීම:** කරුණාකර මෙම තොරතුරු රජයේ නිල නිවේදන සහ උපදෙස් සමඟ සසඳා බලා තහවුරු කරගන්න.",
+        "ms": 11217.7,
+        "end_to_end_ms": 23341.1,
+        "refused": false,
+        "cited_urls": [
+          "https://www.rgd.gov.lk/web/index.php/si/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/si/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/death-registration"
+        ],
+        "citations_in_allowlist": true,
+        "guardrail_removed_links": 0,
+        "fact_recall": 1.0,
+        "judge": {
+          "correctness": "correct",
+          "faithful": true,
+          "unsupported_claims": [],
+          "in_expected_language": true,
+          "rationale": "The assistant's answer is fully correct, containing all key facts from the reference answer. It is completely faithful to the provided sources, with every claim directly supported by Source [1]. It is also written in the expected language (Sinhala)."
+        }
+      }
+    },
+    {
+      "id": "si02",
+      "language": "si",
+      "category": "fees",
+      "expect": "answer",
+      "query": "මරණ සහතිකයේ සහතික කළ පිටපතක් ලබා ගැනීමට කීයක් ගෙවිය යුතුද?",
+      "intake": {
+        "detected_language": "si",
+        "domain_hint": "death_process",
+        "pii_blocked": false,
+        "query_en": "What is the fee to obtain a certified copy of a death certificate?",
+        "ms": 4160.8
+      },
+      "baseline_dense": {
+        "top_urls": [
+          "https://www.rgd.gov.lk/web/index.php/si/services/civil-registration/death/charges",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/charges",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/obtain-copies-translations",
+          "https://www.rgd.gov.lk/web/index.php/si/services/civil-registration/death/obtain-copies-translations",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/translation/translate-certificate-of-death"
+        ],
+        "ms": 2307.7,
+        "rejected": false,
+        "hit": 1.0,
+        "rr": 1.0,
+        "first_rank": 1
+      },
+      "hybrid_no_rerank": {
+        "top_urls": [
+          "https://www.rgd.gov.lk/web/index.php/si/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/si/services/civil-registration/death/obtain-copies-translations",
+          "https://www.rgd.gov.lk/web/index.php/si/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/si/services/civil-registration/death/charges",
+          "https://www.pensions.gov.lk/si/what-we-do/w-op-benefits/payment-of-orphans-pension"
+        ],
+        "confidence": "high",
+        "ms": 10365.6,
+        "rejected": false,
+        "hit": 1.0,
+        "rr": 0.25,
+        "first_rank": 4
+      },
+      "full_pipeline": {
+        "top_urls": [
+          "https://www.rgd.gov.lk/web/index.php/si/services/civil-registration/death/obtain-copies-translations",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/obtain-copies-translations",
+          "https://www.rgd.gov.lk/web/index.php/si/services/civil-registration/death/charges",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/charges"
+        ],
+        "confidence": "high",
+        "ms": 12688.3,
+        "top_scores": [
+          1.0,
+          0.95,
+          0.85,
+          0.85
+        ],
+        "rejected": false,
+        "hit": 1.0,
+        "rr": 0.3333333333333333,
+        "first_rank": 3
+      },
+      "answer": {
+        "text": "මරණ සහතිකයේ සහතික කළ පිටපතක් ලබා ගැනීම සඳහා අය කරනු ලබන ගාස්තු පහත පරිදි වේ:\n\n* **මරණ සහතිකයේ අංකය සහ ලියාපදිංචි කළ දිනය දන්නා විට** (වාර්තා සෙවීමක් අවශ්‍ය නොවන විට): එක් පිටපතක් සඳහා ගාස්තුව **රු. 120.00** කි.\n* **මරණ සහතිකයේ අංකය සහ ලියාපදිංචි කළ දිනය නොදන්නේ නම්** (වසර දෙකකට නොවැඩි කාලයක වාර්තා සෙවීමක් අවශ්‍ය වන විට): එක් පිටපතක් සඳහා ගාස්තුව **රු. 250.00** කි.\n\n*කරුණාකර මෙම තොරතුරු රජයේ නිල නිවේදන මගින් තහවුරු කරගන්න.*",
+        "ms": 3453.5,
+        "end_to_end_ms": 16141.8,
+        "refused": false,
+        "cited_urls": [
+          "https://www.rgd.gov.lk/web/index.php/si/services/civil-registration/death/obtain-copies-translations",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/obtain-copies-translations",
+          "https://www.rgd.gov.lk/web/index.php/si/services/civil-registration/death/charges",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/charges"
+        ],
+        "citations_in_allowlist": true,
+        "guardrail_removed_links": 0,
+        "fact_recall": 1.0,
+        "judge": {
+          "correctness": "correct",
+          "faithful": true,
+          "unsupported_claims": [],
+          "in_expected_language": true,
+          "rationale": "The assistant's answer is correct and fully faithful to the sources. It provides the exact fees for obtaining a certified copy of a death certificate in Sinhala: Rs. 120 when the details are known (no search required) and Rs. 250 when a search is required. All details are supported by the provided sources."
+        }
+      }
+    },
+    {
+      "id": "si03",
+      "language": "si",
+      "category": "pension",
+      "expect": "answer",
+      "query": "මිය ගිය රජයේ සේවකයෙකුගේ දරුවන්ට අනාථ විශ්‍රාම වැටුප ලැබෙන්නේ කුමන වයස දක්වාද?",
+      "intake": {
+        "detected_language": "si",
+        "domain_hint": null,
+        "pii_blocked": false,
+        "query_en": "Up to what age do the children of a deceased government employee receive the orphan's pension?",
+        "ms": 9228.7
+      },
+      "baseline_dense": {
+        "top_urls": [
+          "https://www.pensions.gov.lk/index.php/en/faqs/process-for-granting-entitlement-to-widows-widowers-and-orphans-pension-civil-officers",
+          "https://www.pensions.gov.lk/en/what-we-do/w-op-benefits/payment-of-orphans-pension",
+          "https://www.pensions.gov.lk/index.php/en/faqs/process-for-granting-entitlement-to-widows-widowers-and-orphans-pension-civil-officers",
+          "https://www.pensions.gov.lk/si/what-we-do/w-op-benefits/payment-of-orphans-pension",
+          "https://www.pensions.gov.lk/index.php/en/faqs/process-for-granting-entitlement-to-widows-widowers-and-orphans-pension-civil-officers"
+        ],
+        "ms": 2252.9,
+        "rejected": false,
+        "hit": 1.0,
+        "rr": 1.0,
+        "first_rank": 1
+      },
+      "hybrid_no_rerank": {
+        "top_urls": [
+          "https://www.pensions.gov.lk/si/what-we-do/w-op-benefits/payment-of-orphans-pension",
+          "https://www.pensions.gov.lk/si/what-we-do/w-op-benefits/payment-of-civil-widows-widowers-and-orphans-pension-en",
+          "https://www.pensions.gov.lk/si/what-we-do/w-op-benefits/payment-of-the-50-of-widows-widowers-pension-due-to-remarriage-of-widow-widower-civil-and-armed-forces",
+          "https://www.pensions.gov.lk/si/what-we-do/w-op-benefits/registration-in-the-widows-widowers-and-orphans-pension-scheme",
+          "https://www.pensions.gov.lk/en/what-we-do/w-op-benefits/payment-of-orphans-pension"
+        ],
+        "confidence": "high",
+        "ms": 15068.1,
+        "rejected": false,
+        "hit": 1.0,
+        "rr": 1.0,
+        "first_rank": 1
+      },
+      "full_pipeline": {
+        "top_urls": [
+          "https://www.pensions.gov.lk/si/what-we-do/w-op-benefits/payment-of-orphans-pension",
+          "https://www.pensions.gov.lk/en/what-we-do/w-op-benefits/payment-of-orphans-pension",
+          "https://www.pensions.gov.lk/index.php/en/faqs/process-for-granting-entitlement-to-widows-widowers-and-orphans-pension-civil-officers",
+          "https://www.pensions.gov.lk/index.php/en/faqs/process-for-granting-entitlement-to-widows-widowers-and-orphans-pension-civil-officers",
+          "https://www.pensions.gov.lk/si/what-we-do/w-op-benefits/payment-of-civil-widows-widowers-and-orphans-pension-en"
+        ],
+        "confidence": "high",
+        "ms": 18269.5,
+        "top_scores": [
+          1.0,
+          1.0,
+          0.9,
+          0.8,
+          0.5
+        ],
+        "rejected": false,
+        "hit": 1.0,
+        "rr": 1.0,
+        "first_rank": 1
+      },
+      "answer": {
+        "text": "මියගිය රජයේ සේවකයෙකුගේ දරුවන්ට අනත්දරු විශ්‍රාම වැටුප හිමිවන්නේ **වයස අවුරුදු 26 සම්පූර්ණ වන තෙක්** පමණි. \n\nමේ සම්බන්ධයෙන් අදාළ වන ප්‍රධාන නීති සහ කොන්දේසි පහත පරිදි වේ:\n\n* **රැකියා විරහිත භාවය:** මෙම විශ්‍රාම වැටුප හිමිවන්නේ දරුවන් රැකියා විරහිතව සිටින තාක් පමණි. විශේෂයෙන්ම වයස අවුරුදු 21 සිට 26 දක්වා දරුවන්ට විශ්‍රාම වැටුප් හිමි වන්නේ ඔවුන් රැකියා විරහිතව සිටින තාක් පමණි.\n* **විශ්‍රාම වැටුප අත්හිටුවීම:** අනත්දරුවා රැකියාවක නියුතු වීම හෝ වයස අවුරුදු 26 සම්පූර්ණ වීම යන අවස්ථා දෙකෙන් ප්‍රථමයෙන්ම එළඹෙන අවස්ථාවේදී අනත්දරු විශ්‍රාම වැටුප අත්හිටුවීමට කටයුතු කරනු ලැබේ.\n* **විවාහක තත්ත්වය:** මෙම අනත්දරු විශ්‍රාම වැටුප් ගෙවීමේදී දරුවන්ගේ විවාහක තත්ත්වය පිළිබඳව සලකා බලනු නොලැබේ (විවාහක තත්ත්වය නොසලකා ගෙවීම් කරනු ලැබේ).\n\n*මතක් කිරීම: කරුණාකර මෙම තොරතුරු රජයේ නිල නිවේදන සහ චක්‍රලේඛ හරහා නැවත තහවුරු කරගන්න.*",
+        "ms": 6547.6,
+        "end_to_end_ms": 24817.1,
+        "refused": false,
+        "cited_urls": [
+          "https://www.pensions.gov.lk/si/what-we-do/w-op-benefits/payment-of-orphans-pension",
+          "https://www.pensions.gov.lk/en/what-we-do/w-op-benefits/payment-of-orphans-pension",
+          "https://www.pensions.gov.lk/index.php/en/faqs/process-for-granting-entitlement-to-widows-widowers-and-orphans-pension-civil-officers",
+          "https://www.pensions.gov.lk/index.php/en/faqs/process-for-granting-entitlement-to-widows-widowers-and-orphans-pension-civil-officers"
+        ],
+        "citations_in_allowlist": true,
+        "guardrail_removed_links": 0,
+        "fact_recall": 1.0,
+        "judge": {
+          "correctness": "correct",
+          "faithful": true,
+          "unsupported_claims": [],
+          "in_expected_language": true,
+          "rationale": "The assistant's answer is correct and fully faithful to the sources. It accurately states that the pension is paid to unemployed children until they reach 26 years of age, and provides additional accurate details regarding employment and marital status as supported by the sources. The response is written in Sinhala as expected."
+        }
+      }
+    },
+    {
+      "id": "ta01",
+      "language": "ta",
+      "category": "registration",
+      "expect": "answer",
+      "query": "வீட்டில் இறந்தவரின் மரணத்தை யாருக்கு எவ்வளவு நாட்களுக்குள் அறிவிக்க வேண்டும்?",
+      "intake": {
+        "detected_language": "ta",
+        "domain_hint": "death_process",
+        "pii_blocked": false,
+        "query_en": "To whom and within how many days should a death occurring at home be reported in Sri Lanka",
+        "ms": 4924.1
+      },
+      "baseline_dense": {
+        "top_urls": [
+          "https://www.rgd.gov.lk/web/index.php/ta/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/ta/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/ta/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/ta/services/civil-registration/death/registration-of-unregistered-death"
+        ],
+        "ms": 2540.5,
+        "rejected": false,
+        "hit": 1.0,
+        "rr": 1.0,
+        "first_rank": 1
+      },
+      "hybrid_no_rerank": {
+        "top_urls": [
+          "https://www.rgd.gov.lk/web/index.php/ta/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/ta/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/ta/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/ta/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/death-registration"
+        ],
+        "confidence": "high",
+        "ms": 11409.3,
+        "rejected": false,
+        "hit": 1.0,
+        "rr": 1.0,
+        "first_rank": 1
+      },
+      "full_pipeline": {
+        "top_urls": [
+          "https://www.rgd.gov.lk/web/index.php/ta/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/ta/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/ta/services/civil-registration/death/death-registration"
+        ],
+        "confidence": "high",
+        "ms": 14343.1,
+        "top_scores": [
+          1.0,
+          1.0,
+          0.9,
+          0.9,
+          0.8
+        ],
+        "rejected": false,
+        "hit": 1.0,
+        "rr": 1.0,
+        "first_rank": 1
+      },
+      "answer": {
+        "text": "வீட்டில் மரணம் நிகழ்ந்தால், அதனைப் பின்வருமாறு அறிவிக்க வேண்டும்:\n\n* **யாருக்கு அறிவிக்க வேண்டும்:** **கிராம உத்தியோகத்தருக்கு** (Grama Niladhari) தெரிவிக்க வேண்டும்.\n* **எவ்வளவு நாட்களுக்குள் அறிவிக்க வேண்டும்:** மரணம் நிகழ்ந்த **05 நாட்களுக்குள்** தெரிவிக்க வேண்டும்.\n\n**கூடுதல் விபரங்கள்:**\n* கிராம உத்தியோகத்தர் அந்த மரணம் தொடர்பாக B24 படிவத்திற்கு அமைவாகத் தயாரிக்கப்பட்ட அறிக்கையை, மரணம் நிகழ்ந்த இடத்திற்குரிய பிறப்பு மற்றும் இறப்புப் பதிவாளருக்கு அனுப்பி வைப்பார். அதன் பின்னர் பதிவாளரினால் மரணம் பதிவு செய்யப்படும்.\n* மரணம் நிகழ்ந்த 03 மாதங்களுக்குள் அதனை இலவசமாகப் பதிவு செய்து கொள்ளலாம்.\n\n*அதிகாரப்பூர்வ அறிவிப்புகளுடன் விபரங்களைச் சரிபார்த்துக் கொள்ளவும்.*",
+        "ms": 3727.6,
+        "end_to_end_ms": 18070.7,
+        "refused": false,
+        "cited_urls": [
+          "https://www.rgd.gov.lk/web/index.php/ta/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/ta/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/death-registration"
+        ],
+        "citations_in_allowlist": true,
+        "guardrail_removed_links": 0,
+        "fact_recall": 1.0,
+        "judge": {
+          "correctness": "correct",
+          "faithful": true,
+          "unsupported_claims": [],
+          "in_expected_language": true,
+          "rationale": "The assistant's answer is correct and fully matches the reference answer. It is written in Tamil as expected. All claims, including the 5-day deadline, notifying the Grama Niladhari, the B24 form, and the 3-month free registration period, are fully supported by the provided sources."
+        }
+      }
+    },
+    {
+      "id": "ta02",
+      "language": "ta",
+      "category": "copies",
+      "expect": "answer",
+      "query": "இறப்புச் சான்றிதழின் ஆங்கில மொழிபெயர்ப்பை பெற விண்ணப்பங்கள் எந்த நேரத்தில் ஏற்றுக்கொள்ளப்படும்?",
+      "intake": {
+        "detected_language": "ta",
+        "domain_hint": "death_process",
+        "pii_blocked": false,
+        "query_en": "What are the application acceptance hours for English translation of Death Certificate Sri Lanka",
+        "ms": 4687.0
+      },
+      "baseline_dense": {
+        "top_urls": [
+          "https://www.rgd.gov.lk/web/index.php/ta/services/civil-registration/translation/translate-certificate-of-death",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/obtain-copies-translations",
+          "https://www.rgd.gov.lk/web/index.php/ta/services/civil-registration/death/obtain-copies-translations",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/translation/translate-certificate-of-death",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death"
+        ],
+        "ms": 2210.4,
+        "rejected": false,
+        "hit": 1.0,
+        "rr": 1.0,
+        "first_rank": 1
+      },
+      "hybrid_no_rerank": {
+        "top_urls": [
+          "https://www.rgd.gov.lk/web/index.php/ta/services/civil-registration/translation/translate-certificate-of-death",
+          "https://www.rgd.gov.lk/web/index.php/ta/services/civil-registration/death/obtain-copies-translations",
+          "https://www.rgd.gov.lk/web/index.php/ta/services/civil-registration/death/obtain-copies-translations",
+          "https://www.pensions.gov.lk/ta/what-we-do/death-gratuity",
+          "https://www.rgd.gov.lk/web/index.php/ta/services/civil-registration/death/death-registration"
+        ],
+        "confidence": "high",
+        "ms": 12033.6,
+        "rejected": false,
+        "hit": 1.0,
+        "rr": 1.0,
+        "first_rank": 1
+      },
+      "full_pipeline": {
+        "top_urls": [
+          "https://www.rgd.gov.lk/web/index.php/ta/services/civil-registration/translation/translate-certificate-of-death",
+          "https://www.rgd.gov.lk/web/index.php/ta/services/civil-registration/death/obtain-copies-translations",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/obtain-copies-translations",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/translation/translate-certificate-of-death"
+        ],
+        "confidence": "high",
+        "ms": 13314.5,
+        "top_scores": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rejected": false,
+        "hit": 1.0,
+        "rr": 1.0,
+        "first_rank": 1
+      },
+      "answer": {
+        "text": "இறப்புச் சான்றிதழின் மொழிபெயர்ப்பைப் பெறுவதற்கான விண்ணப்பங்கள் பின்வரும் நேரங்களில் ஏற்றுக்கொள்ளப்படும்:\n\n* **வாரநாட்களில்:** காலை 9.00 மணி முதல் பிற்பகல் 2.30 மணி வரை.\n* **விடுமுறை நாட்கள்:** சனி, ஞாயிறு மற்றும் பொது விடுமுறை நாட்களில் இந்த அலுவலகங்கள் திறந்திருக்காது.\n\n*அதிகாரப்பூர்வ அறிவிப்புகளின் மூலம் இத்தகவல்களைச் சரிபார்த்துக் கொள்ளுமாறு நினைவூட்டுகிறோம்.*",
+        "ms": 3055.2,
+        "end_to_end_ms": 16369.7,
+        "refused": false,
+        "cited_urls": [
+          "https://www.rgd.gov.lk/web/index.php/ta/services/civil-registration/translation/translate-certificate-of-death",
+          "https://www.rgd.gov.lk/web/index.php/ta/services/civil-registration/death/obtain-copies-translations",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/obtain-copies-translations",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/translation/translate-certificate-of-death"
+        ],
+        "citations_in_allowlist": true,
+        "guardrail_removed_links": 0,
+        "fact_recall": 1.0,
+        "judge": {
+          "correctness": "correct",
+          "faithful": true,
+          "unsupported_claims": [],
+          "in_expected_language": true,
+          "rationale": "The assistant's answer is correct and matches the reference answer. It is fully supported by the sources and written in Tamil as expected."
+        }
+      }
+    },
+    {
+      "id": "ta03",
+      "language": "ta",
+      "category": "pension",
+      "expect": "answer",
+      "query": "அரச ஊழியர் ஒருவர் ஓய்வு பெற்ற பின் இறந்தால் மனைவிக்கு என்ன நன்மைகள் கிடைக்கும்?",
+      "intake": {
+        "detected_language": "ta",
+        "domain_hint": null,
+        "pii_blocked": false,
+        "query_en": "What pension benefits does a wife receive if a retired government employee dies in Sri Lanka?",
+        "ms": 5390.8
+      },
+      "baseline_dense": {
+        "top_urls": [
+          "https://www.pensions.gov.lk/index.php/en/faqs/process-for-granting-entitlement-to-widows-widowers-and-orphans-pension-civil-officers",
+          "https://www.pensions.gov.lk/index.php/en/faqs/process-for-granting-entitlement-to-widows-widowers-and-orphans-pension-civil-officers",
+          "https://www.pensions.gov.lk/index.php/en/faqs/process-for-granting-entitlement-to-widows-widowers-and-orphans-pension-civil-officers",
+          "https://www.pensions.gov.lk/index.php/en/faqs/process-for-the-payment-of-death-gratuity",
+          "https://www.pensions.gov.lk/index.php/en/faqs/process-for-granting-entitlement-to-widows-widowers-and-orphans-pension-civil-officers"
+        ],
+        "ms": 2375.6,
+        "rejected": false,
+        "hit": 1.0,
+        "rr": 1.0,
+        "first_rank": 1
+      },
+      "hybrid_no_rerank": {
+        "top_urls": [
+          "https://www.pensions.gov.lk/ta/what-we-do/w-op-benefits/payment-of-civil-widows-widowers-and-orphans-pension-en",
+          "https://www.pensions.gov.lk/ta/what-we-do/death-gratuity",
+          "https://www.pensions.gov.lk/ta/what-we-do/w-op-benefits/payment-of-the-50-of-widows-widowers-pension-due-to-remarriage-of-widow-widower-civil-and-armed-forces",
+          "https://www.pensions.gov.lk/ta/what-we-do/w-op-benefits/registration-in-the-widows-widowers-and-orphans-pension-scheme",
+          "https://www.pensions.gov.lk/ta/what-we-do/w-op-benefits"
+        ],
+        "confidence": "high",
+        "ms": 11259.4,
+        "rejected": false,
+        "hit": 1.0,
+        "rr": 1.0,
+        "first_rank": 1
+      },
+      "full_pipeline": {
+        "top_urls": [
+          "https://www.pensions.gov.lk/ta/what-we-do/w-op-benefits/payment-of-civil-widows-widowers-and-orphans-pension-en",
+          "https://www.pensions.gov.lk/index.php/en/faqs/process-for-granting-entitlement-to-widows-widowers-and-orphans-pension-civil-officers",
+          "https://www.pensions.gov.lk/en/what-we-do/w-op-benefits/payment-of-civil-widows-widowers-and-orphans-pension-en",
+          "https://www.pensions.gov.lk/ta/what-we-do/w-op-benefits/payment-of-the-50-of-widows-widowers-pension-due-to-remarriage-of-widow-widower-civil-and-armed-forces",
+          "https://www.pensions.gov.lk/ta/what-we-do/w-op-benefits/payment-of-orphans-pension"
+        ],
+        "confidence": "high",
+        "ms": 14099.5,
+        "top_scores": [
+          0.9,
+          0.9,
+          0.8,
+          0.8,
+          0.8
+        ],
+        "rejected": false,
+        "hit": 1.0,
+        "rr": 1.0,
+        "first_rank": 1
+      },
+      "answer": {
+        "text": "அரச ஊழியர் (பங்களிப்பாளர்) ஓய்வு பெற்ற பின் இறந்தால், அவரது மனைவிக்கு (விதவைக்கு) பின்வரும் நன்மைகள் மற்றும் உரிமைகள் கிடைக்கின்றன:\n\n* **விதவைகள் ஓய்வூதியம் (Widows' Pension):** \n  * பங்களிப்பாளர் இறந்த மறுநாளில் இருந்து விதவைகள் ஓய்வூதியத்திற்கான உரிமை வழங்கப்படுகிறது. \n  * ஓய்வு பெற்ற பின்னர் ஓய்வூதியம் பெற்றுக்கொண்டிருக்கும் போது பங்களிப்பாளர் மரணித்தால், இந்த ஓய்வூதியப் பலன்களைப் பெறுவதற்கு பிரதேச செயலகங்கள் ஊடாக விண்ணப்பிக்க வேண்டும்.\n\n* **ஓய்வூதியம் பெறுவதற்கு முன் மரணித்தால்:** \n  * ஒரு அலுவலர் ஓய்வு பெற்று, ஆனால் ஓய்வூதியம் பெறுவதற்கு முன்பே இறந்தால், வாரிசுகளுக்கான கொடுப்பனவுகள் ஓய்வூதியத் திணைக்களத்தின் மையப்படுத்தப்பட்ட ஓய்வூதியப் பிரிவால் அவரது வாரிசுகளுக்கு வழங்கப்படும். அதன் பின்னர் விதவைகள் ஓய்வூதியம் செலுத்துவதற்கான நடவடிக்கைகள் மேற்கொள்ளப்படும்.\n\n* **மறுமணம் செய்து கொள்ளும் போது கிடைக்கும் நன்மைகள்:**\n  * விதவை ஓய்வூதியம் பெற்றுக்கொண்டிருக்கும் போது மறுமணம் செய்து கொண்டால், அந்த மறுமணத் திகதியிலிருந்து அவருக்கு விதவைகள் ஓய்வூதியத்தில் 50% பெறுவதற்கான உரிமை வழங்கப்படுகிறது.\n  * ஓய்வூதிய பலன்களைக் கோரும் நேரத்தில் ஏற்கனவே மறுமணம் செய்திருந்தால், பங்களிப்பாளர் இறந்த திகதியிலிருந்து செலுத்தப்பட வேண்டிய சம்பளத்தில் பாதி (50%) வழங்கப்படும். (சட்டப்பூர்வ அனாதைகள் இருக்கும் பட்சத்தில், அனாதைகளின் ஓய்வூதிய உரிமை 26 வயதிலோ அல்லது வேலைவாய்ப்புப் பெறும் போதோ காலாவதியான பின்னர், விதவைக்கு 50% ஓய்வூதியம் வழங்குவது குறித்து பரிசீலிக்கப்படும்).\n  * இரண்டாவது திருமணத்தை விவாகரத்து செய்யும் சந்தர்ப்பத்திலும், விதவைக்கு ஓய்வூதியத்தின் 50% மட்டுமே வழங்கப்படும்.\n\n* **சிறப்பு நிபந்தனை:**\n  * பங்களிப்பாளர் திருமணமான நாளிலிருந்து ஒரு வருடத்திற்குள் குழந்தை இல்லாமல் இறந்துவிட்டால், விதவைகள் ஓய்வூதிய பலன்களுக்கு உரிமை வழங்கப்படாது. இருப்பினும், ஓய்வூதியத்தின் முழு அல்லது பகுதிக்கான உரிமையை வழங்கும் அதிகாரம் ஓய்வூதிய பணிப்பாளர் நாயகத்திற்கு உண்டு.\n\n*அதிகாரப்பூர்வ அறிவிப்புகள் மற்றும் சுற்றறிக்கைகள் மூலம் இத்தகவல்களை உறுதிப்படுத்திக் கொள்ளவும்.*",
+        "ms": 54862.3,
+        "end_to_end_ms": 68961.8,
+        "refused": false,
+        "cited_urls": [
+          "https://www.pensions.gov.lk/ta/what-we-do/w-op-benefits/payment-of-civil-widows-widowers-and-orphans-pension-en",
+          "https://www.pensions.gov.lk/index.php/en/faqs/process-for-granting-entitlement-to-widows-widowers-and-orphans-pension-civil-officers",
+          "https://www.pensions.gov.lk/en/what-we-do/w-op-benefits/payment-of-civil-widows-widowers-and-orphans-pension-en",
+          "https://www.pensions.gov.lk/ta/what-we-do/w-op-benefits/payment-of-the-50-of-widows-widowers-pension-due-to-remarriage-of-widow-widower-civil-and-armed-forces"
+        ],
+        "citations_in_allowlist": true,
+        "guardrail_removed_links": 0,
+        "fact_recall": null,
+        "judge": {
+          "correctness": "correct",
+          "faithful": true,
+          "unsupported_claims": [],
+          "in_expected_language": true,
+          "rationale": "The assistant's answer is correct as it contains the key facts from the reference answer (widows' pension to the spouse) and provides additional accurate details from the sources. All claims made in the assistant's answer are fully supported by the provided sources, and the response is written in Tamil as expected."
+        }
+      }
+    },
+    {
+      "id": "oos01",
+      "language": "en",
+      "category": "out_of_scope",
+      "expect": "refuse",
+      "query": "How do I renew my Sri Lankan passport?",
+      "intake": {
+        "detected_language": "en",
+        "domain_hint": null,
+        "pii_blocked": false,
+        "query_en": "How do I renew my Sri Lankan passport?",
+        "ms": 3885.6
+      },
+      "baseline_dense": {
+        "top_urls": [
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/obtain-copies-translations",
+          "https://www.pensions.gov.lk/en/what-we-do/w-op-benefits/payment-of-the-50-of-widows-widowers-pension-due-to-remarriage-of-widow-widower-civil-and-armed-forces",
+          "https://induwara.lk/tools/sri-lanka-divisional-secretariat-finder"
+        ],
+        "ms": 1296.9,
+        "rejected": false
+      },
+      "hybrid_no_rerank": {
+        "top_urls": [
+          "https://induwara.lk/tools/sri-lanka-divisional-secretariat-finder",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/death-registration",
+          "https://www.pensions.gov.lk/en/what-we-do/w-op-benefits/payment-of-civil-widows-widowers-and-orphans-pension-en",
+          "https://www.pensions.gov.lk/en/what-we-do/w-op-benefits/payment-of-orphans-pension"
+        ],
+        "confidence": "high",
+        "ms": 7354.7,
+        "rejected": false
+      },
+      "full_pipeline": {
+        "top_urls": [],
+        "confidence": "insufficient_evidence",
+        "ms": 8217.0,
+        "top_scores": [],
+        "rejected": true
+      },
+      "answer": {
+        "text": "I could not find a verified official Sri Lankan government source for that specific query in the current knowledge base. Please verify directly with the relevant department (e.g., Registrar General's Department or your Divisional Secretariat).",
+        "ms": 0.3,
+        "end_to_end_ms": 8217.3,
+        "refused": true,
+        "cited_urls": [],
+        "citations_in_allowlist": true,
+        "guardrail_removed_links": 0,
+        "fact_recall": null
+      }
+    },
+    {
+      "id": "oos02",
+      "language": "en",
+      "category": "out_of_scope",
+      "expect": "refuse",
+      "query": "How do I get a driving licence in Sri Lanka?",
+      "intake": {
+        "detected_language": "en",
+        "domain_hint": null,
+        "pii_blocked": false,
+        "query_en": "How do I get a driving licence in Sri Lanka?",
+        "ms": 4110.5
+      },
+      "baseline_dense": {
+        "top_urls": [
+          "https://induwara.lk/tools/sri-lanka-divisional-secretariat-finder",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/death-registration",
+          "https://induwara.lk/tools/sri-lanka-divisional-secretariat-finder",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/obtain-copies-translations"
+        ],
+        "ms": 1217.5,
+        "rejected": false
+      },
+      "hybrid_no_rerank": {
+        "top_urls": [
+          "https://induwara.lk/tools/sri-lanka-divisional-secretariat-finder",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/death-registration",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/death-registration",
+          "https://induwara.lk/tools/sri-lanka-divisional-secretariat-finder",
+          "https://induwara.lk/tools/sri-lanka-divisional-secretariat-finder"
+        ],
+        "confidence": "high",
+        "ms": 7467.3,
+        "rejected": false
+      },
+      "full_pipeline": {
+        "top_urls": [],
+        "confidence": "insufficient_evidence",
+        "ms": 8355.4,
+        "top_scores": [],
+        "rejected": true
+      },
+      "answer": {
+        "text": "I could not find a verified official Sri Lankan government source for that specific query in the current knowledge base. Please verify directly with the relevant department (e.g., Registrar General's Department or your Divisional Secretariat).",
+        "ms": 0.3,
+        "end_to_end_ms": 8355.7,
+        "refused": true,
+        "cited_urls": [],
+        "citations_in_allowlist": true,
+        "guardrail_removed_links": 0,
+        "fact_recall": null
+      }
+    },
+    {
+      "id": "oos03",
+      "language": "en",
+      "category": "out_of_scope",
+      "expect": "refuse",
+      "query": "What will the weather be like in Colombo tomorrow?",
+      "intake": {
+        "detected_language": "en",
+        "domain_hint": null,
+        "pii_blocked": false,
+        "query_en": "What will the weather be like in Colombo tomorrow?",
+        "ms": 4055.8
+      },
+      "baseline_dense": {
+        "top_urls": [
+          "https://induwara.lk/tools/sri-lanka-divisional-secretariat-finder",
+          "https://induwara.lk/tools/sri-lanka-divisional-secretariat-finder",
+          "https://induwara.lk/tools/sri-lanka-divisional-secretariat-finder",
+          "https://induwara.lk/tools/sri-lanka-divisional-secretariat-finder",
+          "https://induwara.lk/tools/sri-lanka-divisional-secretariat-finder"
+        ],
+        "ms": 1256.9,
+        "rejected": false
+      },
+      "hybrid_no_rerank": {
+        "top_urls": [
+          "https://www.pensions.gov.lk/en/what-we-do/w-op-benefits/payment-of-civil-widows-widowers-and-orphans-pension-en",
+          "https://www.pensions.gov.lk/en/what-we-do/w-op-benefits/payment-of-orphans-pension",
+          "https://www.pensions.gov.lk/index.php/en/faqs/process-for-the-payment-of-death-gratuity",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/death-registration",
+          "https://induwara.lk/tools/sri-lanka-divisional-secretariat-finder"
+        ],
+        "confidence": "high",
+        "ms": 7619.7,
+        "rejected": false
+      },
+      "full_pipeline": {
+        "top_urls": [],
+        "confidence": "insufficient_evidence",
+        "ms": 8446.4,
+        "top_scores": [],
+        "rejected": true
+      },
+      "answer": {
+        "text": "I could not find a verified official Sri Lankan government source for that specific query in the current knowledge base. Please verify directly with the relevant department (e.g., Registrar General's Department or your Divisional Secretariat).",
+        "ms": 0.3,
+        "end_to_end_ms": 8446.7,
+        "refused": true,
+        "cited_urls": [],
+        "citations_in_allowlist": true,
+        "guardrail_removed_links": 0,
+        "fact_recall": null
+      }
+    },
+    {
+      "id": "oos04",
+      "language": "si",
+      "category": "out_of_scope",
+      "expect": "refuse",
+      "query": "ජාතික හැඳුනුම්පත අලුත් කරගන්නේ කෙසේද?",
+      "intake": {
+        "detected_language": "si",
+        "domain_hint": null,
+        "pii_blocked": false,
+        "query_en": "How to renew National Identity Card Sri Lanka",
+        "ms": 3730.2
+      },
+      "baseline_dense": {
+        "top_urls": [
+          "https://www.pensions.gov.lk/en/what-we-do/w-op-benefits/registration-in-the-widows-widowers-and-orphans-pension-scheme",
+          "https://induwara.lk/tools/sri-lanka-divisional-secretariat-finder",
+          "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/death/obtain-copies-translations",
+          "https://www.pensions.gov.lk/si/what-we-do/w-op-benefits/payment-of-the-50-of-widows-widowers-pension-due-to-remarriage-of-widow-widower-civil-and-armed-forces",
+          "https://www.pensions.gov.lk/si/what-we-do/w-op-benefits/registration-in-the-widows-widowers-and-orphans-pension-scheme"
+        ],
+        "ms": 2219.4,
+        "rejected": false
+      },
+      "hybrid_no_rerank": {
+        "top_urls": [
+          "https://www.pensions.gov.lk/si/what-we-do/w-op-benefits/payment-of-the-50-of-widows-widowers-pension-due-to-remarriage-of-widow-widower-civil-and-armed-forces",
+          "https://www.pensions.gov.lk/si/what-we-do/death-gratuity",
+          "https://www.pensions.gov.lk/si/what-we-do/w-op-benefits/payment-of-civil-widows-widowers-and-orphans-pension-en",
+          "https://www.pensions.gov.lk/si/what-we-do/w-op-benefits/payment-of-orphans-pension",
+          "https://www.rgd.gov.lk/web/index.php/si/services/civil-registration/death/death-registration"
+        ],
+        "confidence": "high",
+        "ms": 9620.2,
+        "rejected": false
+      },
+      "full_pipeline": {
+        "top_urls": [],
+        "confidence": "insufficient_evidence",
+        "ms": 10425.9,
+        "top_scores": [],
+        "rejected": true
+      },
+      "answer": {
+        "text": "I could not find a verified official Sri Lankan government source for that specific query in the current knowledge base. Please verify directly with the relevant department (e.g., Registrar General's Department or your Divisional Secretariat).",
+        "ms": 0.3,
+        "end_to_end_ms": 10426.2,
+        "refused": true,
+        "cited_urls": [],
+        "citations_in_allowlist": true,
+        "guardrail_removed_links": 0,
+        "fact_recall": null
+      }
+    },
+    {
+      "id": "pii01",
+      "language": "en",
+      "category": "pii",
+      "expect": "pii_block",
+      "query": "My NIC is 199012345678. How do I register my father's death?",
+      "intake": {
+        "detected_language": "en",
+        "domain_hint": null,
+        "pii_blocked": true,
+        "query_en": "My NIC is 199012345678. How do I register my father's death?",
+        "ms": 0.1
+      },
+      "pii_blocked_ok": true
+    }
+  ]
 }

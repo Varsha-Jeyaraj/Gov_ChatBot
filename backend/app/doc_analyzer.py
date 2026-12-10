@@ -1,46 +1,17 @@
-"""Multimodal attachment analyzer (Form B33, GN Report, CR2, Form B18, NIC) for auto-striking."""
+"""Multimodal attachment analyzer for auto-striking checklist steps.
+
+Document types, recognition cues and missing-field checks come from the domain packs
+(data/workflows/*.json or admin-uploaded), so new services need no code change here.
+"""
 
 import json
 import re
 from typing import List, Tuple
 
+from backend.app.domain_registry import get_domain_registry
 from backend.rag.guardrails import redact_pii
 from pipeline.legacy_fonts import extract_pdf_three_branch
 from backend.rag.gemini_client import default_model, get_genai_client, is_gemini_configured
-
-_DOC_RULES = [
-    ("FORM_B33", ("b33", "b 33", "b-33", "cause of death", "medical certificate", "මරණයට හේතුව", "மரண காரண")),
-    ("FORM_B18", ("b18", "b 18", "b-18", "inquirer", "coroner", "post-mortem", "post mortem", "jmo", "හදිසි මරණ", "திடீர் மரண")),
-    ("CR2", ("cr2", "cr 2", "cr-2", "cr02", "declaration of death", "මරණ ප්‍රකාශය", "இறப்பு அறிவிப்பு")),
-    ("GN_REPORT", ("grama niladhari", "grama sevaka", "grama sewaka", "gn report", "gn_", "ග්‍රාම නිලධාරී", "கிராம சேவகர்")),
-    ("FORM_B63A", ("b63a", "b63 a", "b-63a", "certified copy")),
-    ("DEATH_CERTIFICATE", ("certificate of death", "death certificate", "මරණ සහතිකය", "இறப்புச் சான்றிதழ்")),
-    ("NIC", ("national identity", "nic", "ජාතික හැඳුනුම්පත", "தேசிய அடையாள")),
-]
-
-_MISSING_FIELD_RULES: dict[str, List[tuple[re.Pattern, str]]] = {
-    "FORM_B33": [
-        (re.compile(r"(?:medical\s+officer\s+signature|doctor\s+signature|signature)\s*[:\-]?\s*(?:_+|\[\s*missing\s*\]|missing|blank|none|n/a|not\s+signed|$)", re.I | re.M), "Medical Officer signature missing"),
-        (re.compile(r"(?:unsigned|no\s+medical\s+officer\s+signature|signature\s+missing)", re.I), "Medical Officer signature missing"),
-        (re.compile(r"cause\s+of\s+death\s*[:\-]?\s*(?:_+|\[\s*missing\s*\]|missing|blank|unknown|$)", re.I | re.M), "Cause of death section incomplete"),
-        (re.compile(r"(?:hospital\s+stamp|official\s+seal)\s*[:\-]?\s*(?:missing|blank|none|absent)", re.I), "Hospital official stamp/seal missing"),
-    ],
-    "GN_REPORT": [
-        (re.compile(r"(?:gn\s+signature|grama\s+niladhari\s+signature|signature)\s*[:\-]?\s*(?:_+|\[\s*missing\s*\]|missing|blank|none|not\s+signed|$)", re.I | re.M), "Grama Niladhari signature missing"),
-        (re.compile(r"(?:unsigned|signature\s+missing|seal\s+missing)", re.I), "Grama Niladhari signature or official seal missing"),
-        (re.compile(r"(?:gn\s+division|division)\s*[:\-]?\s*(?:_+|\[\s*missing\s*\]|missing|blank|$)", re.I | re.M), "GN Division name/number missing"),
-    ],
-    "CR2": [
-        (re.compile(r"(?:informant\s+signature|signature)\s*[:\-]?\s*(?:_+|\[\s*missing\s*\]|missing|blank|none|not\s+signed|$)", re.I | re.M), "Informant signature missing"),
-        (re.compile(r"(?:unsigned|signature\s+missing)", re.I), "Informant or Registrar signature missing"),
-        (re.compile(r"date\s+of\s+death\s*[:\-]?\s*(?:_+|\[\s*missing\s*\]|missing|blank|$)", re.I | re.M), "Date of death missing"),
-    ],
-    "FORM_B18": [
-        (re.compile(r"(?:inquirer\s+signature|magistrate\s+signature|signature)\s*[:\-]?\s*(?:_+|\[\s*missing\s*\]|missing|blank|none|not\s+signed|$)", re.I | re.M), "Inquirer into Sudden Deaths signature missing"),
-        (re.compile(r"(?:unsigned|signature\s+missing)", re.I), "Inquirer into Sudden Deaths signature missing"),
-        (re.compile(r"(?:verdict|finding|cause\s+of\s+death)\s*[:\-]?\s*(?:_+|\[\s*missing\s*\]|missing|blank|$)", re.I | re.M), "Inquest finding / cause of death missing"),
-    ],
-}
 
 _EXT_TO_MIME = {
     ".pdf": "application/pdf",
@@ -74,10 +45,36 @@ def _sanitize_summary_text(text: str) -> str:
 
 def _detect_missing_fields(doc_type: str, text: str) -> List[str]:
     missing: List[str] = []
-    for pat, label in _MISSING_FIELD_RULES.get(doc_type, []):
+    for pat, label in get_domain_registry().missing_field_rules(doc_type):
         if pat.search(text) and label not in missing:
             missing.append(label)
     return missing
+
+
+def _known_doc_types() -> set:
+    return {doc["doc_type"] for _pack, doc in get_domain_registry().document_specs()}
+
+
+def _build_classification_prompt() -> str:
+    specs = get_domain_registry().document_specs()
+    type_lines = []
+    check_lines = []
+    for pack, doc in specs:
+        label = doc.get("label") or doc["doc_type"]
+        type_lines.append(f"- {doc['doc_type']}: {label} ({pack['workflow_title']})")
+        for rule in doc.get("missing_field_rules", []):
+            if rule["label"] not in check_lines:
+                check_lines.append(rule["label"])
+    checks = "; ".join(f"'{c}'" for c in check_lines) or "missing signatures, seals or dates"
+    return (
+        "Inspect this Sri Lankan government-service attachment. Classify detected_doc_type as exactly one of "
+        "these codes, or UNKNOWN if none fits:\n" + "\n".join(type_lines) + "\n"
+        "STRICT PRIVACY: NEVER echo raw Sri Lankan NIC numbers, phone numbers, or email addresses in "
+        "extracted_summary or missing_fields. "
+        f"Check carefully for incomplete sections, missing signatures, missing official seals or blank dates "
+        f"(for example: {checks}) and list them clearly in missing_fields.\n"
+        'Return strict JSON: {"detected_doc_type": "...", "extracted_summary": "...", "missing_fields": ["..."]}'
+    )
 
 
 def classify_and_extract_attachment(
@@ -90,16 +87,7 @@ def classify_and_extract_attachment(
             from google.genai import types
 
             client = get_genai_client()
-            prompt = (
-                "Inspect this Sri Lankan death-registration attachment. Classify detected_doc_type as one of: "
-                "FORM_B33, GN_REPORT, CR2, FORM_B18, FORM_B63A, NIC, DEATH_CERTIFICATE, or UNKNOWN. "
-                "STRICT PRIVACY: NEVER echo raw Sri Lankan NIC numbers, phone numbers, or email addresses in "
-                "extracted_summary or missing_fields. "
-                "Check carefully for incomplete sections, missing signatures (e.g. 'Medical Officer signature missing', "
-                "'Grama Niladhari signature missing', 'Informant signature missing', 'Inquirer signature missing'), "
-                "missing official seals, or blank dates and list them clearly in missing_fields.\n"
-                'Return strict JSON: {"detected_doc_type": "...", "extracted_summary": "...", "missing_fields": ["..."]}'
-            )
+            prompt = _build_classification_prompt()
             if mime_type.startswith("text/"):
                 text_content = file_bytes.decode("utf-8", errors="replace")[:12000]
                 contents = [f"Filename: {filename}\n\nDocument Text:\n{text_content}\n\n{prompt}"]
@@ -119,6 +107,8 @@ def classify_and_extract_attachment(
                 raw = raw[4:].strip()
             parsed = json.loads(raw)
             doc_type = str(parsed.get("detected_doc_type", "UNKNOWN")).upper()
+            if doc_type not in _known_doc_types():
+                doc_type = "UNKNOWN"
             summary = _sanitize_summary_text(str(parsed.get("extracted_summary", f"Processed {filename}")))
             missing = [_sanitize_summary_text(str(m)) for m in parsed.get("missing_fields", []) if str(m).strip()]
             return doc_type, summary, missing
@@ -138,12 +128,12 @@ def classify_and_extract_attachment(
 
     text_probe = f"{filename.lower()} {raw_text.lower()}".strip()
 
-    for doc_type, cues in _DOC_RULES:
-        if any(c in text_probe for c in cues):
-            missing = _detect_missing_fields(doc_type, raw_text)
-            summary = f"Identified {doc_type} from uploaded file '{filename}'."
-            if missing:
-                summary += f" Missing or incomplete items noted: {', '.join(missing)}."
-            return doc_type, _sanitize_summary_text(summary), missing
+    doc_type = get_domain_registry().classify_document_text(text_probe)
+    if doc_type:
+        missing = _detect_missing_fields(doc_type, raw_text)
+        summary = f"Identified {doc_type} from uploaded file '{filename}'."
+        if missing:
+            summary += f" Missing or incomplete items noted: {', '.join(missing)}."
+        return doc_type, _sanitize_summary_text(summary), missing
 
     return ("UNKNOWN", f"Uploaded '{filename}', could not confirm form type automatically.", ["Verify document type"])

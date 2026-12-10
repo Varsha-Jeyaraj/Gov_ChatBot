@@ -6,6 +6,7 @@ from pathlib import Path
 import re
 from typing import Dict, List, Literal, Optional, Sequence
 
+from backend.app.domain_registry import count_hits, get_domain_registry
 from backend.app.schemas import EmotionType, NormalizedQueries
 from backend.rag.guardrails import check_pre_gen_pii
 from pipeline.normalizer_text import normalize_unicode_nfc
@@ -55,20 +56,20 @@ _FOLLOWUP_CUE_RE = re.compile(
     re.I,
 )
 
-_DEATH_MARKERS = (
-    "death", "died", "pass away", "passed away", "funeral", "burial", "cremation",
-    "b33", "cr2", "b18", "b63a", "grama niladhari", "grama sevaka",
-    "marana", "maranam", "nathi una", "nathi wuna", "miya", "iranthu", "irappu",
-    "මරණ", "මිය", "නැති", "இறப்பு", "மரண",
-)
-
-# Safe domain/topic anchors to carry across follow-up turns without triggering action strike phrases
-_SAFE_CONTEXT_KEYWORDS = (
-    "death registration", "death certificate", "home death", "hospital death",
-    "sudden death", "grama niladhari", "divisional secretariat", "registrar",
-    "form cr2", "cr2", "form b18", "b18", "form b63a", "b63a",
+# Cross-domain topic anchors carried across follow-up turns (never action/strike phrases).
+# Domain-specific anchors come from each pack's "context_keywords".
+_BASE_CONTEXT_KEYWORDS = (
+    "grama niladhari", "divisional secretariat", "registrar",
     "passport", "passport renewal", "k-35a", "pension", "nic", "national identity card",
 )
+
+
+def _context_keywords() -> List[str]:
+    out = list(_BASE_CONTEXT_KEYWORDS)
+    for kw in get_domain_registry().context_keywords():
+        if kw not in out:
+            out.append(kw)
+    return out
 
 
 @dataclass
@@ -157,9 +158,9 @@ def _is_followup_query(text: str) -> bool:
         return True
     words = [w for w in re.split(r"\s+", text.strip()) if w]
     lowered = text.lower()
-    has_explicit_topic = any(m in lowered for m in _DEATH_MARKERS) or any(
-        kw in lowered for kw in _SAFE_CONTEXT_KEYWORDS
-    )
+    has_explicit_topic = get_domain_registry().detect_domain(lowered) is not None or count_hits(
+        _context_keywords(), lowered
+    ) > 0
     return len(words) <= 6 and not has_explicit_topic
 
 
@@ -175,22 +176,24 @@ def _extract_history_context(
     topic_terms: List[str] = []
     history_canonical: List[str] = []
     domain_hint: Optional[str] = None
+    registry = get_domain_registry()
+    context_kws = _context_keywords()
 
     for msg in reversed(recent):
         content = normalize_unicode_nfc(msg.get("content", ""))
         if not content:
             continue
         lowered = content.lower()
-        if domain_hint is None and any(m in lowered for m in _DEATH_MARKERS):
-            domain_hint = "death_process"
+        if domain_hint is None:
+            domain_hint = registry.detect_domain(lowered)
 
         _, msg_canon, _, _ = _apply_glossary_normalization(content, aliases)
         for c in msg_canon:
             if c not in history_canonical:
                 history_canonical.append(c)
 
-        for kw in _SAFE_CONTEXT_KEYWORDS:
-            if kw in lowered and kw not in topic_terms:
+        for kw in context_kws:
+            if count_hits([kw], lowered) and kw not in topic_terms:
                 topic_terms.append(kw)
 
         # Also extract title/noun tokens from recent user turns if no structured keyword matched
@@ -267,6 +270,9 @@ def analyze_user_input(
             client = get_genai_client()
             glossary_hint = ", ".join(a["canonical_en"] for a in aliases[:20])
             history_block = _format_history_for_prompt(conversation_history)
+            domain_lines = "\n".join(
+                f"   - {d['domain']}: {d['description']}" for d in get_domain_registry().domain_catalog()
+            ) or "   (none registered)"
             prompt = (
                 "You are Sub-Agent 1 (Intake & Query Normalizer) for a Sri Lankan Government Civic AI.\n"
                 "Tasks:\n"
@@ -281,8 +287,9 @@ def analyze_user_input(
                 "4. Translate/normalize ONLY Latest Query into English in 'current_turn_en' (without appending old turn claims).\n"
                 "5. Detect language ('en', 'si', or 'ta') and emotion ('grieving_distressed', 'urgent_panicked', "
                 "'confused_overwhelmed', 'calm_administrative').\n"
-                "6. Set 'domain_hint' to 'death_process' if the query (or resolved follow-up) concerns death registration, "
-                "otherwise null.\n\n"
+                "6. Set 'domain_hint' to the ONE service domain id below that the query (or resolved follow-up) "
+                "is about, or null if none clearly fits:\n"
+                f"{domain_lines}\n\n"
                 "Return strict JSON with keys: en, si, ta, current_turn_en, canonical_terms, detected_language, emotion, domain_hint.\n\n"
                 f"Conversation History:\n{history_block}\n\n"
                 f"Preferred Language: {preferred_language}\n"
@@ -314,17 +321,19 @@ def analyze_user_input(
                 "calm_administrative",
             ):
                 emotion = parsed["emotion"]
-            if parsed.get("domain_hint") in ("death_process", None):
-                gemini_domain_hint = parsed.get("domain_hint")
+            parsed_domain = parsed.get("domain_hint")
+            if parsed_domain is None or get_domain_registry().is_known_domain(parsed_domain):
+                gemini_domain_hint = parsed_domain
         except Exception:
             pass
 
-    lowered = en_query.lower()
+    # Route on the user's own words (raw + English rendering), not on glossary expansions: an alias
+    # like "Birth / death / marriage certificates" would otherwise add hits to unrelated domains.
+    turn_text = f"{cleaned} {current_turn_en or normalized_cleaned}".lower()
     domain_hint: Optional[str] = gemini_domain_hint
     if domain_hint is None:
-        if any(m in lowered for m in _DEATH_MARKERS):
-            domain_hint = "death_process"
-        elif is_followup and hist_domain:
+        domain_hint = get_domain_registry().detect_domain(turn_text)
+        if domain_hint is None and is_followup and hist_domain:
             domain_hint = hist_domain
 
     return IntakeAnalysis(

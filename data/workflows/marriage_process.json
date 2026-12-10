@@ -1,0 +1,335 @@
+{
+  "workflow_id": "marriage_process",
+  "workflow_title": "Sri Lanka Marriage Registration Process",
+  "domain": "marriage_process",
+  "description": "Registering a marriage in Sri Lanka (General, Church/Minister, Kandyan, Muslim, with a foreign national), notice of marriage, special licences, marriage certificates and corrections, Forms B100, C3, B103, B112, B121, E2/3.",
+  "starter_prompt": "Marriage registration process",
+  "default_pathway": "general",
+  "source_urls": [
+    "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/marriage/marriage-registration",
+    "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/marriage/charges",
+    "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/marriage/downloads",
+    "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/marriage/obtain-certified-copies-translations",
+    "https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/marriage/correction-of-errors-in-certificates"
+  ],
+  "trigger_keywords": [
+    "marriage",
+    "marry",
+    "married",
+    "wedding",
+    "bride",
+    "groom",
+    "notice of marriage",
+    "marriage certificate",
+    "marriage registration",
+    "nikah",
+    "wali",
+    "kandyan marriage",
+    "b100",
+    "b103",
+    "b112",
+    "b121",
+    "vivaha",
+    "viwaha",
+    "kasaada",
+    "kasada",
+    "kalyanam",
+    "thirumanam",
+    "thirumana",
+    "විවාහ",
+    "කසාද",
+    "திருமண",
+    "விவாக"
+  ],
+  "context_keywords": [
+    "marriage registration",
+    "marriage certificate",
+    "notice of marriage",
+    "form b100",
+    "b100",
+    "special license",
+    "special licence",
+    "registrar's certificate",
+    "kandyan marriage",
+    "muslim marriage"
+  ],
+  "triage_question": {
+    "en": "Which kind of marriage registration is this: **General** (at the Marriage Registrar), a **Church** wedding solemnized by a Minister, a **Kandyan** marriage, a **Muslim** marriage, or a marriage with a **foreign national**?",
+    "si": "මෙය කුමන ආකාරයේ විවාහ ලියාපදිංචියක්ද: **සාමාන්‍ය** (විවාහ රෙජිස්ට්‍රාර් වෙත), දේවගැතිවරයෙකු විසින් සිදු කරන **පල්ලියේ** විවාහයක්, **උඩරට** විවාහයක්, **මුස්ලිම්** විවාහයක්, නැතහොත් **විදේශිකයෙකු** සමඟ විවාහයක්ද?",
+    "ta": "இது எந்த வகையான திருமணப் பதிவு: **பொது** (திருமணப் பதிவாளரிடம்), மதகுருவால் நடத்தப்படும் **தேவாலயத்** திருமணம், **கண்டிய** திருமணம், **முஸ்லிம்** திருமணம், அல்லது **வெளிநாட்டவருடன்** திருமணமா?"
+  },
+  "quick_replies": [
+    "General Marriage",
+    "Church Marriage",
+    "Kandyan Marriage",
+    "Muslim Marriage",
+    "Marriage to a Foreign National"
+  ],
+  "pathways": {
+    "foreign_national": {
+      "pathway_id": "foreign_national",
+      "pathway_label": "Marriage between a Sri Lankan and a Foreign National",
+      "detect_keywords": ["foreign national", "foreigner", "foreign", "videshika", "විදේශ", "வெளிநாட்ட"],
+      "steps": [
+        {
+          "step_id": "fn_rg_application",
+          "title": "Apply to the RGD Civil Registration Division for the Registrar General's Licence",
+          "description": "Before or after the foreign national arrives, the couple (or close relatives) submit to the Civil Registration Division of the Registrar General's Department: the application form, a photocopy of the Sri Lankan's NIC, a photocopy of the foreign national's passport, a police clearance certificate for the foreign national (obtained within 6 months), and the foreign national's civil status certificate from a state institution of their country (obtained within 6 months; divorce documents if previously married). Submit 4 copies of each document. Note the date, place and district of the marriage (and the Registrar's name and Divisional Secretariat, if applicable) on the application.",
+          "deadline_badge": "Clearance ~14 working days",
+          "required_docs": ["Application form", "Sri Lankan's NIC copy", "Foreign national's passport copy", "Police clearance certificate (within 6 months)", "Civil status certificate (within 6 months)"],
+          "strike_doc_types": ["POLICE_CLEARANCE", "CIVIL_STATUS_CERTIFICATE"],
+          "strike_keywords": ["submitted to the rgd", "submitted the application", "applied for the license", "applied for the licence"]
+        },
+        {
+          "step_id": "fn_receive_license",
+          "title": "Receive the Registrar General's Licence",
+          "description": "The licence issued by the Registrar General is free of charge and valid for up to 3 months from the date of issue, so plan the marriage within that period.",
+          "deadline_badge": "Valid 3 months, free",
+          "required_docs": [],
+          "strike_doc_types": ["RG_MARRIAGE_LICENCE"],
+          "strike_keywords": ["got the license", "got the licence", "license issued", "licence issued", "received the license", "received the licence"]
+        },
+        {
+          "step_id": "fn_hand_notice",
+          "title": "Hand Over the Notice of Marriage with the Licence and Documents",
+          "description": "Hand over the certified Notice of Marriage (in two copies) to the Additional District Registrar or the Divisional Marriage Registrar, together with the licence, the foreign national's visa, valid passport and photocopy, original civil status certificate (and divorce/widowhood documents if applicable), a health self-declaration, and birth certificates with photocopies if needed to verify name and age.",
+          "deadline_badge": "Within licence validity",
+          "required_docs": ["Notice of Marriage (Form B100) x2", "Registrar General's licence", "Passport and visa", "Civil status certificate", "Health self-declaration"],
+          "strike_doc_types": ["FORM_B100"],
+          "strike_keywords": ["handed over the notice", "submitted the notice", "gave the notice", "notice submitted"]
+        },
+        {
+          "step_id": "fn_register",
+          "title": "Register the Marriage before Two Witnesses",
+          "description": "The Registrar registers the marriage in the presence of two witnesses and hands the third copy of the marriage certificate to the bride.",
+          "deadline_badge": "Final step",
+          "required_docs": ["Two witnesses"],
+          "strike_doc_types": ["MARRIAGE_CERTIFICATE"],
+          "strike_keywords": ["marriage registered", "registered the marriage", "got marriage certificate", "got the marriage certificate"]
+        }
+      ]
+    },
+    "muslim": {
+      "pathway_id": "muslim",
+      "pathway_label": "Muslim Marriage",
+      "detect_keywords": ["muslim", "nikah", "wali", "quazi", "මුස්ලිම්", "முஸ்லிம்"],
+      "steps": [
+        {
+          "step_id": "mus_nikah",
+          "title": "Perform the Nikah Ceremony",
+          "description": "Under the Muslim Marriage and Divorce Act, the Nikah ceremony is performed before the marriage is registered.",
+          "deadline_badge": "Before registration",
+          "required_docs": [],
+          "strike_doc_types": [],
+          "strike_keywords": ["nikah done", "nikah completed", "had the nikah", "nikah is over"]
+        },
+        {
+          "step_id": "mus_register",
+          "title": "Register with the Muslim Marriage Registrar",
+          "description": "After the Nikah, the officiating priest, the bride's Wali, the groom and two other male witnesses meet the Muslim Marriage Registrar to register the marriage. Fees: Rs. 120 for the bridegroom's declaration, Rs. 120 for the Wali's declaration (Form E2/3), and Rs. 900 for registration.",
+          "deadline_badge": "Rs. 900 registration",
+          "required_docs": ["Wali's declaration (Form E2/3)", "Bridegroom's declaration", "Two male witnesses"],
+          "strike_doc_types": ["WALI_DECLARATION"],
+          "strike_keywords": ["met the registrar", "registered with the muslim registrar", "marriage registered", "registered the marriage"]
+        },
+        {
+          "step_id": "mus_delayed",
+          "title": "Not Registered at the Time? Ask for Delayed Registration",
+          "description": "If the marriage could not be registered at that time, the District Registrar (Divisional Secretary) of the relevant Divisional Secretariat can order the Muslim Registrar to register it as a delayed Muslim marriage.",
+          "deadline_badge": "Only if delayed",
+          "required_docs": [],
+          "strike_doc_types": ["MARRIAGE_CERTIFICATE"],
+          "strike_keywords": ["got marriage certificate", "got the marriage certificate", "not delayed", "registered on time"]
+        }
+      ]
+    },
+    "kandyan": {
+      "pathway_id": "kandyan",
+      "pathway_label": "Kandyan Marriage",
+      "detect_keywords": ["kandyan", "udarata", "උඩරට", "கண்டிய"],
+      "steps": [
+        {
+          "step_id": "kan_eligibility",
+          "title": "Check Kandyan Law Eligibility and Residence",
+          "description": "Kandyan marriage is for Sinhalese residing in an area under Kandyan law (Central, North Central, Uva and Sabaragamuwa Provinces, Kurunegala District and specified areas of Vavuniya, Batticaloa, Trincomalee and Puttalam districts). Both parties must be 18 or over, not within the prohibited degrees of relationship, with no valid prior marriage, and meet the 10-day residence requirement in the division.",
+          "deadline_badge": "Before notice",
+          "required_docs": ["Birth certificate copy", "NIC"],
+          "strike_doc_types": [],
+          "strike_keywords": ["we are eligible", "we are both eligible", "checked eligibility"]
+        },
+        {
+          "step_id": "kan_notice",
+          "title": "Hand Over the Notice of Kandyan Marriage (Form C3)",
+          "description": "Hand over the completed Notice of Kandyan Marriage in duplicate to the Divisional Marriage Registrar; only that Registrar can certify it. Bring a copy of the birth certificate and NIC to verify name and age. Notice fee: Rs. 120.",
+          "deadline_badge": "Rs. 120",
+          "required_docs": ["Notice of Kandyan Marriage (Form C3) x2", "Birth certificate copy", "NIC"],
+          "strike_doc_types": ["FORM_C3"],
+          "strike_keywords": ["handed over the notice", "submitted the notice", "gave the notice", "notice submitted"]
+        },
+        {
+          "step_id": "kan_wait",
+          "title": "Wait 14 Days (or Obtain a Special Licence)",
+          "description": "The marriage can be registered after 14 days from handing over the notice. To register earlier, obtain a special licence by paying the fee (Rs. 120). If notices were given in two divisions, the marriage is registered after the notices are exchanged and the Registrar's certificate is issued.",
+          "deadline_badge": "14 days",
+          "required_docs": [],
+          "strike_doc_types": [],
+          "strike_keywords": ["14 days passed", "fourteen days passed", "got special license", "got special licence"]
+        },
+        {
+          "step_id": "kan_register",
+          "title": "Register the Marriage before Two Witnesses",
+          "description": "The Registrar registers the marriage in the presence of two witnesses and hands the third copy of the marriage certificate to the bride. Registration fee: Rs. 900 (registering outside the Registrar's office needs a request, Rs. 60).",
+          "deadline_badge": "Rs. 900",
+          "required_docs": ["Two witnesses"],
+          "strike_doc_types": ["MARRIAGE_CERTIFICATE"],
+          "strike_keywords": ["marriage registered", "registered the marriage", "got marriage certificate", "got the marriage certificate"]
+        }
+      ]
+    },
+    "church": {
+      "pathway_id": "church",
+      "pathway_label": "Church Marriage Solemnized by a Minister",
+      "detect_keywords": ["church", "minister", "christian", "palliya", "pallí", "පල්ලි", "தேவாலய"],
+      "steps": [
+        {
+          "step_id": "ch_notice",
+          "title": "Hand Over the Notice of Marriage (Form B100)",
+          "description": "Write the Notice of Marriage in duplicate, have it certified (by the Marriage Registrar, a Justice of the Peace, a Notary Public or a Minister) and hand it to the Marriage Registrar of the division, with a copy of the birth certificate and NIC. Both parties must be 18 or over, meet the 10-day residence requirement, and have no valid prior marriage (if divorced, submit the decree absolute).",
+          "deadline_badge": "Rs. 120",
+          "required_docs": ["Notice of Marriage (Form B100) x2", "Birth certificate copy", "NIC", "Decree absolute (if divorced)"],
+          "strike_doc_types": ["FORM_B100"],
+          "strike_keywords": ["handed over the notice", "submitted the notice", "gave the notice", "notice submitted"]
+        },
+        {
+          "step_id": "ch_registrar_cert",
+          "title": "Obtain the Registrar's Certificate (Form B103)",
+          "description": "Obtain the Registrar's Certificate (Form B103) from the Registrar or Additional District Registrar.",
+          "deadline_badge": "Rs. 120",
+          "required_docs": [],
+          "strike_doc_types": ["FORM_B103"],
+          "strike_keywords": ["got registrar's certificate", "got the registrar's certificate", "got b103", "b103 issued"]
+        },
+        {
+          "step_id": "ch_solemnize",
+          "title": "Solemnize the Marriage at the Church",
+          "description": "Present the Registrar's Certificate to the Minister of the church where the marriage will take place; the Minister solemnizes the marriage and issues the Minister's Certificate (Form B112).",
+          "deadline_badge": "At the church",
+          "required_docs": ["Registrar's Certificate (Form B103)"],
+          "strike_doc_types": ["FORM_B112"],
+          "strike_keywords": ["wedding done", "married at the church", "got minister's certificate", "got b112"]
+        },
+        {
+          "step_id": "ch_legal_cert",
+          "title": "Get the Legal Marriage Certificate",
+          "description": "Submit the Minister's Certificate (Form B112) to the Additional District Registrar of the Divisional Secretariat where the church is located to obtain the legal marriage certificate. Registration fee: Rs. 900.",
+          "deadline_badge": "Rs. 900",
+          "required_docs": ["Minister's Certificate (Form B112)"],
+          "strike_doc_types": ["MARRIAGE_CERTIFICATE"],
+          "strike_keywords": ["got marriage certificate", "got the marriage certificate", "marriage registered"]
+        }
+      ]
+    },
+    "general": {
+      "pathway_id": "general",
+      "pathway_label": "General Marriage (Marriage Registration Ordinance)",
+      "detect_keywords": ["general", "registrar office", "civil marriage", "සාමාන්‍ය", "பொது"],
+      "steps": [
+        {
+          "step_id": "gen_eligibility",
+          "title": "Check Eligibility and the 10-Day Residence Rule",
+          "description": "Open to parties of any nationality or religion unless both are Muslims. Both must be 18 or over, not within the prohibited degrees of relationship, with no valid prior marriage. Both parties must have lived in the division (or in their respective divisions) for the 10 days before the notice; if one party was abroad, the other must have lived in Sri Lanka for those 10 days, and if both were abroad, one must have lived in Sri Lanka for 4 days.",
+          "deadline_badge": "Before notice",
+          "required_docs": ["Birth certificate copy", "NIC"],
+          "strike_doc_types": [],
+          "strike_keywords": ["we are eligible", "we are both eligible", "checked eligibility"]
+        },
+        {
+          "step_id": "gen_notice",
+          "title": "Hand Over the Notice of Marriage (Form B100)",
+          "description": "Write the Notice of Marriage in duplicate, have it certified (by the Marriage Registrar, a Justice of the Peace, a Notary Public or a Minister of religion) and hand it to the Marriage Registrar of the division with a copy of the birth certificate and NIC. Notice fee: Rs. 120 (cash).",
+          "deadline_badge": "Rs. 120",
+          "required_docs": ["Notice of Marriage (Form B100) x2", "Birth certificate copy", "NIC"],
+          "strike_doc_types": ["FORM_B100"],
+          "strike_keywords": ["handed over the notice", "submitted the notice", "gave the notice", "notice submitted"]
+        },
+        {
+          "step_id": "gen_wait",
+          "title": "Wait 14 Days (or Request a Special Licence)",
+          "description": "14 days must pass after the notice before registration. To register earlier, request registration under a special licence (Rs. 120). If notices were given in two divisions, registration follows the exchange of notices and the Registrar's certificate (Rs. 120). Registering outside the Registrar's office needs special permission and the prescribed fee.",
+          "deadline_badge": "14 days",
+          "required_docs": [],
+          "strike_doc_types": [],
+          "strike_keywords": ["14 days passed", "fourteen days passed", "got special license", "got special licence"]
+        },
+        {
+          "step_id": "gen_register",
+          "title": "Register the Marriage before Two Witnesses",
+          "description": "The Registrar registers the marriage in the presence of two witnesses and hands the third copy of the marriage certificate to the bride. Solemnization fee: Rs. 900 (cash).",
+          "deadline_badge": "Rs. 900",
+          "required_docs": ["Two witnesses"],
+          "strike_doc_types": ["MARRIAGE_CERTIFICATE"],
+          "strike_keywords": ["marriage registered", "registered the marriage", "got marriage certificate", "got the marriage certificate"]
+        }
+      ]
+    }
+  },
+  "documents": [
+    {
+      "doc_type": "FORM_B100",
+      "label": "Notice of Marriage (Form B100)",
+      "cues": ["b100", "b 100", "b-100", "notice of marriage"],
+      "missing_field_rules": [
+        {"pattern": "(?:certified\\s+by|certifying\\s+officer|attestation)\\s*[:\\-]?\\s*(?:_+|\\[\\s*missing\\s*\\]|missing|blank|none|$)", "label": "Notice not certified (Registrar / JP / Notary / Minister)"},
+        {"pattern": "(?:signature\\s+of\\s+(?:the\\s+)?part(?:y|ies)|signature)\\s*[:\\-]?\\s*(?:_+|\\[\\s*missing\\s*\\]|missing|blank|none|not\\s+signed|$)", "label": "Party signature missing"},
+        {"pattern": "(?:unsigned|signature\\s+missing)", "label": "Party signature missing"}
+      ]
+    },
+    {
+      "doc_type": "FORM_C3",
+      "label": "Notice of Kandyan Marriage (Form C3)",
+      "infer_pathway": "kandyan",
+      "cues": ["notice of kandyan marriage", "kandyan marriage", "form c3", "c3"]
+    },
+    {
+      "doc_type": "FORM_B103",
+      "label": "Registrar's Certificate (Form B103)",
+      "infer_pathway": "church",
+      "cues": ["b103", "b 103", "registrar's certificate", "registrars certificate"]
+    },
+    {
+      "doc_type": "FORM_B112",
+      "label": "Minister's Certificate (Form B112)",
+      "infer_pathway": "church",
+      "cues": ["b112", "b 112", "minister's certificate", "ministers certificate"]
+    },
+    {
+      "doc_type": "WALI_DECLARATION",
+      "label": "Declaration by a Wali of a Bride (Form E2/3)",
+      "infer_pathway": "muslim",
+      "cues": ["wali", "e2/3", "e 2/3", "declaration by a wali", "nikah"]
+    },
+    {
+      "doc_type": "RG_MARRIAGE_LICENCE",
+      "label": "Registrar General's licence for marriage with a foreign national",
+      "infer_pathway": "foreign_national",
+      "cues": ["registrar general's licence", "registrar general's license", "license issued by the registrar general", "licence issued by the registrar general"]
+    },
+    {
+      "doc_type": "POLICE_CLEARANCE",
+      "label": "Police clearance certificate (foreign national)",
+      "infer_pathway": "foreign_national",
+      "cues": ["police clearance"]
+    },
+    {
+      "doc_type": "CIVIL_STATUS_CERTIFICATE",
+      "label": "Certificate of civil status (foreign national)",
+      "infer_pathway": "foreign_national",
+      "cues": ["civil status", "certificate of no impediment", "single status"]
+    },
+    {
+      "doc_type": "MARRIAGE_CERTIFICATE",
+      "label": "Marriage certificate",
+      "cues": ["certificate of marriage", "marriage certificate", "විවාහ සහතිකය", "திருமணச் சான்றிதழ்"]
+    }
+  ]
+}

@@ -17,6 +17,44 @@ _URL_RE = re.compile(r"https?://\S+")
 _MD_SYNTAX_RE = re.compile(r"[*_`#>]+")
 _WHITESPACE_RE = re.compile(r"\s+")
 
+# Shared by Gemini Live and the Gemini-TTS fallback so both speak with the same accent.
+SRI_LANKAN_ACCENT_INSTRUCTION = (
+    "Always speak with a natural Sri Lankan accent, as a friendly Sri Lankan government "
+    "officer would, whether the text is in English, Sinhala, or Tamil. For English, use "
+    "Sri Lankan English pronunciation and rhythm, not American or British."
+)
+
+# Tamil only: Gemini voices default to an Indian accent (there is no ta-LK Gemini voice) and
+# colloquial spoken forms, so ask explicitly for Sri Lankan, written-form pronunciation.
+SRI_LANKAN_TAMIL_INSTRUCTION = (
+    "Speak Tamil exactly as a native Sri Lankan Tamil speaker from Jaffna (Yazhpanam) would. "
+    "Use Sri Lankan (Eelam) Tamil pronunciation and intonation: clear, fuller vowels, crisp "
+    "consonants, a flatter, gentler melody. Do NOT use an Indian or Chennai Tamil accent or "
+    "Tamil Nadu intonation. Pronounce every word fully and correctly as it is written in formal "
+    "Tamil, including the final vowel or syllable of each word; never shorten words to "
+    "colloquial spoken forms. For example, தேவை is pronounced 'thēvai', never 'thēva'."
+)
+
+# Per-language default voices (prebuilt Gemini voices, valid for both Live and Gemini-TTS).
+# Charon was picked by ear as the most Sri Lankan-sounding Tamil voice.
+_DEFAULT_VOICE_BY_LANGUAGE = {"ta": "Charon"}
+
+
+def accent_instruction(language: str) -> str:
+    """Return the Sri Lankan accent/pronunciation instruction for the response language."""
+    if (language or "en").lower() == "ta":
+        return f"{SRI_LANKAN_ACCENT_INSTRUCTION} {SRI_LANKAN_TAMIL_INSTRUCTION}"
+    return SRI_LANKAN_ACCENT_INSTRUCTION
+
+
+def voice_for_language(language: str) -> str:
+    """Prebuilt voice name: GEMINI_VOICE_<LANG> override, then per-language default, then GEMINI_LIVE_VOICE."""
+    lang = (language or "en").lower()
+    override = os.getenv(f"GEMINI_VOICE_{lang.upper()}")
+    if override:
+        return override
+    return _DEFAULT_VOICE_BY_LANGUAGE.get(lang) or os.getenv("GEMINI_LIVE_VOICE", "Aoede")
+
 
 def emotion_voice_style_hint(emotion: EmotionType) -> str:
     """Return speaking pace/tone instruction for TTS / Gemini Live audio output."""
@@ -68,6 +106,13 @@ def _pcm16_to_wav_base64(
     return base64.b64encode(buf.getvalue()).decode("ascii")
 
 
+def audio_mime_type(audio_b64: Optional[str]) -> Optional[str]:
+    """MIME type of base64 audio from synthesize_speech_audio*: WAV (Gemini Live) or MP3 (Gemini-TTS)."""
+    if not audio_b64:
+        return None
+    return "audio/wav" if audio_b64.startswith("UklGR") else "audio/mpeg"
+
+
 def transcribe_audio_turn(
     audio_bytes: bytes, mime_type: str = "audio/webm", language_hint: str = "auto"
 ) -> Tuple[str, str]:
@@ -113,13 +158,12 @@ async def _synthesize_via_gemini_live(
         speech_config=types.SpeechConfig(
             language_code=locale,
             voice_config=types.VoiceConfig(
-                prebuilt_voice_config=types.PrebuiltVoiceConfig(
-                    voice_name=os.getenv("GEMINI_LIVE_VOICE", "Aoede")
-                )
+                prebuilt_voice_config=types.PrebuiltVoiceConfig(voice_name=voice_for_language(language))
             ),
         ),
         system_instruction=(
             f"You are a Sri Lankan civic voice assistant speaking in locale {locale}. "
+            f"{accent_instruction(language)} "
             f"{style_hint} Read the user's text aloud verbatim and warmly. "
             "Do not add extra facts, fees, or commentary."
         ),
@@ -152,31 +196,37 @@ async def _synthesize_via_gemini_live(
     return _pcm16_to_wav_base64(b"".join(pcm_chunks))
 
 
-def _synthesize_via_google_cloud_tts(
+def _synthesize_via_gemini_tts(
     spoken_text: str,
     *,
     language: str,
     emotion: EmotionType,
 ) -> Optional[str]:
-    """Optional Google Cloud Text-to-Speech fallback for en-US / si-LK / ta-IN."""
+    """Gemini-TTS fallback (Cloud Text-to-Speech, Gemini voices) for en-US / si-LK / ta-IN.
+
+    Unlike classic Cloud TTS voices, Gemini-TTS supports si-LK (preview) and takes a natural-language
+    style prompt, so the Sri Lankan accent and emotion pacing carry over from the Live path.
+    Auth uses Application Default Credentials (GOOGLE_APPLICATION_CREDENTIALS).
+    """
     try:
         from google.cloud import texttospeech
     except ImportError:
         return None
 
     locale = _locale_for_language(language)
-    speaking_rate = 0.88 if emotion == "grieving_distressed" else (0.94 if emotion == "confused_overwhelmed" else 1.0)
+    style_prompt = (
+        f"{accent_instruction(language)} {emotion_voice_style_hint(emotion)} "
+        "Read the text aloud verbatim and warmly."
+    )
 
     client = texttospeech.TextToSpeechClient()
-    synthesis_input = texttospeech.SynthesisInput(text=spoken_text)
+    synthesis_input = texttospeech.SynthesisInput(text=spoken_text, prompt=style_prompt)
     voice = texttospeech.VoiceSelectionParams(
         language_code=locale,
-        ssml_gender=texttospeech.SsmlVoiceGender.NEUTRAL,
+        name=voice_for_language(language),
+        model_name=os.getenv("GEMINI_TTS_MODEL", "gemini-2.5-flash-tts"),
     )
-    audio_config = texttospeech.AudioConfig(
-        audio_encoding=texttospeech.AudioEncoding.MP3,
-        speaking_rate=speaking_rate,
-    )
+    audio_config = texttospeech.AudioConfig(audio_encoding=texttospeech.AudioEncoding.MP3)
     response = client.synthesize_speech(input=synthesis_input, voice=voice, audio_config=audio_config)
     if getattr(response, "audio_content", None):
         return base64.b64encode(response.audio_content).decode("ascii")
@@ -209,7 +259,7 @@ async def synthesize_speech_audio_async(
     if os.getenv("ENABLE_GOOGLE_CLOUD_TTS", "false").lower() == "true" or os.getenv("GOOGLE_APPLICATION_CREDENTIALS"):
         try:
             return await asyncio.to_thread(
-                _synthesize_via_google_cloud_tts,
+                _synthesize_via_gemini_tts,
                 spoken_text,
                 language=language,
                 emotion=emotion,

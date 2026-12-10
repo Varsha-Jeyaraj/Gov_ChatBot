@@ -221,7 +221,7 @@ class TestLankaCivicRAG(unittest.TestCase):
         client = TestClient(app)
 
         # 1. Create session & ask grieving home-death question
-        sess_resp = client.post("/api/v1/plugin/sessions").json()
+        sess_resp = client.post("/api/v1/plugin/sessions", json={"user_id": "browser_a"}).json()
         sid = sess_resp["session_id"]
 
         chat1 = client.post(
@@ -244,7 +244,7 @@ class TestLankaCivicRAG(unittest.TestCase):
         self.assertEqual(body2["checklist_state"]["completed_count"], 1)
 
         # 3. Upload Form B33 attachment on a fresh hospital session -> auto-strikes hosp_form_b33
-        sid2 = client.post("/api/v1/plugin/sessions").json()["session_id"]
+        sid2 = client.post("/api/v1/plugin/sessions", json={"user_id": "browser_a"}).json()["session_id"]
         upload_resp = client.post(
             "/api/v1/plugin/documents/analyze",
             data={"session_id": sid2},
@@ -283,11 +283,19 @@ class TestLankaCivicRAG(unittest.TestCase):
         self.assertIn("K-35A", passport_chat.json()["answer_markdown"])
 
         # 5. Multi-chat conversation history: list both chats and load full history for sid
-        sessions_list = client.get("/api/v1/plugin/sessions")
+        sessions_list = client.get("/api/v1/plugin/sessions", params={"user_id": "browser_a"})
         self.assertEqual(sessions_list.status_code, 200)
         ids = [s["session_id"] for s in sessions_list.json()]
         self.assertIn(sid, ids)
         self.assertIn(sid2, ids)
+
+        # Privacy: another browser, or a request with no user_id, never sees these chats
+        other_ids = [
+            s["session_id"]
+            for s in client.get("/api/v1/plugin/sessions", params={"user_id": "browser_b"}).json()
+        ]
+        self.assertNotIn(sid, other_ids)
+        self.assertEqual(client.get("/api/v1/plugin/sessions").json(), [])
 
         hist = client.get(f"/api/v1/plugin/sessions/{sid}")
         self.assertEqual(hist.status_code, 200)

@@ -120,6 +120,17 @@ class SyncRunModel(Base):
     docs_suspect = Column(Integer, nullable=False, default=0)
 
 
+class WorkflowPackModel(Base):
+    """Domain packs uploaded via the admin UI (override data/workflows/*.json with the same id)."""
+
+    __tablename__ = "workflow_packs"
+
+    workflow_id = Column(String(128), primary_key=True)
+    domain = Column(String(128), nullable=False, index=True)
+    pack_json = Column(Text, nullable=False)
+    updated_at = Column(DateTime(timezone=True), nullable=False, default=utc_now, onupdate=utc_now)
+
+
 class AdminUserModel(Base):
     __tablename__ = "admin_users"
 

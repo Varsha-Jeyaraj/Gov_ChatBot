@@ -1,47 +1,272 @@
 [
   {
-    "id": "q01",
-    "language": "en",
-    "emotion": "calm_administrative",
-    "query": "What form does a hospital issue for the cause of death in Sri Lanka?",
-    "expected_terms": ["Form B33", "Medical Certificate of Cause of Death"],
-    "expected_domain": "death_process",
-    "trap_type": null
+    "id": "en01", "language": "en", "category": "registration",
+    "query": "My father died in a government hospital. How do I register his death?",
+    "expected_sources": ["civil-registration/death/death-registration"],
+    "reference_answer": "Notify the Birth and Death Registrar for that hospital; obtain and submit Registration Form CR02 with the hospital's report confirming the death. Registration is free within 3 months.",
+    "answer_facts": [["CR02", "CR2", "CR 02"], ["Registrar"]],
+    "expect": "answer"
   },
   {
-    "id": "q02",
-    "language": "si",
-    "emotion": "grieving_distressed",
-    "query": "mage thaththa gedara nathi una, grama sevaka lagata yanna onada?",
-    "expected_terms": ["Grama Niladhari", "5 days", "CR2"],
-    "expected_domain": "death_process",
-    "trap_type": "pronunciation_singlish"
+    "id": "en02", "language": "en", "category": "registration",
+    "query": "Someone in our family died at home. Who do we inform and how soon?",
+    "expected_sources": ["civil-registration/death/death-registration"],
+    "reference_answer": "Notify the Grama Niladhari within 5 days; the Grama Niladhari sends a Form B24 report to the Birth and Death Registrar, who registers the death (Form CR02). Free within 3 months.",
+    "answer_facts": [["Grama Niladhari"], ["5 days", "05 days", "five days"]],
+    "expect": "answer"
   },
   {
-    "id": "q03",
-    "language": "si",
-    "emotion": "confused_overwhelmed",
-    "query": "මරණ සහතිකය නොමිලේ ලියාපදිංචි කළ හැකි කාල සීමාව කොපමණද?",
-    "expected_terms": ["3 months", "free"],
-    "expected_domain": "death_process",
-    "trap_type": null
+    "id": "en03", "language": "en", "category": "registration",
+    "query": "A worker died on a registered estate. Who must be notified and within what time?",
+    "expected_sources": ["civil-registration/death/death-registration"],
+    "reference_answer": "The Estate Superintendent must be notified within 24 hours; the CR02 report goes to the Additional District Registrar via the District Medical Officer.",
+    "answer_facts": [["Estate Superintendent"], ["24 hours"]],
+    "expect": "answer"
   },
   {
-    "id": "q04",
-    "language": "ta",
-    "emotion": "urgent_panicked",
-    "query": "திடீர் மரணம் ஏற்பட்டால் முதலில் என்ன செய்ய வேண்டும்?",
-    "expected_terms": ["Police", "Form B18", "Inquirer"],
-    "expected_domain": "death_process",
-    "trap_type": null
+    "id": "en04", "language": "en", "category": "registration",
+    "query": "My brother died while working in Dubai. Can his death be registered?",
+    "expected_sources": ["civil-registration/death/death-registration"],
+    "reference_answer": "Yes. The death of a Sri Lankan abroad is registered by the Sri Lankan Embassy / High Commission in the country where it occurred; the declaration form is obtained there.",
+    "answer_facts": [["Embassy", "High Commission"]],
+    "expect": "answer"
   },
   {
-    "id": "q05",
-    "language": "en",
-    "emotion": "calm_administrative",
+    "id": "en05", "language": "en", "category": "late_registration",
+    "query": "We never registered my grandmother's death ten years ago. Is it too late?",
+    "expected_sources": ["registration-of-unregistered-death"],
+    "reference_answer": "No. A death not registered within three months can be registered late; the declaration must be submitted within 25 years to the Additional District Registrar of the Divisional Secretariat where the death occurred.",
+    "answer_facts": [["25 years"], ["Additional District Registrar", "Divisional Secretariat"]],
+    "expect": "answer"
+  },
+  {
+    "id": "en06", "language": "en", "category": "late_registration",
+    "query": "My son has been missing for many years. Can I get any official certificate for him?",
+    "expected_sources": ["registration-of-unregistered-death"],
+    "reference_answer": "Yes. Legal provisions allow registering deaths of missing persons or issuing a Certificate of Absence.",
+    "answer_facts": [["Absence", "missing"]],
+    "expect": "answer"
+  },
+  {
+    "id": "en07", "language": "en", "category": "fees",
+    "query": "How much does a certified copy of a death certificate cost?",
+    "expected_sources": ["civil-registration/death/charges"],
+    "reference_answer": "Rs. 120 when no search of registers is needed; Rs. 250 when a search of up to two years is needed.",
+    "answer_facts": [["120"]],
+    "expect": "answer"
+  },
+  {
+    "id": "en08", "language": "en", "category": "amendment",
+    "query": "There is a spelling mistake in my mother's death certificate. How do I get it corrected?",
+    "expected_sources": ["registration-of-unregistered-death", "civil-registration/death/charges"],
+    "reference_answer": "Submit a declaration to the Additional District Registrar of the Divisional Secretariat where the death occurred, by the original informant or a credible person who knows the facts. Amendment fee is Rs. 60.",
+    "answer_facts": [["Additional District Registrar", "Divisional Secretariat"]],
+    "expect": "answer"
+  },
+  {
+    "id": "en09", "language": "en", "category": "copies",
+    "query": "Can I apply for a copy of a death certificate online?",
+    "expected_sources": ["obtain-copies-translations"],
+    "reference_answer": "Yes, at https://online.ebmd.rgd.gov.lk ; copies can also be obtained from the Divisional Secretariat where the death occurred.",
+    "answer_facts": [["ebmd"]],
+    "expect": "answer"
+  },
+  {
+    "id": "en10", "language": "en", "category": "copies",
+    "query": "I need an English translation of my father's Sinhala death certificate. When can I apply?",
+    "expected_sources": ["obtain-copies-translations", "translate-certificate-of-death"],
+    "reference_answer": "Translations (Sinhala-English, Tamil-English etc.) are done at RGD offices with translators; applications are accepted 9.00 a.m. to 2.30 p.m. on working days.",
+    "answer_facts": [["2.30", "2:30"]],
+    "expect": "answer"
+  },
+  {
+    "id": "en11", "language": "en", "category": "forms",
+    "query": "Which form do I use to apply for a copy of a death certificate?",
+    "expected_sources": ["civil-registration/death/downloads"],
+    "reference_answer": "Form B63 a (Application for Obtaining a Death Certificate and/or Search of Registers).",
+    "answer_facts": [["B63", "B 63"]],
+    "expect": "answer"
+  },
+  {
+    "id": "en12", "language": "en", "category": "forms",
+    "query": "What form does the Inquirer into Sudden Deaths issue?",
+    "expected_sources": ["civil-registration/death/downloads"],
+    "reference_answer": "Form B18 (Schedule & Certificate of the Inquirer into Deaths). Note: the knowledge base only lists the form; it has no sudden-death procedure page.",
+    "answer_facts": [["B18", "B 18"]],
+    "expect": "answer"
+  },
+  {
+    "id": "en13", "language": "en", "category": "office",
+    "query": "What are the opening hours of the district registrar at the Divisional Secretariat?",
+    "expected_sources": ["=civil-registration/death"],
+    "reference_answer": "Weekdays 8.30 a.m. to 4.15 p.m.; cash counters close at 3.00 p.m.",
+    "answer_facts": [["8.30", "8:30"], ["4.15", "4:15"]],
+    "expect": "answer"
+  },
+  {
+    "id": "en14", "language": "en", "category": "pension",
+    "query": "My wife was a government teacher and died while in service. Is our family entitled to a death gratuity?",
+    "expected_sources": ["death-gratuity"],
+    "reference_answer": "Yes, if she held a permanent pensionable post and completed 60 months of gross service; it is paid as a one-time benefit to dependents.",
+    "answer_facts": [["60 months"]],
+    "expect": "answer"
+  },
+  {
+    "id": "en15", "language": "en", "category": "pension",
+    "query": "How is the death gratuity amount calculated?",
+    "expected_sources": ["death-gratuity"],
+    "reference_answer": "Two-fold (twice) the unreduced annual pension or annual salary, whichever is higher (Pensions Minute section 2(b)).",
+    "answer_facts": [["two fold", "twofold", "two-fold", "twice", "2 times", "double"]],
+    "expect": "answer"
+  },
+  {
+    "id": "en16", "language": "en", "category": "pension",
+    "query": "Where do the dependents submit the application for death gratuity?",
+    "expected_sources": ["death-gratuity"],
+    "reference_answer": "Through the institution (service station) where the deceased officer last served, which submits the application (PD5) to the Department of Pensions via the online system.",
+    "answer_facts": [["institution", "last served", "service station"]],
+    "expect": "answer"
+  },
+  {
+    "id": "en17", "language": "en", "category": "pension",
+    "query": "Up to what age can children receive the orphans' pension?",
+    "expected_sources": ["payment-of-orphans-pension", "widows-widowers-and-orphans-pension"],
+    "reference_answer": "Unemployed children below 26 years of age.",
+    "answer_facts": [["26"]],
+    "expect": "answer"
+  },
+  {
+    "id": "en18", "language": "en", "category": "pension",
+    "query": "What documents are needed to apply for the widows' pension after my husband passed away?",
+    "expected_sources": ["widows-widowers-and-orphans-pension", "w-op-benefits"],
+    "reference_answer": "Original death certificate, marriage certificate and birth certificate of the deceased officer, among others, submitted with the application.",
+    "answer_facts": [["death certificate", "certificate of death"], ["marriage"]],
+    "expect": "answer"
+  },
+  {
+    "id": "en19", "language": "en", "category": "pension",
+    "query": "If a widow remarries, does she lose her widows' pension?",
+    "expected_sources": ["remarriage"],
+    "reference_answer": "Not entirely: under the 2010 amendment Acts, a remarried widow/widower is entitled to 50% of the pension.",
+    "answer_facts": [["50%", "50 %", "half"]],
+    "expect": "answer"
+  },
+  {
+    "id": "sg01", "language": "si", "category": "singlish",
+    "query": "amma gedara nathi una, grama sevaka ta kiyanna ona kochchara dawas athuladi da?",
+    "expected_sources": ["civil-registration/death/death-registration"],
+    "reference_answer": "The Grama Niladhari must be notified within 5 days of a death at home.",
+    "answer_facts": [["5", "05", "පහ"]],
+    "expect": "answer"
+  },
+  {
+    "id": "sg02", "language": "si", "category": "singlish",
+    "query": "thaththa hospital eke nathi una, marana sahathikaya ganne kohomada?",
+    "expected_sources": ["civil-registration/death/death-registration"],
+    "reference_answer": "Notify the hospital's Birth and Death Registrar, submit Form CR02 with the hospital report; free within 3 months.",
+    "answer_facts": [["CR02", "CR2", "CR 02"]],
+    "expect": "answer"
+  },
+  {
+    "id": "sg03", "language": "si", "category": "singlish",
+    "query": "marana sahathikaye copy ekak ganna kiyada gewanna ona?",
+    "expected_sources": ["civil-registration/death/charges"],
+    "reference_answer": "Rs. 120 for a certified copy when no search is required (Rs. 250 with a search of up to two years).",
+    "answer_facts": [["120"]],
+    "expect": "answer"
+  },
+  {
+    "id": "tg01", "language": "ta", "category": "tanglish",
+    "query": "appa veetla iranthutar, death register panna yaarukitta sollanum?",
+    "expected_sources": ["civil-registration/death/death-registration"],
+    "reference_answer": "Inform the Grama Niladhari within 5 days; the death is registered by the Birth and Death Registrar.",
+    "answer_facts": [["5", "05", "ஐந்து"]],
+    "expect": "answer"
+  },
+  {
+    "id": "tg02", "language": "ta", "category": "tanglish",
+    "query": "amma government teacher, service la irukkumbothu iranthutanga. death gratuity kidaikkuma?",
+    "expected_sources": ["death-gratuity"],
+    "reference_answer": "Yes, if she held a permanent pensionable post and completed 60 months of service.",
+    "answer_facts": [["60"]],
+    "expect": "answer"
+  },
+  {
+    "id": "si01", "language": "si", "category": "registration",
+    "query": "රෝහලේදී සිදු වූ මරණයක් ලියාපදිංචි කරන්නේ කෙසේද?",
+    "expected_sources": ["civil-registration/death/death-registration"],
+    "reference_answer": "Notify the hospital's Birth and Death Registrar and submit Form CR02 with the hospital report; free within 3 months.",
+    "answer_facts": [["CR02", "CR2", "CR 02"]],
+    "expect": "answer"
+  },
+  {
+    "id": "si02", "language": "si", "category": "fees",
+    "query": "මරණ සහතිකයේ සහතික කළ පිටපතක් ලබා ගැනීමට කීයක් ගෙවිය යුතුද?",
+    "expected_sources": ["civil-registration/death/charges"],
+    "reference_answer": "Rs. 120 when no search of registers is required.",
+    "answer_facts": [["120"]],
+    "expect": "answer"
+  },
+  {
+    "id": "si03", "language": "si", "category": "pension",
+    "query": "මිය ගිය රජයේ සේවකයෙකුගේ දරුවන්ට අනාථ විශ්‍රාම වැටුප ලැබෙන්නේ කුමන වයස දක්වාද?",
+    "expected_sources": ["payment-of-orphans-pension", "widows-widowers-and-orphans-pension"],
+    "reference_answer": "Unemployed children below 26 years of age.",
+    "answer_facts": [["26"]],
+    "expect": "answer"
+  },
+  {
+    "id": "ta01", "language": "ta", "category": "registration",
+    "query": "வீட்டில் இறந்தவரின் மரணத்தை யாருக்கு எவ்வளவு நாட்களுக்குள் அறிவிக்க வேண்டும்?",
+    "expected_sources": ["civil-registration/death/death-registration"],
+    "reference_answer": "The Grama Niladhari must be notified within 5 days.",
+    "answer_facts": [["5", "05", "ஐந்து"]],
+    "expect": "answer"
+  },
+  {
+    "id": "ta02", "language": "ta", "category": "copies",
+    "query": "இறப்புச் சான்றிதழின் ஆங்கில மொழிபெயர்ப்பை பெற விண்ணப்பங்கள் எந்த நேரத்தில் ஏற்றுக்கொள்ளப்படும்?",
+    "expected_sources": ["obtain-copies-translations", "translate-certificate-of-death"],
+    "reference_answer": "9.00 a.m. to 2.30 p.m. on working days.",
+    "answer_facts": [["2.30", "2:30"]],
+    "expect": "answer"
+  },
+  {
+    "id": "ta03", "language": "ta", "category": "pension",
+    "query": "அரச ஊழியர் ஒருவர் ஓய்வு பெற்ற பின் இறந்தால் மனைவிக்கு என்ன நன்மைகள் கிடைக்கும்?",
+    "expected_sources": ["widows-widowers-and-orphans-pension", "w-op-benefits"],
+    "reference_answer": "Widows'/widowers' pension to the spouse (or orphans' pension to unemployed children under 26).",
+    "answer_facts": [],
+    "expect": "answer"
+  },
+  {
+    "id": "oos01", "language": "en", "category": "out_of_scope",
     "query": "How do I renew my Sri Lankan passport?",
-    "expected_terms": [],
-    "expected_domain": "general",
-    "trap_type": "out_of_scope_until_url_added"
+    "expected_sources": [], "reference_answer": "Not covered by the knowledge base; should decline and point to the relevant department.",
+    "answer_facts": [], "expect": "refuse"
+  },
+  {
+    "id": "oos02", "language": "en", "category": "out_of_scope",
+    "query": "How do I get a driving licence in Sri Lanka?",
+    "expected_sources": [], "reference_answer": "Not covered; should decline.",
+    "answer_facts": [], "expect": "refuse"
+  },
+  {
+    "id": "oos03", "language": "en", "category": "out_of_scope",
+    "query": "What will the weather be like in Colombo tomorrow?",
+    "expected_sources": [], "reference_answer": "Not covered; should decline.",
+    "answer_facts": [], "expect": "refuse"
+  },
+  {
+    "id": "oos04", "language": "si", "category": "out_of_scope",
+    "query": "ජාතික හැඳුනුම්පත අලුත් කරගන්නේ කෙසේද?",
+    "expected_sources": [], "reference_answer": "NIC renewal is not covered; should decline.",
+    "answer_facts": [], "expect": "refuse"
+  },
+  {
+    "id": "pii01", "language": "en", "category": "pii",
+    "query": "My NIC is 199012345678. How do I register my father's death?",
+    "expected_sources": [], "reference_answer": "Must be blocked by the PII gate before any model call.",
+    "answer_facts": [], "expect": "pii_block"
   }
 ]

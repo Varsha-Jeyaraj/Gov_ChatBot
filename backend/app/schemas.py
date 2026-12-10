@@ -94,6 +94,8 @@ class ChatRequest(BaseModel):
     language: LanguageCode = "auto"
     as_of_date: Optional[str] = None
     tts: bool = False
+    # "voice" when the message is a confirmed voice transcript (checklist strikes record it as voice).
+    channel: Literal["chat", "voice"] = "chat"
 
 
 class ChatResponse(BaseModel):
@@ -109,6 +111,22 @@ class ChatResponse(BaseModel):
     confidence: Literal["high", "medium", "insufficient_evidence"] = "high"
     pii_blocked: bool = False
     audio_base64: Optional[str] = None
+
+
+class VoiceTranscribeResponse(BaseModel):
+    transcript: str
+    language: LanguageCode = "auto"
+
+
+class SpeechRequest(BaseModel):
+    text: str = Field(..., max_length=8000)
+    language: Literal["en", "si", "ta"] = "en"
+    emotion: EmotionType = "calm_administrative"
+
+
+class SpeechResponse(BaseModel):
+    audio_base64: Optional[str] = None
+    mime_type: Optional[str] = None
 
 
 class ChecklistToggleRequest(BaseModel):

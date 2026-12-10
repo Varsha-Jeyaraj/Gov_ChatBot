@@ -19,6 +19,7 @@ from backend.app.agents.intake_agent import analyze_user_input
 from backend.app.agents.output_agent import synthesize_empathetic_answer
 from backend.app.checklist_engine import ChecklistEngine
 from backend.app.doc_analyzer import classify_and_extract_attachment
+from backend.app.domain_registry import get_domain_registry
 from backend.app.schemas import (
     ChatHistoryMessage,
     ChatRequest,
@@ -33,8 +34,12 @@ from backend.app.schemas import (
     EvalMetricsResponse,
     SessionCreateRequest,
     SessionCreateResponse,
+    SpeechRequest,
+    SpeechResponse,
+    VoiceTranscribeResponse,
 )
 from backend.app.voice_live import (
+    audio_mime_type,
     emotion_voice_style_hint,
     synthesize_speech_audio_async,
     transcribe_audio_turn,
@@ -65,6 +70,7 @@ def create_app(
     @asynccontextmanager
     async def lifespan(_app: FastAPI):
         init_db()
+        get_domain_registry().reload()  # pick up admin packs / source domains now that tables exist
         db = SessionLocal()
         try:
             admin_routes.ensure_default_admin(db)
@@ -91,7 +97,7 @@ def create_app(
     app = FastAPI(
         title="Lanka Civic AI Plugin API",
         version="1.0.0",
-        description="General Sri Lankan Government Superapp Chatbot Plugin (Phase 1: Death Process)",
+        description="General Sri Lankan Government Superapp Chatbot Plugin (data-driven service domains)",
         lifespan=lifespan,
     )
 
@@ -272,11 +278,7 @@ def create_app(
                 "Ayubowan / Vanakkam / Welcome. Ask any Sri Lankan government service question in English, "
                 "Sinhala, Tamil, or SinGlish/TanGlish—or upload a document or voice note."
             ),
-            quick_replies=[
-                "Death registration process",
-                "Died at Home (Natural)",
-                "Died at Hospital",
-            ],
+            quick_replies=get_domain_registry().starter_prompts()[:4],
         )
 
     @app.get("/api/v1/plugin/sessions", response_model=List[ChatSessionSummary])
@@ -284,10 +286,17 @@ def create_app(
         user_id: Optional[str] = Query(default=None),
         db: Session = Depends(get_db),
     ):
-        q = db.query(ChatSessionModel)
-        if user_id:
-            q = q.filter(ChatSessionModel.user_id == user_id)
-        rows = q.order_by(ChatSessionModel.updated_at.desc()).limit(50).all()
+        # Only ever list one user's conversations: without a user_id (the frontend sends an anonymous
+        # per-browser id) there is nothing to scope by, so return nothing rather than everyone's chats.
+        if not user_id:
+            return []
+        rows = (
+            db.query(ChatSessionModel)
+            .filter(ChatSessionModel.user_id == user_id)
+            .order_by(ChatSessionModel.updated_at.desc())
+            .limit(50)
+            .all()
+        )
         summaries: List[ChatSessionSummary] = []
         for s in rows:
             msg_count = db.query(ChatMessageModel).filter(ChatMessageModel.session_id == s.session_id).count()
@@ -349,7 +358,7 @@ def create_app(
         tts: bool = Query(default=False),
         db: Session = Depends(get_db),
     ):
-        resp = _run_chat_pipeline(db, req, channel="chat")
+        resp = _run_chat_pipeline(db, req, channel=req.channel)
         if tts or req.tts:
             resp.audio_base64 = await synthesize_speech_audio_async(
                 resp.answer_markdown,
@@ -398,6 +407,32 @@ def create_app(
         if not state:
             raise HTTPException(status_code=404, detail="No active checklist for session")
         return state
+
+    @app.post("/api/v1/plugin/voice/transcribe", response_model=VoiceTranscribeResponse)
+    async def voice_transcribe(
+        language: str = Form("auto"),
+        audio: UploadFile = File(...),
+    ):
+        """Transcribe only: the citizen confirms/edits the transcript, then sends it once via /chat
+        (channel="voice", tts=true). Nothing is answered or saved here."""
+        audio_bytes = await audio.read()
+        if not audio_bytes:
+            raise HTTPException(status_code=422, detail="Empty audio upload")
+        transcript, lang_hint = await asyncio.to_thread(
+            transcribe_audio_turn,
+            audio_bytes,
+            audio.content_type or "audio/webm",
+            language,
+        )
+        if lang_hint not in ("en", "si", "ta", "auto"):
+            lang_hint = "auto"
+        return VoiceTranscribeResponse(transcript=transcript, language=lang_hint)  # type: ignore[arg-type]
+
+    @app.post("/api/v1/plugin/speech", response_model=SpeechResponse)
+    async def speech(req: SpeechRequest):
+        """On-demand Sri Lankan-accent speech (Gemini Live, Gemini-TTS fallback) for any answer."""
+        audio_b64 = await synthesize_speech_audio_async(req.text, language=req.language, emotion=req.emotion)
+        return SpeechResponse(audio_base64=audio_b64, mime_type=audio_mime_type(audio_b64))
 
     @app.post("/api/v1/plugin/voice/turn")
     async def voice_turn(
