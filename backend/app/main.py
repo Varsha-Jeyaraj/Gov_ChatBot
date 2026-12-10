@@ -14,7 +14,8 @@ from fastapi import Body, Depends, FastAPI, File, Form, HTTPException, Query, Up
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm import Session
 
-from backend.app import admin_routes
+from backend.app import admin_routes, citizen_routes
+from backend.app.auth import citizen_owner_id, optional_citizen
 from backend.app.agents.intake_agent import analyze_user_input
 from backend.app.agents.output_agent import synthesize_empathetic_answer
 from backend.app.checklist_engine import ChecklistEngine
@@ -113,6 +114,13 @@ def create_app(
 
     app.dependency_overrides[admin_routes.get_indexer_dep] = lambda: shared_indexer
     app.include_router(admin_routes.router)
+    app.include_router(citizen_routes.router)
+
+    def _check_session_owner(sess: ChatSessionModel, citizen_id: Optional[str]) -> None:
+        # Account conversations are private to that account; anonymous ones stay link-addressable.
+        owner = sess.user_id or ""
+        if owner.startswith("user:") and owner != citizen_owner_id(citizen_id or ""):
+            raise HTTPException(status_code=404, detail="Session not found")
 
     @contextmanager
     def _resolve_db():
@@ -264,11 +272,17 @@ def create_app(
     @app.post("/api/v1/plugin/sessions", response_model=SessionCreateResponse)
     def create_session(
         req: Optional[SessionCreateRequest] = Body(default=None),
+        citizen_id: Optional[str] = Depends(optional_citizen),
         db: Session = Depends(get_db),
     ):
         sid = f"sess_{uuid.uuid4().hex[:12]}"
         title = (req.title if req and req.title else None) or "New Conversation"
-        user_id = req.user_id if req else None
+        if citizen_id:
+            user_id = citizen_owner_id(citizen_id)
+        else:
+            user_id = req.user_id if req else None
+            if user_id and user_id.startswith("user:"):
+                user_id = None  # an anonymous caller can't file a chat under someone's account
         db.add(ChatSessionModel(session_id=sid, user_id=user_id, title=title))
         db.commit()
         return SessionCreateResponse(
@@ -284,8 +298,14 @@ def create_app(
     @app.get("/api/v1/plugin/sessions", response_model=List[ChatSessionSummary])
     def list_sessions(
         user_id: Optional[str] = Query(default=None),
+        citizen_id: Optional[str] = Depends(optional_citizen),
         db: Session = Depends(get_db),
     ):
+        # A signed-in citizen sees their account's conversations; account ids can't be listed anonymously.
+        if citizen_id:
+            user_id = citizen_owner_id(citizen_id)
+        elif user_id and user_id.startswith("user:"):
+            return []
         # Only ever list one user's conversations: without a user_id (the frontend sends an anonymous
         # per-browser id) there is nothing to scope by, so return nothing rather than everyone's chats.
         if not user_id:
@@ -313,10 +333,15 @@ def create_app(
         return summaries
 
     @app.get("/api/v1/plugin/sessions/{session_id}", response_model=ChatSessionDetailResponse)
-    def get_session_history(session_id: str, db: Session = Depends(get_db)):
+    def get_session_history(
+        session_id: str,
+        citizen_id: Optional[str] = Depends(optional_citizen),
+        db: Session = Depends(get_db),
+    ):
         sess = db.query(ChatSessionModel).filter(ChatSessionModel.session_id == session_id).first()
         if not sess:
             raise HTTPException(status_code=404, detail="Session not found")
+        _check_session_owner(sess, citizen_id)
         msgs = (
             db.query(ChatMessageModel)
             .filter(ChatMessageModel.session_id == session_id)
@@ -343,10 +368,15 @@ def create_app(
         )
 
     @app.delete("/api/v1/plugin/sessions/{session_id}")
-    def delete_session(session_id: str, db: Session = Depends(get_db)):
+    def delete_session(
+        session_id: str,
+        citizen_id: Optional[str] = Depends(optional_citizen),
+        db: Session = Depends(get_db),
+    ):
         sess = db.query(ChatSessionModel).filter(ChatSessionModel.session_id == session_id).first()
         if not sess:
             raise HTTPException(status_code=404, detail="Session not found")
+        _check_session_owner(sess, citizen_id)
         db.query(ChatMessageModel).filter(ChatMessageModel.session_id == session_id).delete()
         db.delete(sess)
         db.commit()

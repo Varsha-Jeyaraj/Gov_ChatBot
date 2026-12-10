@@ -158,6 +158,33 @@ class AdminLoginResponse(BaseModel):
     expires_in: int
 
 
+class CitizenRegisterRequest(BaseModel):
+    name: str = Field(min_length=1, max_length=256)
+    email: str = Field(min_length=3, max_length=256)
+    password: str = Field(min_length=8, max_length=256)
+    # Anonymous per-browser id: conversations started before signing up move into the account.
+    anonymous_user_id: Optional[str] = None
+
+
+class CitizenLoginRequest(BaseModel):
+    email: str
+    password: str
+    anonymous_user_id: Optional[str] = None
+
+
+class CitizenUser(BaseModel):
+    id: str
+    name: str
+    email: str
+
+
+class CitizenAuthResponse(BaseModel):
+    access_token: str
+    token_type: Literal["bearer"] = "bearer"
+    expires_in: int
+    user: CitizenUser
+
+
 class AddUrlSourceRequest(BaseModel):
     url: str
     title: str

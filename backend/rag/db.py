@@ -139,6 +139,18 @@ class AdminUserModel(Base):
     created_at = Column(DateTime(timezone=True), nullable=False, default=utc_now)
 
 
+class CitizenUserModel(Base):
+    """Public (citizen) accounts: lets a signed-in user keep their conversations across devices."""
+
+    __tablename__ = "citizen_users"
+
+    id = Column(String(64), primary_key=True)
+    email = Column(String(256), nullable=False, unique=True, index=True)
+    name = Column(String(256), nullable=False)
+    password_hash = Column(String(512), nullable=False)
+    created_at = Column(DateTime(timezone=True), nullable=False, default=utc_now)
+
+
 def normalize_database_url(url: str) -> str:
     """Accept URLs as Neon/Supabase consoles print them (postgres:// or postgresql://).
 
