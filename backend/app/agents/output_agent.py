@@ -3,7 +3,6 @@
 import re
 from typing import Dict, Iterable, List, Optional, Sequence
 
-from backend.app.checklist_i18n import struck_notice
 from backend.app.schemas import Citation, EmotionType
 from backend.rag.guardrails import validate_output_urls
 from backend.rag.retriever import RetrievedSection
@@ -87,7 +86,6 @@ def synthesize_empathetic_answer(
     confidence: str,
     url_allowlist: Iterable[str],
     triage_prompt: Optional[str] = None,
-    newly_struck_items: Optional[List[str]] = None,
     conversation_history: Optional[Sequence[Dict[str, str]]] = None,
 ) -> tuple[str, List[Citation]]:
     """Generate emotion-adapted response strictly grounded in retrieved sections & allowlisted URLs."""
@@ -134,7 +132,8 @@ def synthesize_empathetic_answer(
             if emotion == "grieving_distressed":
                 tone_instruction = (
                     "User is grieving or distressed. An empathetic opening is already prepended—do NOT repeat condolences. "
-                    "Keep the answer gentle, brief, and focus ONLY on the immediate 1-2 next steps first."
+                    "Keep the answer gentle and brief: only the immediate 1-2 next steps for EACH matter the user mentions "
+                    "(e.g. both registering a death and the person's pension), if the sources cover it."
                 )
             elif emotion == "urgent_panicked":
                 tone_instruction = (
@@ -170,8 +169,6 @@ def synthesize_empathetic_answer(
         body = _extractive_relevant_excerpt(user_query, sections, max_chars=max_chars)
         body += "\n\n*Official guidance summary. Verify with your Divisional Secretariat before filing.*"
 
-    if newly_struck_items:
-        body += f"\n\n{struck_notice(lang, len(newly_struck_items))}"
     if triage_prompt:
         body += f"\n\n{triage_prompt}"
 

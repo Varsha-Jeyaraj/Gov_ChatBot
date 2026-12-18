@@ -1,6 +1,8 @@
 """Sub-Agent 2: Language-routed Hybrid Search, Convex Combination, Rerank & Proxy-Pointer."""
 
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
+from itertools import zip_longest
 import logging
 import os
 from typing import Dict, List, Optional
@@ -182,6 +184,37 @@ class HybridRetrieverAgent:
         if lang == "ta":
             return [("ta", collection_for_language("ta")), ("en", collection_for_language("en"))]
         return [("en", collection_for_language("en"))]
+
+    def retrieve_needs(
+        self, db: Session, *, needs: List[Dict[str, Optional[str]]], primary_language: str, top_k: int = 8
+    ) -> tuple[List[RetrievedSection], str]:
+        """Search each separate need on its own and interleave the results.
+
+        A single query for "register the death, and she was a pensioner" ranks one topic above the
+        other; interleaving guarantees every need that has sources a place among the top sections.
+        """
+        bind = db.get_bind()
+
+        def search(need: Dict[str, Optional[str]]) -> tuple[List[RetrievedSection], str]:
+            with Session(bind=bind, future=True) as own_db:  # sessions are not thread-safe
+                return self.retrieve(
+                    own_db,
+                    queries_by_lang={k: need.get(k) or "" for k in ("en", "si", "ta")},
+                    primary_language=primary_language,
+                    domain_filter=need.get("domain"),
+                )
+
+        with ThreadPoolExecutor(max_workers=len(needs)) as pool:
+            found = list(pool.map(search, needs))
+
+        merged: Dict[str, RetrievedSection] = {}
+        for rank in zip_longest(*(sections for sections, _ in found)):
+            for sec in rank:
+                if sec is not None:
+                    merged.setdefault(sec.node_id, sec)
+        levels = {conf for _, conf in found}
+        best = next(c for c in ("high", "medium", "insufficient_evidence") if c in levels)
+        return list(merged.values())[:top_k], best
 
     def retrieve(
         self,

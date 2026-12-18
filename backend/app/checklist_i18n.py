@@ -8,6 +8,8 @@ match against it. Only the copy returned to the client is translated, using:
    matches the English text, so an admin edit to a step never shows a stale translation;
 2. otherwise a Gemini translation, cached in memory per pathway, language and English text;
 3. otherwise English.
+
+Steps added from a chat answer carry their own translation, with 2 and 3 as the fallback.
 """
 
 from __future__ import annotations
@@ -177,6 +179,36 @@ def _localize_evidence(note: Optional[str], language: str) -> Optional[str]:
     return note
 
 
+def _localize_added_steps(state: ChecklistState, language: str) -> None:
+    """Translate (in place) the steps that came from a chat answer rather than the pack."""
+    added = [s for s in state.steps if s.added]
+    missing = {
+        s.step_id: {
+            "title": s.title,
+            "description": s.description,
+            "deadline_badge": s.deadline_badge or "",
+            "required_docs": s.required_docs,
+        }
+        for s in added
+        if language not in s.translations
+    }
+    fetched: dict = {}
+    if missing:  # the user switched language after these steps were added
+        source = {"workflow_title": state.workflow_title, "steps": missing}
+        fetched = (_translated({}, language, "added", source) or {}).get("steps", {})
+    for step in added:
+        tr = step.translations.get(language)
+        text = tr.model_dump() if tr else fetched.get(step.step_id)
+        if not text:
+            continue
+        step.title = text.get("title") or step.title
+        step.description = text.get("description") or step.description
+        if step.deadline_badge:
+            step.deadline_badge = text.get("deadline_badge") or step.deadline_badge
+        if len(text.get("required_docs") or []) == len(step.required_docs):
+            step.required_docs = text["required_docs"]
+
+
 def localize_state(state: Optional[ChecklistState], pack: Optional[dict]) -> Optional[ChecklistState]:
     """Return a copy of the saved (English) checklist in ``state.language``."""
     if state is None or state.language not in TRANSLATED_LANGUAGES:
@@ -185,6 +217,8 @@ def localize_state(state: Optional[ChecklistState], pack: Optional[dict]) -> Opt
     out = state.model_copy(deep=True)
     for step in out.steps:
         step.evidence_note = _localize_evidence(step.evidence_note, language)
+    _localize_added_steps(out, language)
+    out.workflow_title = state.title_translations.get(language) or out.workflow_title
     tr = translate_pathway(pack, state.pathway_id, language) if pack and state.pathway_id else None
     if not tr:
         return out

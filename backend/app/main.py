@@ -19,6 +19,7 @@ from backend.app.auth import citizen_owner_id, optional_citizen
 from backend.app.agents.intake_agent import analyze_user_input
 from backend.app.agents.output_agent import synthesize_empathetic_answer
 from backend.app.checklist_engine import ChecklistEngine
+from backend.app.checklist_i18n import struck_notice
 from backend.app.doc_analyzer import classify_and_extract_attachment
 from backend.app.domain_registry import get_domain_registry
 from backend.app.schemas import (
@@ -48,6 +49,9 @@ from backend.app.voice_live import (
 from backend.rag.db import (
     ChatMessageModel,
     ChatSessionModel,
+    ChecklistModel,
+    MessageChecklistModel,
+    SessionChecklistModel,
     SessionLocal,
     get_db,
     init_db,
@@ -169,7 +173,7 @@ def create_app(
                 detected_emotion=intake.detected_emotion,
                 normalized_queries=intake.normalized_queries,
                 citations=[],
-                checklist_state=checklist_engine.load_display_state(db, req.session_id),
+                checklist_state=None,
                 newly_struck_items=[],
                 quick_replies=[],
                 confidence="high",
@@ -188,17 +192,22 @@ def create_app(
 
         # Sub-Agent 2: Language-Routed Hybrid Search (Qdrant Cloud + Proxy-Pointer + Rerank)
         retriever = HybridRetrieverAgent(shared_indexer.client)
-        sections, confidence = retriever.retrieve(
-            db,
-            queries_by_lang={
-                "en": intake.normalized_queries.en,
-                "si": intake.normalized_queries.si,
-                "ta": intake.normalized_queries.ta,
-            },
-            primary_language=intake.detected_language,
-            domain_filter=intake.domain_hint,
-            status_filter="active",
-        )
+        if intake.needs:
+            sections, confidence = retriever.retrieve_needs(
+                db, needs=intake.needs, primary_language=intake.detected_language
+            )
+        else:
+            sections, confidence = retriever.retrieve(
+                db,
+                queries_by_lang={
+                    "en": intake.normalized_queries.en,
+                    "si": intake.normalized_queries.si,
+                    "ta": intake.normalized_queries.ta,
+                },
+                primary_language=intake.detected_language,
+                domain_filter=intake.domain_hint,
+                status_filter="active",
+            )
 
         # Sub-Agent 3: Emotion-Aware Empathetic Output + Canonical URL Allowlist + Multi-turn Context
         allowlist = get_canonical_url_allowlist(db)
@@ -210,9 +219,29 @@ def create_app(
             confidence=confidence,
             url_allowlist=allowlist,
             triage_prompt=triage_prompt,
-            newly_struck_items=newly_struck,
             conversation_history=conversation_history,
         )
+
+        # Add the actions this answer gives that the fixed checklist lacks (e.g. pension after a death)
+        if sections and confidence != "insufficient_evidence":
+            checklist_state, newly_struck = checklist_engine.extend_from_answer(
+                db,
+                session_id=req.session_id,
+                turn_state=checklist_state,
+                turn_struck=newly_struck,
+                awaiting_triage=bool(triage_prompt),
+                user_message=intake.current_turn_en or req.message,
+                answer_markdown=answer_md,
+                earlier_answers=[m["content"] for m in conversation_history if m["role"] == "assistant"][-3:],
+                sections=sections,
+                language=intake.detected_language,
+                domain_hint=intake.domain_hint,
+                source_channel="voice" if channel == "voice" else "chat",
+            )
+        elif checklist_state and not newly_struck and checklist_engine.is_linked(db, checklist_state.checklist_id):
+            checklist_state = None  # unanswered question: don't attach the list of an earlier matter
+        if newly_struck:
+            answer_md += f"\n\n{struck_notice(intake.detected_language, len(newly_struck))}"
 
         # Persist conversation thread & message history for multi-chat support
         sess = db.query(ChatSessionModel).filter(ChatSessionModel.session_id == req.session_id).first()
@@ -237,9 +266,18 @@ def create_app(
                 created_at=now_user,
             )
         )
+        assistant_message_id = f"msg_{uuid.uuid4().hex[:12]}"
+        if checklist_state and checklist_state.checklist_id:
+            db.add(
+                MessageChecklistModel(
+                    message_id=assistant_message_id,
+                    session_id=req.session_id,
+                    checklist_id=checklist_state.checklist_id,
+                )
+            )
         db.add(
             ChatMessageModel(
-                id=f"msg_{uuid.uuid4().hex[:12]}",
+                id=assistant_message_id,
                 session_id=req.session_id,
                 role="assistant",
                 content=answer_md,
@@ -348,6 +386,14 @@ def create_app(
             .order_by(ChatMessageModel.created_at.asc())
             .all()
         )
+        checklists = [checklist_engine.display(cl) for cl in checklist_engine.load_lists(db, session_id)]
+        links = {
+            row.message_id: row.checklist_id
+            for row in db.query(MessageChecklistModel).filter(MessageChecklistModel.session_id == session_id)
+        }
+        answers = [m for m in msgs if m.role == "assistant"]
+        if checklists and answers and not links:  # saved before lists were linked to messages
+            links[answers[-1].id] = checklists[-1].checklist_id
         history = [
             ChatHistoryMessage(
                 id=m.id,
@@ -356,6 +402,7 @@ def create_app(
                 language=m.language,  # type: ignore[arg-type]
                 emotion=m.emotion,  # type: ignore[arg-type]
                 citations=[Citation.model_validate(c) for c in json.loads(m.citations_json or "[]")],
+                checklist_id=links.get(m.id),
                 created_at=m.created_at.isoformat(),
             )
             for m in msgs
@@ -365,6 +412,7 @@ def create_app(
             title=sess.title,
             messages=history,
             checklist_state=checklist_engine.load_display_state(db, session_id),
+            checklists=checklists,
         )
 
     @app.delete("/api/v1/plugin/sessions/{session_id}")
@@ -377,7 +425,8 @@ def create_app(
         if not sess:
             raise HTTPException(status_code=404, detail="Session not found")
         _check_session_owner(sess, citizen_id)
-        db.query(ChatMessageModel).filter(ChatMessageModel.session_id == session_id).delete()
+        for model in (ChatMessageModel, MessageChecklistModel, ChecklistModel, SessionChecklistModel):
+            db.query(model).filter(model.session_id == session_id).delete()
         db.delete(sess)
         db.commit()
         return {"deleted": session_id}
@@ -432,7 +481,7 @@ def create_app(
     @app.patch("/api/v1/plugin/checklist/{session_id}/toggle", response_model=ChecklistState)
     def toggle_checklist(session_id: str, req: ChecklistToggleRequest, db: Session = Depends(get_db)):
         state = checklist_engine.toggle_step(
-            db, session_id=session_id, step_id=req.step_id, completed=req.completed
+            db, session_id=session_id, step_id=req.step_id, completed=req.completed, checklist_id=req.checklist_id
         )
         if not state:
             raise HTTPException(status_code=404, detail="No active checklist for session")

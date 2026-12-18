@@ -82,6 +82,28 @@ class SessionChecklistModel(Base):
     updated_at = Column(DateTime(timezone=True), nullable=False, default=utc_now, onupdate=utc_now)
 
 
+class ChecklistModel(Base):
+    """Every To-Do list of a session, one per matter. session_checklists holds the active one."""
+
+    __tablename__ = "checklists"
+
+    checklist_id = Column(String(64), primary_key=True)
+    session_id = Column(String(64), nullable=False, index=True)
+    workflow_id = Column(String(128), nullable=True)
+    state_json = Column(Text, nullable=False, default="{}")
+    updated_at = Column(DateTime(timezone=True), nullable=False, default=utc_now, onupdate=utc_now)
+
+
+class MessageChecklistModel(Base):
+    """Which To-Do list an assistant message opens (messages about the same matter share one)."""
+
+    __tablename__ = "message_checklists"
+
+    message_id = Column(String(64), primary_key=True)
+    session_id = Column(String(64), nullable=False, index=True)
+    checklist_id = Column(String(64), nullable=False, index=True)
+
+
 class ChatSessionModel(Base):
     __tablename__ = "chat_sessions"
 

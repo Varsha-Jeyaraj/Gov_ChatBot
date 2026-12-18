@@ -1,6 +1,6 @@
 """Sub-Agent 1: Pre-Gen PII Gate, Pronunciation/SinGlish Normalizer, and Emotion Classifier."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 import json
 from pathlib import Path
 import re
@@ -81,6 +81,8 @@ class IntakeAnalysis:
     domain_hint: Optional[str]
     normalized_queries: NormalizedQueries
     current_turn_en: Optional[str] = None
+    # One {en, si, ta, domain} search per separate need in the message (empty when there is only one)
+    needs: List[Dict[str, Optional[str]]] = field(default_factory=list)
 
 
 def load_phonetic_aliases(glossary_path: Path = Path("data/phonetic_aliases.json")) -> List[dict]:
@@ -162,6 +164,18 @@ def _is_followup_query(text: str) -> bool:
         _context_keywords(), lowered
     ) > 0
     return len(words) <= 6 and not has_explicit_topic
+
+
+def _valid_needs(raw: object) -> List[Dict[str, Optional[str]]]:
+    """Clean Gemini's list of separate needs; a single need adds nothing over the main query."""
+    out: List[Dict[str, Optional[str]]] = []
+    for item in raw if isinstance(raw, list) else []:
+        if isinstance(item, dict) and isinstance(item.get("en"), str) and item["en"].strip():
+            need = {k: item[k] if isinstance(item.get(k), str) else item["en"] for k in ("en", "si", "ta")}
+            domain = item.get("domain")
+            known = isinstance(domain, str) and get_domain_registry().is_known_domain(domain)
+            out.append({**need, "domain": domain if known else None})
+    return out[:3] if len(out) > 1 else []
 
 
 def _extract_history_context(
@@ -263,6 +277,7 @@ def analyze_user_input(
 
     # Optional Gemini Flash enhancement for complex SinGlish/TanGlish translation, follow-up resolution & emotion
     gemini_domain_hint: Optional[str] = None
+    needs: List[Dict[str, Optional[str]]] = []
     if is_gemini_configured():
         try:
             from google.genai import types
@@ -290,7 +305,13 @@ def analyze_user_input(
                 "6. Set 'domain_hint' to the ONE service domain id below that the query (or resolved follow-up) "
                 "is about, or null if none clearly fits:\n"
                 f"{domain_lines}\n\n"
-                "Return strict JSON with keys: en, si, ta, current_turn_en, canonical_terms, detected_language, emotion, domain_hint.\n\n"
+                "7. 'needs': if the query (with its stated circumstances) raises SEPARATE matters that different official "
+                "procedures cover, list one focused search query for each, at most 3, most urgent first, as objects "
+                "with keys en, si, ta, domain (an id above or null). A stated circumstance counts when it triggers its own "
+                "procedure: 'my father, a pensioner, died' needs both registering the death and the pension after a "
+                "pensioner's death. If there is only one matter, return []. Rule 3 applies here too.\n\n"
+                "Return strict JSON with keys: en, si, ta, current_turn_en, canonical_terms, detected_language, emotion, "
+                "domain_hint, needs.\n\n"
                 f"Conversation History:\n{history_block}\n\n"
                 f"Preferred Language: {preferred_language}\n"
                 f"Latest Query: {cleaned}"
@@ -324,6 +345,7 @@ def analyze_user_input(
             parsed_domain = parsed.get("domain_hint")
             if parsed_domain is None or get_domain_registry().is_known_domain(parsed_domain):
                 gemini_domain_hint = parsed_domain
+            needs = _valid_needs(parsed.get("needs"))
         except Exception:
             pass
 
@@ -342,6 +364,7 @@ def analyze_user_input(
         detected_language=detected_lang,
         detected_emotion=emotion,
         domain_hint=domain_hint,
+        needs=needs,
         normalized_queries=NormalizedQueries(
             canonical_terms=canonical_terms,
             en=en_query,

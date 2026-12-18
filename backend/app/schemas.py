@@ -1,6 +1,6 @@
 """Locked Pydantic API contracts synchronized with frontend/src/types/api.ts."""
 
-from typing import List, Literal, Optional
+from typing import Dict, List, Literal, Optional
 from pydantic import BaseModel, Field
 
 LanguageCode = Literal["en", "si", "ta", "auto"]
@@ -23,6 +23,13 @@ class Citation(BaseModel):
     status: Literal["active", "superseded"] = "active"
 
 
+class StepText(BaseModel):
+    title: str
+    description: str = ""
+    deadline_badge: Optional[str] = None
+    required_docs: List[str] = Field(default_factory=list)
+
+
 class ChecklistStep(BaseModel):
     step_id: str
     title: str
@@ -32,9 +39,14 @@ class ChecklistStep(BaseModel):
     completed: bool = False
     completed_via: Optional[Literal["chat", "voice", "document", "manual"]] = None
     evidence_note: Optional[str] = None
+    # The next three are set only on steps added from a chat answer (pack steps read theirs from the pack).
+    added: bool = False
+    strike_doc_types: List[str] = Field(default_factory=list)
+    translations: Dict[str, StepText] = Field(default_factory=dict)
 
 
 class ChecklistState(BaseModel):
+    checklist_id: Optional[str] = None
     workflow_id: str
     workflow_title: str
     pathway_id: Optional[str] = None
@@ -44,6 +56,8 @@ class ChecklistState(BaseModel):
     total_count: int = 0
     # Language the checklist is shown in (the session's latest detected language); saved text stays English.
     language: Literal["en", "si", "ta"] = "en"
+    # Only for lists built from answers alone: their title is not in any pack's translations.
+    title_translations: Dict[str, str] = Field(default_factory=dict)
 
 
 class NormalizedQueries(BaseModel):
@@ -72,6 +86,7 @@ class ChatHistoryMessage(BaseModel):
     language: Literal["en", "si", "ta"] = "en"
     emotion: Optional[EmotionType] = None
     citations: List[Citation] = Field(default_factory=list)
+    checklist_id: Optional[str] = None  # the list in ChatSessionDetailResponse.checklists it opens
     created_at: str
 
 
@@ -87,7 +102,8 @@ class ChatSessionDetailResponse(BaseModel):
     session_id: str
     title: str
     messages: List[ChatHistoryMessage] = Field(default_factory=list)
-    checklist_state: Optional[ChecklistState] = None
+    checklist_state: Optional[ChecklistState] = None  # the active list
+    checklists: List[ChecklistState] = Field(default_factory=list)
 
 
 class ChatRequest(BaseModel):
@@ -134,6 +150,7 @@ class SpeechResponse(BaseModel):
 class ChecklistToggleRequest(BaseModel):
     step_id: str
     completed: bool
+    checklist_id: Optional[str] = None  # defaults to the active list
 
 
 class DocumentAnalyzeResponse(BaseModel):
